@@ -35,7 +35,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
   return (
     <>
-      <p className="bg-ink px-4 py-1.5 text-center text-[13px] text-white">Student project for an OOAD course. Not the official PetBacker service, and no real bookings or payments.</p>
+      <p className="bg-ink px-4 py-1.5 text-center text-[13px] text-white">Student project for an Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin) course. Not the official PetBacker service, and no real bookings or payments.</p>
       <header className="sticky top-0 z-30 border-b border-line bg-white">
         <div className="shell flex h-16 items-center justify-between gap-4 lg:h-[72px]">
           <Brand />

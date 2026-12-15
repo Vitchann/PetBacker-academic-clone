@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Bản mô phỏng học thuật của sàn dịch vụ chăm sóc thú cưng PetBacker</b><br>
-  Dựng từ báo cáo phân tích thiết kế hướng đối tượng (OOAD) của nhóm
+  Dựng từ báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin) của nhóm
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 <p align="center"><b>Developer: Dinh Hoang Viet</b></p>
 
 <p align="center">
-  <a href="docs/report.pdf.pdf">Báo cáo OOAD</a> ·
+  <a href="docs/report.pdf.pdf">Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin)</a> ·
   <a href="docs/API.md">Tài liệu API</a> ·
   <a href="docs/TAI_LIEU_DA_REVIEW.md">Tài liệu đã review</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
@@ -47,7 +47,7 @@
 
 ### Mục đích
 
-Báo cáo OOAD của nhóm khảo sát ứng dụng PetBacker rồi mô tả lại bằng use case, activity, sequence, class, ERD và state diagram. Project này biến các sơ đồ đó thành một web chạy được, để:
+Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin) của nhóm khảo sát ứng dụng PetBacker rồi mô tả lại bằng use case, activity, sequence, class, ERD và state diagram. Project này biến các sơ đồ đó thành một web chạy được, để:
 
 - kiểm tra thiết kế trong báo cáo có khép kín từ đầu đến cuối hay không;
 - demo được từng use case trên cơ sở dữ liệu thật thay vì chỉ trình bày hình vẽ;
@@ -265,7 +265,7 @@ src/
   frontend/           component giao diện và hàm gọi API
   shared/             luật nghiệp vụ dùng chung, không phụ thuộc framework
 tests/unit, tests/e2e
-docs/                 báo cáo OOAD, API, tài liệu đã review, hình ảnh
+docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin), API, tài liệu đã review, hình ảnh
 ```
 
 ### Các trang

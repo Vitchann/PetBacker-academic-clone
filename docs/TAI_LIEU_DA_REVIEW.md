@@ -10,7 +10,7 @@ Danh sách các tài liệu được đọc và dùng làm căn cứ khi xây d�
 
 | # | Tài liệu | Loại | Vai trò | Có trên GitHub |
 |---|---|---|---|---|
-| 1 | [`docs/report.pdf.pdf`](report.pdf.pdf) | Báo cáo OOAD của nhóm, PDF | **Nguồn chính**: chức năng, quyền, dữ liệu, trạng thái | Có |
+| 1 | [`docs/report.pdf.pdf`](report.pdf.pdf) | Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin) của nhóm, PDF | **Nguồn chính**: chức năng, quyền, dữ liệu, trạng thái | Có |
 | 2 | `docs/ui-references/UI_GUIDELINES.md` | Hướng dẫn giao diện | Màu, khoảng cách, responsive, bản đồ màn hình | Không |
 | 3 | `docs/ui-references/mobile/INDEX.md` và 7 ảnh | Ảnh cắt từ báo cáo | Bố cục form, tên nút trên ứng dụng thật | Không, vì là ảnh khảo sát có thể chứa thông tin cá nhân |
 | 4 | `docs/ui-references/desktop/wireframe.html` | Wireframe tự đề xuất | Bố cục desktop | Không |
@@ -18,7 +18,7 @@ Danh sách các tài liệu được đọc và dùng làm căn cứ khi xây d�
 
 Các file gốc được giữ nguyên, không chỉnh sửa. Những file không có trên GitHub thì lấy từ kho tài liệu chung của nhóm.
 
-## 1. Báo cáo OOAD
+## 1. Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin)
 
 ### Nội dung đã review và nơi áp dụng
 

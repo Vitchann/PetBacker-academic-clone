@@ -2,7 +2,7 @@
   "name": "petbacker-academic-prototype",
   "version": "1.0.0",
   "private": true,
-  "description": "Academic OOAD prototype of a pet care marketplace. Not the official PetBacker service.",
+  "description": "Academic Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin) prototype of a pet care marketplace. Not the official PetBacker service.",
   "engines": {
     "node": ">=20.9"
   },
