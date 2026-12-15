@@ -19,6 +19,7 @@
 <p align="center"><b>Developer: Dinh Hoang Viet</b></p>
 
 <p align="center">
+  <a href="docs/report.pdf.pdf">Báo cáo OOAD</a> ·
   <a href="docs/API.md">Tài liệu API</a> ·
   <a href="docs/TAI_LIEU_DA_REVIEW.md">Tài liệu đã review</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
@@ -264,7 +265,7 @@ src/
   frontend/           component giao diện và hàm gọi API
   shared/             luật nghiệp vụ dùng chung, không phụ thuộc framework
 tests/unit, tests/e2e
-docs/                 API, tài liệu đã review, hình ảnh
+docs/                 báo cáo OOAD, API, tài liệu đã review, hình ảnh
 ```
 
 ### Các trang
@@ -399,7 +400,7 @@ Cột "Khảo sát" là kết quả trên PetBacker thật. Cột "Prototype" l�
 
 ## 7. Bảng diagram ứng với thao tác
 
-Số trang là số trang của file PDF báo cáo. Nếu không ghi khác, Owner là `owner@petcare.test`, Backer là `backer@petcare.test`.
+Số trang là số trang của [file PDF báo cáo](docs/report.pdf.pdf). Nếu không ghi khác, Owner là `owner@petcare.test`, Backer là `backer@petcare.test`.
 
 ### Use case và activity diagram
 

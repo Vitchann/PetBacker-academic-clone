@@ -9,8 +9,6 @@ next-env.d.ts
 test-results/
 playwright-report/
 .vercel/
-# The report contains student names and IDs; keep it out of source control.
-docs/report*.pdf
 # Survey images may show personal details, and full-size test screenshots are large.
 docs/ui-references/
 docs/screenshots/

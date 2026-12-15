@@ -10,13 +10,13 @@ Danh sách các tài liệu được đọc và dùng làm căn cứ khi xây d�
 
 | # | Tài liệu | Loại | Vai trò | Có trên GitHub |
 |---|---|---|---|---|
-| 1 | `docs/report.pdf.pdf` | Báo cáo OOAD của nhóm, PDF | **Nguồn chính**: chức năng, quyền, dữ liệu, trạng thái | Không, vì có họ tên và mã số sinh viên |
+| 1 | [`docs/report.pdf.pdf`](report.pdf.pdf) | Báo cáo OOAD của nhóm, PDF | **Nguồn chính**: chức năng, quyền, dữ liệu, trạng thái | Có |
 | 2 | `docs/ui-references/UI_GUIDELINES.md` | Hướng dẫn giao diện | Màu, khoảng cách, responsive, bản đồ màn hình | Không |
 | 3 | `docs/ui-references/mobile/INDEX.md` và 7 ảnh | Ảnh cắt từ báo cáo | Bố cục form, tên nút trên ứng dụng thật | Không, vì là ảnh khảo sát có thể chứa thông tin cá nhân |
 | 4 | `docs/ui-references/desktop/wireframe.html` | Wireframe tự đề xuất | Bố cục desktop | Không |
 | 5 | `docs/ui-references/official/SOURCES.md` | Danh sách link công khai | Tham khảo cấu trúc trang | Không |
 
-Các file gốc được giữ nguyên, không chỉnh sửa. Ai trong nhóm cần thì lấy từ kho tài liệu chung.
+Các file gốc được giữ nguyên, không chỉnh sửa. Những file không có trên GitHub thì lấy từ kho tài liệu chung của nhóm.
 
 ## 1. Báo cáo OOAD
 
