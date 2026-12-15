@@ -74,7 +74,7 @@ test("UC-17, UC-18, UC-19: dispute first, then cancel, then request a refund", a
   await expect(page.getByText("Report the dispute first")).toBeVisible();
   expect((await owner("POST", `/bookings/${bookingId}/cancel`, { reason: "dispute", details: "x" })).status).toBe(422);
   await page.getByRole("dialog").getByRole("link", { name: "Report a dispute" }).click();
-  await expect(page.getByLabel("Booking")).toHaveValue(bookingId);
+  await expect(page.getByRole("combobox", { name: "Booking" })).toHaveValue(bookingId);
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText("Title is required.")).toBeVisible();
   await page.getByLabel("Title").fill("No updates for a day");

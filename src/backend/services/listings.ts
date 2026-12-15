@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { LISTING_PHOTO, MIN_BACKER_PET_PHOTOS, MIN_PLACE_PHOTOS } from "@/shared/constants";
+import { CATEGORIES, LISTING_PHOTO, MIN_BACKER_PET_PHOTOS, MIN_PLACE_PHOTOS } from "@/shared/constants";
 import { DomainError } from "@/shared/errors";
 import { locationMatches } from "@/shared/matching";
 import { canTransition, transition } from "@/shared/state";
@@ -22,6 +22,13 @@ type Row = Prisma.ServiceListingGetPayload<{ include: typeof include }>;
 
 export type Rating = { average: number; count: number };
 
+/** The main service rate comes first, so cards and price sorting never show an add-on such as pickup. */
+function mainRateFirst(category: string, rates: Row["rates"]) {
+  const unit = CATEGORIES.find((c) => c.name === category)?.unit;
+  const rank = (r: Row["rates"][number]) => (r.rate_label === category ? 0 : r.unit === unit && !/additional|extra/i.test(r.rate_label) ? 1 : 2);
+  return [...rates].sort((a, b) => rank(a) - rank(b) || Number(a.amount) - Number(b.amount));
+}
+
 function listingDto(l: Row, rating: Rating) {
   return {
     id: l.listing_id,
@@ -37,7 +44,7 @@ function listingDto(l: Row, rating: Rating) {
     petPhotos: l.media.filter((m) => m.media_type === LISTING_PHOTO.BackerOrPet).map((m) => m.object_ref),
     placePhotos: l.media.filter((m) => m.media_type === LISTING_PHOTO.Place).map((m) => m.object_ref),
     photos: l.media.map((m) => m.object_ref),
-    rates: l.rates.map((r) => ({ id: r.rate_id, label: r.rate_label, amount: r.amount.toFixed(2), currency: r.currency, unit: r.unit, description: r.description })),
+    rates: mainRateFirst(l.category.name, l.rates).map((r) => ({ id: r.rate_id, label: r.rate_label, amount: r.amount.toFixed(2), currency: r.currency, unit: r.unit, description: r.description })),
     petPolicies: l.pet_policies.map((p) => ({ species: p.species, weightBand: p.weight_band })),
     care: {
       supervision: l.care_policy?.supervision ?? null,

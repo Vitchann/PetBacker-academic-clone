@@ -5,6 +5,10 @@ import { BACKER, BOTH, OWNER, client, iso, ok, paidBooking, payment, quoteFor, s
 test("visitors can browse but every private endpoint asks for a login", async ({ page, request }) => {
   const visitor = client(request);
   expect((await visitor("GET", "/listings")).status).toBe(200);
+  // The headline price is the main rate, not a cheaper add-on.
+  const boarding = (await visitor("GET", "/listings?category=Pet+Boarding&sort=price-asc")).data.items;
+  expect(boarding.every((l: any) => l.rates[0].unit === "night")).toBe(true);
+  expect(boarding.find((l: any) => l.title === "Happy Paws Boarding").rates[0].amount).toBe("150000.00");
   const id = crypto.randomUUID();
   const calls: [string, string][] = [
     ["GET", "/pets"], ["POST", "/pets"], ["GET", "/requests"], ["POST", "/requests"], ["GET", `/requests/${id}`], ["POST", `/requests/${id}/submit`],
