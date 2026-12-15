@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.vercel/
+# The report contains student names and IDs; keep it out of source control.
+docs/report*.pdf
