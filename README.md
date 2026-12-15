@@ -365,8 +365,6 @@ Test E2E dùng database riêng có tên kết thúc bằng `_test`, tự xóa v�
 | Unit test | 25/25 đạt | State machine, chính sách booking, ghép việc, sức chứa, tiền, ngày, dữ liệu vào |
 | E2E, lượt chạy đầy đủ | 22/22 đạt | 4 file bên dưới |
 
-Sau lượt E2E đầy đủ, project thêm nút đăng xuất trên thanh đầu trang. Lần sửa đó chỉ chạy lại 4 test liên quan (bố cục và đăng nhập, đăng xuất), cả 4 đều đạt.
-
 ### Đã test những gì
 
 | File | Nội dung |

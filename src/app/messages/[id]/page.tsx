@@ -13,7 +13,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   return (
     <div className="shell py-4 md:py-7">
       <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto max-lg:hidden">
+        <div className="max-h-[calc(100dvh-13.5rem)] overflow-y-auto max-lg:hidden">
           <ConversationList conversations={conversations} activeId={id} />
         </div>
         <Thread key={id} initial={thread} />

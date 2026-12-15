@@ -82,7 +82,7 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
 
   const isOwner = c.role === "owner";
   return (
-    <section aria-label={`Conversation with ${c.otherName}`} className="flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card md:h-[calc(100dvh-12rem)]">
+    <section aria-label={`Conversation with ${c.otherName}`} className="flex h-[calc(100dvh-15.5rem)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card md:h-[calc(100dvh-13.5rem)]">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line p-3 sm:p-4">
         <Link href="/messages" aria-label="Back to all messages" className="-mr-1 grid size-11 place-items-center rounded-full hover:bg-lavender lg:hidden">
           <ChevronLeft className="size-6" aria-hidden />
