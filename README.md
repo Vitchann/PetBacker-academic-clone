@@ -139,7 +139,7 @@ Khi các nguồn khác nhau, thứ tự ưu tiên là: **báo cáo** (chức nă
 | 7. Giao diện | Hình 2.1 đến 2.4, 4.1, 4.2 | [src/app/](src/app/), [src/frontend/](src/frontend/) |
 | 8. Kiểm thử | Bảng 4.1 và tiền/hậu điều kiện của use case | [tests/](tests/) |
 
-Git được chia commit theo đúng thứ tự trên, mỗi nhóm chức năng một commit kèm mã UC.
+Lịch sử Git đi từ nền tảng (database, luật nghiệp vụ, API) đến từng chức năng. Mỗi commit chức năng ghi kèm mã UC.
 
 ### Kiến trúc
 
@@ -163,7 +163,6 @@ Frontend không được import code backend (chỉ được lấy kiểu dữ l
 
 ```mermaid
 stateDiagram-v2
-  direction LR
   [*] --> Draft
   Draft --> Submitted: gửi yêu cầu
   Submitted --> Hired: thanh toán thành công
@@ -174,7 +173,6 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-  direction LR
   [*] --> PendingPayment
   PendingPayment --> Confirmed: thanh toán thành công
   PendingPayment --> Cancelled: hủy yêu cầu
