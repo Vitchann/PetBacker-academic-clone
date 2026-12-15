@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { BriefcaseBusiness, ClipboardList, MessageCircle, PawPrint, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoutButton } from "./logout-button";
 import { LinkButton } from "./ui";
 
 const NAV = [
@@ -52,12 +53,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </nav>
           {signedIn ? (
             <div className="flex items-center gap-2">
-              <LinkButton href="/requests/new" size="sm" className="hidden sm:inline-flex">
+              <LinkButton href="/requests/new" size="sm" className="hidden sm:inline-flex md:hidden lg:inline-flex">
                 Make a request
               </LinkButton>
               <Link href="/messages" aria-label="Messages" className="grid size-11 place-items-center rounded-full text-brand hover:bg-lavender md:hidden">
                 <MessageCircle className="size-6" aria-hidden />
               </Link>
+              {/* On phones the button is on the Profile tab. */}
+              <LogoutButton size="sm" className="max-md:hidden" compact />
             </div>
           ) : (
             <div className="flex items-center gap-1 sm:gap-2">

@@ -191,7 +191,7 @@ test("UC-06, UC-07, UC-20: login, password change and log out", async ({ browser
   await expect(first).toHaveURL(/\/login/);
   await page.goto("/profile");
   await expect(page.getByText("Renamed Person")).toBeVisible();
-  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/profile");
   await expect(page).toHaveURL(/\/login/);

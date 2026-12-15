@@ -3,7 +3,7 @@ import { ChevronRight, CircleHelp, Heart, PawPrint, Settings, Store, UserRound, 
 import Link from "next/link";
 import { requirePageUser } from "@/backend/auth";
 import { getAccount } from "@/backend/services/account";
-import { LogoutButton } from "@/frontend/components/account";
+import { LogoutButton } from "@/frontend/components/logout-button";
 import { Avatar, Card, PageHeader } from "@/frontend/components/ui";
 
 export const metadata: Metadata = { title: "Profile" };

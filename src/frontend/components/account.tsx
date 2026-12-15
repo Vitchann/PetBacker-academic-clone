@@ -1,6 +1,5 @@
 "use client";
 
-import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, useAction } from "@/frontend/lib/api";
@@ -9,29 +8,6 @@ import { formatShort, refCode } from "@/shared/dates";
 import { useToast } from "./overlays";
 import { PhotoUploader } from "./photo-uploader";
 import { Button, Card, Field, Input, Notice, Select, Textarea } from "./ui";
-
-export function LogoutButton() {
-  const router = useRouter();
-  const { run, pending } = useAction();
-  return (
-    <Button
-      variant="outline"
-      pending={pending}
-      onClick={() =>
-        run(
-          () => api("POST", "/auth/logout"),
-          () => {
-            router.push("/");
-            router.refresh();
-          },
-        )
-      }
-    >
-      {!pending && <LogOut className="size-5" aria-hidden />}
-      Log out
-    </Button>
-  );
-}
 
 /** UC-20 */
 export function ProfileForm({ account }: { account: { displayName: string; email: string; isBacker: boolean; bio: string | null } }) {
