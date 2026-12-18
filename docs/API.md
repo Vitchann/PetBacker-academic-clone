@@ -253,8 +253,8 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 | GET | `/jobs/{requestId}` | 🧰 | | Job Summary, kèm các bài đăng dùng để báo giá được |
 | POST | `/jobs/{requestId}/interest` | 🧰 | | `{ quotationId }` |
 | POST | `/jobs/{requestId}/decline` | 🧰 | | `{ declined }` |
-| POST | `/jobs/{requestId}/quotation` | 🧰 | `listingId`, `items` | `{ quotationId, conversationId }` |
-| PUT | `/quotations/{quotationId}` | 🧰 | `items` | `{ quotationId }` |
+| POST | `/jobs/{requestId}/quotation` | 🧰 | `listingId`, `items` | `{ quotationId, version, conversationId }` |
+| PUT | `/quotations/{quotationId}` | 🧰 | `items` | `{ quotationId, version }` |
 
 ```json
 {
@@ -283,7 +283,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
 
 | Method | Đường dẫn | Quyền | Body | Trả về `data` |
 |---|---|---|---|---|
-| GET | `/quotations/{quotationId}` | 👤 | | Các khoản phí và tổng tiền trước khi đặt |
+| GET | `/quotations/{quotationId}` | 👤 | | quotationId/version/items/total/currency và payments của request trước khi đặt |
 | POST | `/quotations/{quotationId}/pay` | 👤 | Bên dưới | Kết quả thanh toán |
 | POST | `/payments/{paymentId}/reconcile` | 👤 | `outcome`: `success`, `failure` | Kết quả thanh toán |
 

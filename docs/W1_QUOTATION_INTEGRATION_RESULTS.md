@@ -32,3 +32,25 @@ Bằng chứng local (không commit DB/password/session/trace): `.local/w1-qv-in
 ## Checkpoint tích hợp dependency
 
 Migration/restore verification Pass; 144/144 unit (136 cũ + 8 validation Phong), build/typecheck/lint Pass. Hai ca BR-05 bàn giao đã tái chạy Pass trên bản ghép: cùng tổng vẫn đổi version, pending→success giữ dòng cũ; failed reconcile→revision→retry giữ hai snapshot. Các ca W1 độc lập và regression toàn bộ tiếp tục được ghi nhận riêng bên dưới khi chốt.
+
+## Acceptance T14–T16 trên bản ghép
+
+| Task/ca | Kết quả thực tế và bằng chứng | Trạng thái |
+|---|---|---|
+| T14, so sánh 0/1/2 quotation | Chỉ Sent/Accepted, loại Draft/interest, đúng request/Backer/profile/listing/conversation; server total/line rounding VND, decimal USD, missing unit; quyền Owner; owner-quotations.spec.ts | Pass |
+| T14, current version | DTO lọc items theo q.version, không cộng các dòng lịch sử. DB giữ v1/v2; card và Book It cùng server version. B2 vẫn đúng ID sau đảo thứ tự; mở checkout không tạo booking/Hired | Pass |
+| T15/W27 | v1 2×150k→v2 3×100k cùng 300k; form cũ và API version cũ đều 409, amount sai 409, DB chưa có Payment/Booking. Review latest charges và link `?version=1` tải v2, bỏ consent | Pass |
+| T15/W28 | Lượt v1 150k Pending, sửa v2 180k. Lượt mới cùng quote hoặc quote Backer khác đều 422, cancel 422; checkout Backer khác chỉ cho đối soát. Success giữ v1/2×75k/150k/VND, Accepted v1 và Hired, đối soát lặp vẫn một payment/booking | Pass |
+| T15/W29 | Lượt v1 150k Failed, không trả stale v1. Owner xem v2/180k, consent rỗng, chọn và đồng ý mới rồi Try again. Cùng booking, hai Payment giữ v1 Failed 150k và v2 Succeeded 180k, hai attemptKey khác nhau | Pass |
+| T15, retry/mất mạng/quyền | Mất response sau commit Pending: gửi lại chính attemptKey/version/amount, chỉ một Payment. Key cũ dùng version khác 409. Backer, Backer khác và Owner lạ không đọc quotation hoặc reconcile của Owner | Pass |
+| T16/W30–W34 cơ sở | Mười ca request-cancellation.spec.ts đã chạy lại trên schema mới, gồm Keep, quyền/state, pending xuất hiện sau modal, unknown/read-before-retry, response mất sau commit, double click/concurrent, quote/pay race, Hired và payment Succeeded | Pass |
+| T16, version/reconcile race | owner-version-cancellation.spec.ts: Failed cho hủy lặp/concurrent mà giữ version/payment history; cancel chạy đồng thời reconcile success/failure sau revision. Ba ca đều Pass; success chỉ Hired với snapshot v1, failure chỉ Cancelled sau đủ điều kiện, không có Cancelled + Succeeded | Pass |
+
+Các file screenshot `stale-version-{390,768,1440}.png` và `pending-{success,failure}-{390,768,1440}.png` trong `.local/w1-qv-integration/screenshots/`; JSON snapshot đối chiếu Booking/Payment success/failure cũng tại đó. Đã xem trực quan ảnh checkout tablet và pending request mobile; cùng Inter, màu tím, Card/Notice/Button của Việt; không đổi CSS/layout/shared UI. Test kiểm tra không tràn ngang ở cả ba kích thước. Luồng gốc desktop/tablet/mobile tiếp tục chạy trong full regression.
+
+## Các lượt kiểm thử và sai sót test
+
+- Lượt focused đầu: 27/28 Pass; test mới nhánh Failed tìm nút /^Pay /, UI gốc dùng “Try again”. Sửa locator test sang /^Try again /, không sửa app/payment. Giữ log `focused-first-*` và report/trace cũ ngoài repo tại `C:/Users/Windows/Documents/PetBacker-W1-evidence/qv-integration/focused-first`.
+- Lượt focused chốt: 27/27 Pass, 1,3 phút, không skip; gồm bốn ca W1 version độc lập, bốn ca quotation trước đó, hai ca bàn giao Phong, mười cancellation, bảy rules.
+- Lint/typecheck/unit chạy lại sau bổ sung test: Pass, 144/144 unit. Một blank line thừa cuối file test trích từ bàn giao được diff-check phát hiện và đã bỏ ở commit T15; không thay source nghiệp vụ.
+- Full regression và đối chiếu DB cuối: cập nhật khi chốt T16; không dùng số 83/83 và 79 unit của bản ghép thử do Việt báo để thay kết quả W1.

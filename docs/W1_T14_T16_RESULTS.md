@@ -1,5 +1,7 @@
 # W1 — Kết quả phần độc lập T14–T16
 
+> Báo cáo lịch sử ngày 18/12. Đợt tích hợp source quotation version/payment ngày 19/12 được ghi riêng tại [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md); xem báo cáo mới và taskdecomposition.md để biết trạng thái hiện tại. Các số liệu và blocker bên dưới phản ánh đúng thời điểm chưa tích hợp.
+
 Ngày thực hiện: **18/12/2026**, giờ Việt Nam. Branch **web/chau-owner**, tiếp tục từ baseline đã nghiệm thu **f91f36a**, 136 unit và 78 E2E. Không merge PR #1 của Nguyên.
 
 Căn cứ: `taskdecomposition.md`, contract mục 3–4 đã ghi nhận trong bàn giao Phong, [đặc tả website Stage 3 — W1/W5, UC12/16 và BR-04/05/06/08](https://docs.google.com/document/d/10KjgK_QvYNBMEyUKdMRaN_R3z9DB68Z_bdeuy1zsIIc/edit?tab=t.9bktjppxsslc) và hướng dẫn Next.js 16.5 đang cài. Bằng chứng chạy ở [thư mục local](../.local/w1-t14-t16/).
