@@ -5,7 +5,7 @@ import { quotationTotal } from "@/shared/money";
 import { dateProblems, requestProblems } from "@/shared/request-rules";
 import { requestMilestone, transition } from "@/shared/state";
 import type { SessionUser } from "../auth";
-import { db, lockRequest, tx, type Tx } from "../db";
+import { db, lockListing, lockRequest, tx, type Tx } from "../db";
 import type { RequestDraftInput } from "../schemas";
 import { matchingBackerCount } from "./jobs";
 import { petDto } from "./pets";
@@ -99,8 +99,12 @@ export type OwnerQuotation = Awaited<ReturnType<typeof getQuotations>>[number];
 // ── UC-10 Prepare ──
 
 async function assertTarget(t: Tx, user: SessionUser, listingId: string, category: string) {
+  // Serialize with Hide/Pause/Close and read the status after acquiring the lock.
+  await lockListing(t, listingId);
   const listing = await t.serviceListing.findUnique({ where: { listing_id: listingId }, include: { category: true } });
-  if (!listing || !["Listed", "Hidden"].includes(listing.display_status)) throw new DomainError("RULE", "This listing is not accepting requests right now.");
+  if (!listing || listing.display_status !== "Listed") {
+    throw new DomainError("RULE", "This listing is not accepting new requests.", { targetListingId: "This listing is not accepting new requests." });
+  }
   if (listing.backer_id === user.id) throw new DomainError("RULE", "You cannot send a request to your own listing.");
   if (listing.category.name !== category) throw new DomainError("RULE", "The selected listing does not offer this service type.");
 }
@@ -148,6 +152,7 @@ export async function updateDraft(user: SessionUser, id: string, input: RequestD
     await lockRequest(t, id);
     const r = await ownRequest(t, user, id);
     if (r.status !== "Draft") throw new DomainError("INVALID_STATE", "A submitted request can no longer be edited.");
+    if (r.target_listing_id) await assertTarget(t, user, r.target_listing_id, r.category.name);
     await applyDraft(t, user, id, input);
   });
   return getRequest(user, id);

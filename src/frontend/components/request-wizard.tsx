@@ -88,6 +88,14 @@ export function RequestWizard({ initialDraft, category: presetCategory, target, 
   const patch = (body: object) => run(() => api<RequestDto>("PATCH", `/requests/${draft!.id}`, body), after);
 
   if (done) return <Confirmation result={done} headingRef={heading} />;
+  if (target && fields.targetListingId) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5">
+        <Notice tone="warn">{fields.targetListingId}</Notice>
+        <LinkButton href={`/services?category=${encodeURIComponent(category ?? "")}`}>Find another Backer</LinkButton>
+      </div>
+    );
+  }
   if (!category) return <CategoryStep onChoose={setCategory} />;
 
   const index = STEPS.indexOf(step);

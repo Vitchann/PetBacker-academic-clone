@@ -22,7 +22,7 @@ export default async function ServicePage({ params, searchParams }: Props) {
   const user = await getCurrentUser();
   const l = await loadOr404(id, () => getListing(id, user));
   const back = serviceReturnHref((await readQuery(searchParams)).returnTo);
-  const accepting = l.status === "Listed" || l.status === "Hidden";
+  const accepting = l.status === "Listed";
   const rate = l.rates[0];
   const species = [...new Set(l.petPolicies.map((p) => p.species))];
   const care = [
@@ -43,7 +43,10 @@ export default async function ServicePage({ params, searchParams }: Props) {
       Contact Now
     </LinkButton>
   ) : (
-    <p className="text-muted">This listing is not accepting new requests.</p>
+    <div className="space-y-3">
+      <p className="text-muted">This listing is not accepting new requests.</p>
+      <LinkButton href={`/services?category=${encodeURIComponent(l.category)}`} className="w-full">Find another Backer</LinkButton>
+    </div>
   );
   const price = rate && (
     <p>
@@ -60,6 +63,12 @@ export default async function ServicePage({ params, searchParams }: Props) {
       {l.status !== "Listed" && (
         <Notice tone="warn" className="mb-5">
           This listing is {l.status.toLowerCase()} and does not appear in search results.
+          {!l.isOwn && !accepting && (
+            <div className="mt-3 space-y-3 lg:hidden">
+              <p>This listing is not accepting new requests.</p>
+              <LinkButton href={`/services?category=${encodeURIComponent(l.category)}`}>Find another Backer</LinkButton>
+            </div>
+          )}
         </Notice>
       )}
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -163,10 +172,10 @@ export default async function ServicePage({ params, searchParams }: Props) {
           </Card>
         </aside>
       </div>
-      <div className="sticky bottom-20 z-20 mt-8 flex items-center gap-4 rounded-2xl border border-line bg-white p-3 shadow-raised md:bottom-4 lg:hidden">
+      {(accepting || l.isOwn) && <div className="sticky bottom-20 z-20 mt-8 flex items-center gap-4 rounded-2xl border border-line bg-white p-3 shadow-raised md:bottom-4 lg:hidden">
         {price && <div className="shrink-0 pl-1 [&_.text-2xl]:text-lg">{price}</div>}
         <div className="flex-1">{contact}</div>
-      </div>
+      </div>}
     </div>
   );
 }
