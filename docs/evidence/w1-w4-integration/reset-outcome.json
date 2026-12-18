@@ -1,0 +1,9 @@
+{
+  "localDelivery": true,
+  "successfulReset": true,
+  "reusedToken": 400,
+  "oldPassword": 400,
+  "newPassword": 200,
+  "priorSession": 401,
+  "credentials": "Fresh disposable test account only; values omitted"
+}

@@ -2,7 +2,7 @@
 
 Châu · Team Leader / W1 · ngày 19/12/2026 · branch `web/chau-owner`.
 
-Bản này tổng hợp implementation thực tế để dùng viết final report; không thay thế sign-off của reviewer hoặc nghiệm thu bản deploy. Mốc được Châu xác nhận trước T17: `4ccf4c8` (T14–T16), giữ baseline T00–T13 `f91f36a`. Kết quả T17, clean-clone và T19 được chốt ở mục E/I khi các lượt kiểm thử hoàn tất; không dùng kết quả W1 để mặc định nghiệm thu W1–W4.
+Bản này tổng hợp implementation thực tế để dùng viết final report; không thay thế sign-off của reviewer hoặc nghiệm thu bản deploy. Mốc được Châu xác nhận trước T17: `4ccf4c8` (T14–T16), giữ baseline T00–T13 `f91f36a`. Kết quả T17, clean-clone và T19 được chốt ở mục E/I; không dùng kết quả W1 để mặc định nghiệm thu W1–W4.
 
 ## A. Implementation overview
 
@@ -140,20 +140,34 @@ Mapping đầy đủ W01–W34 và actual expected/test file: [W1_FINAL_TEST_MAT
 | Phát hiện | Xử lý và retest / giới hạn |
 |---|---|
 | Home/search mất context hoặc hiển thị lỗi như empty | Giữ filters trong URL/Back; phân biệt loading/error/empty và Retry; discovery/search/contact regression |
-| Ảnh listing lỗi, aggregate review chỉ preview | Fallback ảnh và server aggregate toàn bộ; hơn 50 review vẫn đúng count/average; public-data tests |
+| Ảnh listing lỗi, aggregate review chỉ preview | Fallback ảnh và server aggregate toàn bộ; hơn 50 review vẫn đúng count/average; public-listings tests |
 | Hidden target/favorite chưa thống nhất ban đầu | Contract Phong chốt Listed-only cho request mới, giữ URL/history/removal; W07/W14 đã gỡ blocker và kiểm tra API lock |
 | Pet contract thiếu trước tích hợp | Import migration nullable chính thức, field/photo/date-only/ownership tests; không dựng schema tạm |
 | Draft/autosave/Summary/Submit races | Partial-date guard, serial saves, field recovery, expectedReview dưới lock và read-before-retry; wizard hydration guard; T09–T13 retest |
 | Quote early-lock trước Hired và thiếu snapshot | Dùng source version/payment chính thức, giữ old items, stale same-total 409, request-wide Pending và reconcile snapshot; T14–T16 đã được Châu xác nhận |
 | Test kỳ vọng href cũ sau version contract | `b98fdbb` cập nhật chính xác query version, giữ các assertion còn lại; full 101/101 đã Pass ở đợt T14–T16 |
 | T17 Chrome launch đóng trước testcase | Hạ tầng trình duyệt; lưu 100/101, chạy lại suite bằng cùng source/config, không auto retry/skip |
-| W2 F01/F02/F03 | Commit sửa `a4cf878` đã xác minh head PR qua Git; T19 retest riêng, chưa suy diễn từ self-test hoặc website cache |
+| W2 F01/F02/F03 | Head PR `a4cf878`: độc lập 6/6, bộ bàn giao 48/48, regression 22/22 và 71 unit Pass; ba finding đã gỡ local. Hai lỗi selector/milestone trong harness reviewer được ghi riêng, không sửa source W2. [Báo cáo retest](W2_RETEST_CHAU.md) |
 
 Responsive: layout spec kiểm tra 360/390/768/1440, không tràn ngang, ảnh load và không console/page errors trong các màn hình đã chọn; flow có desktop/tablet/mobile riêng. Evidence capture mới kiểm tra 18 ảnh, URL/body không có secret/password input và có keyboard focus quan sát được. Không coi đây là kiểm thử thiết bị thật, bàn phím mềm, screen reader đầy đủ, load/performance SLA hoặc trình duyệt ngoài Chrome. Không claim deploy/realtime push/email/payment thật đã đạt.
+
+### Kết quả T19 tách biệt W1
+
+| Phạm vi/source | Kết quả và kết luận |
+|---|---|
+| W2 `a4cf878`, worktree/DB riêng | 71 unit; handed 48/48; regression 22/22; reviewer độc lập cuối 6/6; build/typecheck/lint Pass. F01–F03 gỡ local, chưa approve/comment PR. [Retest chi tiết](W2_RETEST_CHAU.md) |
+| Bản ghép local W1–W4 `311409d` | Build/typecheck/lint/diff-check và 190 unit Pass; **full E2E 147/153 Pass, 6 Fail**, không nghiệm thu full regression |
+| Probe tích hợp độc lập, DB mới | 9/9 Pass: F01–F03/ACL/responsive; paid v1→revision same total→Pending/reconcile→care photo→complete→review/public; reset link local; hai Owner tranh slot cuối |
+| Chẩn đoán nguyên source sáu execution lỗi + desktop flow đối chứng | 7/7 Pass trên DB sạch. Không cộng bảy ca để viết full suite 153/153 |
+| INT-TEST-01 Medium, Nguyên/Việt | N2/N3 fixtures Confirmed không dọn, peak 9 pet trên capacity 4; sáu ca sau bị Jobs/quote 404/422 ở setup. DB full giữ nguyên và có ID/notes; cần fix isolation, chạy lại full. [Báo cáo/32 UC catalogue](W1_W4_LOCAL_INTEGRATION.md) |
+
+Bản ghép tách biệt tại `C:/Users/Windows/Documents/PetBacker-W1-W4-integration`, branch `integration/chau-stage3-local`; local merge commits `c49cf31`, `6f41779`, `311409d`. Tám file conflict được xử lý giữ W1 và contract bàn giao; không sửa migration hoặc code nghiệp vụ để làm test Pass. Source W1 không nhận các merge thử. Full/integration probe dùng DB riêng, cài mới dependencies; 27 bảng upgrade giữ nguyên và tất cả paid-snapshot/duplicate invariants kiểm tra đều 0 vi phạm. Hai advisory High vẫn cần Việt/Phong đánh giá trước deploy.
 
 ## F. Screenshot evidence
 
 Thư mục portable: [evidence/w1-final/screenshots](evidence/w1-final/screenshots/manifest.json). Tất cả là UI thật trên bản sao DB riêng, dữ liệu giả, source `4ccf4c8`, có manifest filename/UC/route/viewport/browser/capture time/SHA-256. Đã xem trực quan 18 ảnh; modal/mobile dùng viewport để tránh artefact của fixed navigation, ảnh Cancelled đã reload bỏ toast. Không sửa ảnh bằng công cụ tạo ảnh, không đổi CSS/theme để chụp đẹp.
+
+Evidence bổ sung T19: [ba ảnh W2 retest/captions](evidence/w2-retest/manifest.json) và [hai ảnh integration/captions](evidence/w1-w4-integration/manifest.json), đã xem trực tiếp. Tổng 23 ảnh trong ba gói, giữ đúng source từng gói; 18 ảnh W1 là bộ ưu tiên cho final report, năm ảnh còn lại dùng chứng minh retest/integration. Raw traces/session logs nằm ngoài repo, không đưa vào gói tracked.
 
 | # | File | UC | Viewport | Suggested English figure caption |
 |---|---|---|---|---|
@@ -229,17 +243,48 @@ Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modul
 
 ## I. Final status, commits và việc Châu cần xử lý
 
-T00–T16: Done trong phạm vi W1 và đã được Châu xác nhận. **T17 Done** với full run mới 144 unit / 101 E2E Pass. **T18 Partial:** audit/commit/PR draft/RTM/clean-clone/runbook local đã hoàn thành; push/PR/reviewer approval vẫn Pending theo giới hạn offline. T19 cần retest `a4cf878` và bản ghép riêng. Không gọi toàn bộ W1/Stage 3 hoàn tất trước các gate của task gốc. High dependency audit ở trên cũng chưa có owner sign-off.
+T00–T16: Done trong phạm vi W1 và đã được Châu xác nhận. **T17 Done** với full run mới 144 unit / 101 E2E Pass. **T18 Partial:** audit/commit/PR draft/RTM/clean-clone/runbook local đã hoàn thành; push/PR/reviewer approval vẫn Pending theo giới hạn offline. **T19 Partial:** [W2 retest `a4cf878`](W2_RETEST_CHAU.md) đã Pass, kết quả và giới hạn [bản ghép riêng](W1_W4_LOCAL_INTEGRATION.md) được ghi độc lập. Không gọi toàn bộ W1/Stage 3 hoàn tất trước các gate của task gốc. High dependency audit ở trên cũng chưa có owner sign-off.
+
+**Blocker tích hợp còn mở: INT-TEST-01 Medium — full suite 147/153, cần Nguyên/Việt sửa fixture isolation và retest toàn bộ.** Đây không mở lại acceptance đã xác nhận T14–T16 W1. Không có thay đổi app/source/test W1 mới trong T17–T19; chỉ docs/evidence và worktree thử độc lập. Hai file untracked ban đầu của Châu được giữ nguyên.
 
 Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). [Phụ lục commit đầy đủ](evidence/w1-final/commits.json) lưu toàn bộ W1 từ `6d2b24c` đến mốc đóng gói, không chỉ những commit mới nhất. `89e2420` là commit T17 (evidence/RTM/screenshot). Các commit T18–T19 được cập nhật sau từng phần thực hiện; commit chốt tài liệu cuối xem git log.
+
+Commit mới trên W1: `89e2420` T17, `1d79906` T18 local handoff/clean clone, `6f08496` W2 retest local; commit T19 cuối chứa báo cáo integration/partial gates và gói evidence, xem HEAD/git log. Checkpoints: `checkpoint/chau-t17-accepted`, `checkpoint/chau-t18-local-ready`, `checkpoint/chau-w2-retest-passed`; checkpoint T19 trỏ commit chốt cuối. Các merge `c49cf31/6f41779/311409d` chỉ thuộc branch integration, không nằm trong lịch sử W1.
+
+| Task | Phần việc | Trạng thái hiện hành |
+|---|---|---|
+| T00 | Chạy baseline local | Done, giữ baseline đã xác nhận |
+| T01 | Đọc/audit source | Done |
+| T02 | Home/categories | Done |
+| T03 | Search/filter/results | Done |
+| T04 | Listing/Backer public profile | Done |
+| T05 | Contact/auth return | Done; Hidden contract đã gỡ blocker |
+| T06 | Pet create/read/edit | Done; schema/photo contract chính thức |
+| T07 | Pet ownership/delete/archive | Done |
+| T08 | Favorites | Done |
+| T09 | Request entry | Done |
+| T10 | Wizard/autosave | Done |
+| T11 | Summary/Edit | Done |
+| T12 | Submit/idempotency | Done |
+| T13 | Request list/detail/history | Done |
+| T14 | Quotation comparison | Done, đã được Châu xác nhận |
+| T15 | Revision/payment consent/snapshot | Done phạm vi W1; dependency đã kiểm chứng |
+| T16 | Request cancellation | Done, đã được Châu xác nhận |
+| T17 | Final W1 testing | **Done**, 144 unit/101 E2E mới |
+| T18 | Commit/handoff/PR | **Partial**: local package xong; push/PR/reviewer approval Pending |
+| T19 | Cross-review/integration acceptance | **Partial**: W2 retest Pass; bản ghép local và các gate còn lại ghi trong báo cáo riêng |
+
+Tổng thể **18 task Done (T00–T17), 2 Partial (T18–T19)**. Không còn acceptance criterion Blocked của T14–T16 trong phạm vi W1 đã được nghiệm thu. Không đánh dấu Đợt 5 hoặc toàn Stage 3 Done từ kết quả này.
 
 | Việc còn lại cần Châu/nhóm khi online | Người/phạm vi |
 |---|---|
 | Kiểm tra title/body/checklist, chọn nhánh đích tích hợp và cho phép push/tạo PR W1 | Châu; chưa tự thực hiện |
 | Review W1 và xác nhận fixes nếu có | Nguyên theo phân công; self-test không thay cross-review |
 | Xem báo cáo retest F01–F03 rồi quyết định review PR #1 | Châu; không auto-approve/comment |
-| Review bản integration riêng, tiếp nhận fixes đúng module, chốt source cuối | Việt/Phong/Nguyên/Châu; không merge main do agent |
+| Sửa INT-TEST-01 (isolation N2/N3 fixtures), chạy lại full 153; review bản integration riêng và chốt source cuối | Nguyên/Việt chủ trì; Phong review matching/capacity, Châu xác nhận; không merge main do agent |
 | Deploy commit đã duyệt, Châu kiểm tra URL live và chốt Stage 3 | Việt deploy + Châu nghiệm thu; chưa dùng local Pass thay live evidence |
 | Đồng bộ delta report/model/RTM/Change Log và final package | Đúng owner từng model; dùng mục G làm input, không sửa survey status |
 
 Runbook clean clone và PR draft được tách thành tài liệu W1 thuộc T18. Raw trace, DB backup và kết nối thật chỉ ở `.local`/gói evidence ngoài repo; không push/deploy hoặc đưa mật khẩu vào final handoff.
+
+Trạng thái môi trường cuối: dev `http://127.0.0.1:3000` đã khôi phục bằng env override trên DB riêng `petbacker_w1_final_upgrade_test`; Home/listings 200, Pet Boarding/HCMC 4 kết quả, API requests chưa login 401. `.env` và DB demo/test gốc giữ nguyên; temporary production 3201 và cluster W2 retest 55439 đã dừng, dữ liệu/worktrees được giữ. [Final protection/smoke](evidence/w1-final/final-protection.json) ghi kiểm tra cuối; không dùng dev đang chạy làm URL deploy nghiệm thu.

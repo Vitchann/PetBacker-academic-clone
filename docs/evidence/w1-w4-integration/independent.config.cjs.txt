@@ -1,0 +1,3 @@
+const {defineConfig}=require('../PetBacker-W1-W4-integration/node_modules/@playwright/test');
+const base=require('../PetBacker-W1-W4-integration/playwright.config.ts').default;
+module.exports=defineConfig({...base,webServer:{...base.webServer,stdout:'pipe',cwd:'C:/Users/Windows/Documents/PetBacker-W1-W4-integration'},testDir:__dirname,testMatch:/independent\.spec\.ts$/,projects:[{name:'chau-independent',use:{viewport:{width:1440,height:1000}}}],use:{...base.use,trace:'off',video:'off'},outputDir:__dirname+'/independent-results',reporter:[['list'],['json',{outputFile:__dirname+'/independent-results.json'}]]});

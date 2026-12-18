@@ -1,6 +1,7 @@
 {
   "base": "6d2b24cf143c006b16bf8e8eaba5670e776fe26f",
-  "through": "89e2420e53f1b41e798eea9ec1e9b9ac8d319525",
+  "through": "6f08496ca2667209e73d4b386b55ffe18cdbce6d",
+  "note": "Final packaging commit itself is HEAD after this snapshot; see git log and handoff response.",
   "commits": [
     {
       "hash": "c3b6f0813e9de839a12a07c73fd5ba49cd567317",
@@ -125,6 +126,14 @@
     {
       "hash": "89e2420e53f1b41e798eea9ec1e9b9ac8d319525",
       "title": "test(owner): record T17 acceptance and report-ready UI evidence"
+    },
+    {
+      "hash": "1d799062bb76104b6e3ac47bc542240ed4af3a1c",
+      "title": "docs(owner): prepare T18 handoff PR draft and verified clean-clone runbook"
+    },
+    {
+      "hash": "6f08496ca2667209e73d4b386b55ffe18cdbce6d",
+      "title": "docs(review): record independent W2 F01-F03 retest"
     }
   ]
 }

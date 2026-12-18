@@ -39,6 +39,13 @@ Clean-clone runbook: docs/W1_CLEAN_CLONE_RUNBOOK.md.
 Payment/care/completion/support remain prototype scope; no real money moves.
 This W1 PR does not by itself establish full W1–W4 or deployment acceptance.
 
+Local integration 311409d passed build/typecheck/lint and 190 unit tests, but its
+single full E2E invocation finished 147/153 with six setup failures. W2 fixture
+bookings saturated shared listing capacity (INT-TEST-01); Nguyen/Viet need to fix
+test isolation and rerun the full suite. Nine independent integration checks on a
+fresh DB passed. W2 F01-F03 passed independent retest at a4cf878. These results are
+separate from W1's 101/101 and do not convert the combined suite into Pass.
+
 Known dependency finding: npm audit reports four High package entries through the
 Prisma/config chain from two advisories (deepmerge-ts/effect). Application-route
 exploitability was not established. No dependency/config upgrade was made; Viet

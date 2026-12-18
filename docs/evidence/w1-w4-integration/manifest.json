@@ -1,0 +1,30 @@
+{
+  "source": "311409d185b3ef76d1843c94aa3a823061512b73",
+  "artifacts": [
+    {
+      "file": "combined-care-snapshot.png",
+      "sha256": "e8e21abbe9de4c8105f95efe3629d24658214981cc85e524c3650acc4c9997a1"
+    },
+    {
+      "file": "combined-public-review.png",
+      "sha256": "64130022b34b55de08c43eeb0944d831a51c9fa5f55ed243f9e19d6318ec03a5"
+    },
+    {
+      "file": "combined-lifecycle.json",
+      "sha256": "012588656a367cf92a8e4766361388afb312e9e7f8b076af5dd1341c0e4f6f18"
+    },
+    {
+      "file": "reset-outcome.json",
+      "sha256": "b8bfe88f98535c193b506f1f9d859a960e9fa9303288a68c07caff3074898765"
+    },
+    {
+      "file": "capacity-race.json",
+      "sha256": "5a480b6a195ba71f02a70df0b334268e8fa36366a754e989e45582bd78f8b95f"
+    }
+  ],
+  "screenshotsVisuallyInspected": true,
+  "captions": {
+    "combined-care-snapshot.png": "The Owner views a care photo alongside the original paid quotation snapshot after reconciliation.",
+    "combined-public-review.png": "The saved Owner review appears on the public listing after booking closure."
+  }
+}

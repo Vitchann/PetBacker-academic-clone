@@ -53,9 +53,13 @@ Source verification: 137 runtime/config/test/schema files có hash; git diff so 
 
 **Kết luận local:** F01–F03 **đã sửa và retest Pass** trên đúng head `a4cf878`; không còn ba finding Medium này trong snapshot retest. Không phát hiện finding Critical/High/Medium/Low mới thuộc W2 trong phạm vi trên. Không suy rộng thành audit toàn bộ hệ thống hoặc nghiệm thu deploy. Advisory dependencies trong [handoff W1](W1_FINAL_HANDOFF.md) là finding tooling chung, không được đóng bởi retest W2.
 
+**Cập nhật từ bản ghép sau retest:** [INT-TEST-01 Medium](W1_W4_LOCAL_INTEGRATION.md) phát hiện fixtures N2/N3 không cleanup làm bão hòa capacity, khiến full suite ghép 147/153. Sáu execution lỗi Pass khi chạy riêng trên DB sạch, F01–F03 vẫn giữ Pass. Nguyên/Việt cần sửa isolation và retest full trước chốt integration. Vì vậy đề xuất Châu tiếp tục **Request changes cho gate tích hợp/test isolation**, không coi việc đóng F01–F03 là tự động approve PR.
+
 ## Nội dung sẵn để Châu nhận xét PR
 
 > Đã retest head a4cf878 trên worktree và PostgreSQL test riêng. F01 (duplicate Care Update), F02 (draft tin nhắn mới bị xóa) và F03 (mất response sau closure commit) đều Pass bằng kiểm tra UI và DB thực. Bộ bàn giao 48/48, regression flow/layout/rules/workflows 22/22, harness reviewer cuối 6/6; unit 71/71 và build/typecheck/lint Pass. Các invocation được ghi riêng. Phạm vi BR-07/BR-10, report-only/cancellation/refund intake được giữ theo prototype đã thống nhất. Vui lòng dùng báo cáo W2_RETEST_CHAU.md và kết quả integration riêng khi quyết định review/merge; chưa có nghiệm thu live từ kết quả này.
+>
+> Còn INT-TEST-01 Medium trên bản ghép 311409d: fixture Confirmed N2/N3 dùng listing seed không cleanup tạo peak 9 pet trên capacity 4, làm sáu test sau lỗi ở setup. Full 147/153; chạy nguyên sáu execution lỗi cùng desktop đối chứng trên DB sạch đạt 7/7. Đề nghị Nguyên phối hợp Việt isolate/cleanup fixtures, giữ nguyên capacity guard/assertions và chạy lại full trước chốt integration. Chi tiết và ID DB trong W1_W4_LOCAL_INTEGRATION.md.
 
 ## Quy tắc kết luận
 

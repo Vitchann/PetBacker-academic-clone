@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-12-18T20:48:10.649Z",
+  "branch": "web/chau-owner",
+  "codeBaseline": "4ccf4c84cb236841241cc78cd03798830abe498d",
+  "runtimeFiles": 177,
+  "runtimeSourceMatchesRegression": true,
+  "originalUntrackedPreserved": true,
+  "w1BaselinePreserved": true,
+  "w2NotMerged": true,
+  "protectedFilesUnchanged": true,
+  "protectedDatabasesUnchanged": true,
+  "protectedDatabaseTableCounts": {
+    "/petbacker": 28,
+    "/petbacker_test": 28
+  },
+  "databaseInvariants": {
+    "cancelled_paid": 0,
+    "duplicate_bookings": 0,
+    "duplicate_successes": 0,
+    "mismatched_successes": 0
+  },
+  "devSmoke": {
+    "url": "http://127.0.0.1:3000",
+    "home": 200,
+    "listings": 200,
+    "boardingHcmItems": 4,
+    "privateRequests": 401,
+    "db": "petbacker_w1_final_upgrade_test",
+    "note": "Dev restored with child-process DB override; .env/demo untouched; W2 review cluster stopped after retest"
+  },
+  "docLinks": {
+    "files": [
+      "docs/W1_FINAL_HANDOFF.md",
+      "docs/W1_FINAL_TEST_MATRIX.md",
+      "docs/W1_PR_PREPARATION.md",
+      "docs/W1_CLEAN_CLONE_RUNBOOK.md",
+      "docs/W2_RETEST_CHAU.md",
+      "docs/W1_W4_LOCAL_INTEGRATION.md"
+    ],
+    "missing": []
+  },
+  "trackedAudit": {
+    "trackedFiles": 310,
+    "forbiddenTrackedArtifacts": [],
+    "privateSecretMatches": [],
+    "preexistingDocumentedDemoPasswordFiles": [
+      ".env.example"
+    ],
+    "allThreeManifestHashesVerified": true,
+    "screenshotsVerified": 23
+  }
+}

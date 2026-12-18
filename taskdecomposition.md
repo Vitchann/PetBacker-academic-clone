@@ -50,8 +50,8 @@ Nếu dùng Codex, mở thư mục gốc repo rồi giao từng nhóm task bằn
 - [x] **Đợt 1** · T00–T05 đã được nghiệm thu; W07 được mở lại theo bàn giao chính thức, kết quả đợt bổ sung ghi cuối file.
 - [x] **Đợt 2** · T06–T08 Pass local sau tích hợp migration Pet Phong `156d5c6`; đã gỡ toàn bộ Blocked Pet, giữ commit hiện có. Kết quả kiểm thử mới nhất ở cuối file. W07/W14 Hidden tiếp tục Pass.
 - [x] **Đợt 3** · T09–T13 đã nghiệm thu: 136/136 unit, 78/78 E2E Pass; giữ baseline `f91f36a`.
-- [x] **Đợt 4** · T14–T16: Pass phạm vi W1 ngày 19/12/2026 sau tích hợp chọn lọc source Phong 27b769d, 144/144 unit và 101/101 E2E. QV/PAY/INT-01 của W1 đã gỡ bằng kiểm thử thật; chưa nghiệm thu toàn bộ W1–W4, chưa nhập W2 PR #1, chưa triển khai T17–T19.
-- [ ] **Đợt 5** · T17–T19. Kiểm thử, PR, review và xác nhận trên bản ghép.
+- [x] **Đợt 4** · T14–T16: Pass phạm vi W1 ngày 19/12/2026 sau tích hợp chọn lọc source Phong 27b769d, 144/144 unit và 101/101 E2E. QV/PAY/INT-01 của W1 đã gỡ bằng kiểm thử thật; chưa nghiệm thu toàn bộ W1–W4, chưa nhập W2 PR #1 vào W1. T17–T19 xem Đợt 5.
+- [ ] **Đợt 5** · **Partial**: T17 Done (144 unit/101 E2E); T18 local package xong, PR/reviewer Pending; T19 W2 F01–F03 retest Pass, bản ghép full 147/153 do INT-TEST-01, probe riêng 9/9 và chẩn đoán 7/7. Cần Nguyên/Việt sửa isolation và retest full; chưa deploy/live sign-off.
 
 ### Bảng truy vết cá nhân
 
@@ -428,6 +428,10 @@ Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục
 ## 9. T19 · Phần Châu kiểm tra sau khi ghép
 
 Đây là phần nghiệm thu web của Châu. Có thể hoàn thành PR W1 trước khi bản ghép sẵn sàng.
+
+**T19 Partial ngày 19/12/2026.** Đã fetch/xác minh source mới, W2 PR head `a4cf878` có fixes F01–F03 và retest độc lập Pass (71 unit, handed 48/48, regression 22/22, reviewer 6/6). Không đăng review hoặc approve. Worktree `integration/chau-stage3-local` ghép W1 `1d79906`, Phong `27b769d`, Việt `b1d82b3`, W2 `a4cf878` thành `311409d`, giữ W1 riêng. Build/typecheck/lint/diff-check và 190 unit Pass; **full E2E 147/153 Pass, 6 Fail** do INT-TEST-01: fixture N2/N3 để lại peak 9 Confirmed pets trên capacity 4. Probe tích hợp mới 9/9 và chẩn đoán nguyên source sáu execution lỗi + desktop đối chứng 7/7 Pass trên DB riêng; không thay thế full gate. Không sửa code/assertion/config để làm Pass. Nguyên/Việt cần sửa isolation và chạy lại full; reviewer/model/deploy/live approval còn Pending. Ba migration chính thức nguyên bản, clean/upgrade đã kiểm chứng; DB demo gốc và hai file untracked ban đầu giữ nguyên. Chi tiết `docs/W1_FINAL_HANDOFF.md`, `docs/W2_RETEST_CHAU.md`, `docs/W1_W4_LOCAL_INTEGRATION.md`.
+
+Phần local đã thực hiện: cross-review/retest, tám file conflict trong worktree thử, clean install, full regression, independent vertical flows, inventory 30 UC M/M-L + UC07/26 E, evidence và merge notes. Các checkbox gốc dưới đây giữ chưa hoàn tất vì còn hành động PR/bản nhóm đã được duyệt/URL live và full integration test chưa xanh; không đánh dấu toàn task Done.
 
 - [ ] Review W2 theo phân công. Kiểm tra đúng hội thoại, ảnh chăm sóc, review hiện công khai, hủy booking tách khỏi hủy request và báo vấn đề không tự hủy. Ghi lỗi vào PR liên quan, tránh sửa chồng module.
 - [ ] Dùng hai phiên Owner và Backer trên bản nhóm đã ghép với dữ liệu demo được phép sử dụng. Chạy tìm dịch vụ → tạo pet → Summary/Edit → Submit → nhận giá → chat → Book It → thanh toán mô phỏng → booking → cập nhật → hoàn thành → đóng và đánh giá. Chạy hủy trên request riêng. Kiểm tra lại ở màn hình hẹp.
