@@ -5,7 +5,7 @@ import { Check, ChevronLeft, CircleCheckBig, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { PetDto } from "@/backend/services/pets";
+import type { OwnerPetDto } from "@/backend/services/pets";
 import type { RequestDto } from "@/backend/services/requests";
 import { api, useAction } from "@/frontend/lib/api";
 import { CATEGORY_ICONS } from "@/frontend/lib/category-icons";
@@ -25,7 +25,7 @@ type Submitted = { id: string; target: string | null; matchedBackers: number };
 const problemsOf = (d: RequestDto) => requestProblems({ location: d.location, startsAt: d.startsAt, endsAt: d.endsAt, petIds: d.pets.map((p) => p.id), pickupRequired: d.pickupRequired });
 
 /** UC-10 and UC-11: dates and location, pets, notes, pickup, Request Summary with Edit, Submit. */
-export function RequestWizard({ initialDraft, category: presetCategory, target, pets: initialPets }: { initialDraft: RequestDto | null; category: string | null; target: Target | null; pets: PetDto[] }) {
+export function RequestWizard({ initialDraft, category: presetCategory, target, pets: initialPets }: { initialDraft: RequestDto | null; category: string | null; target: Target | null; pets: OwnerPetDto[] }) {
   const router = useRouter();
   const { run, pending, error, fields, setError, setFields } = useAction();
   const [draft, setDraft] = useState(initialDraft);
@@ -282,7 +282,7 @@ export function RequestWizard({ initialDraft, category: presetCategory, target, 
           submitLabel="Add pet"
           onSaved={async (id) => {
             setAddingPet(false);
-            setPets(await api<PetDto[]>("GET", "/pets"));
+            setPets(await api<OwnerPetDto[]>("GET", "/pets"));
             setPetIds((ids) => [...ids, id]);
           }}
         />

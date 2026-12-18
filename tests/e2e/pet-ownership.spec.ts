@@ -8,7 +8,7 @@ test("W11: pet read/update/delete, media and request selection are scoped to the
   const owner = await ownerSession({ register: "Pet Private Owner" });
   const other = await ownerSession({ register: "Pet Other Owner" });
   const photo = await uploadPetPhoto(owner.api);
-  const input = { name: "Private Pet", species: "Cat", photos: [photo] };
+  const input = { name: "Private Pet", species: "Cat", photos: [photo], sex: "Female", birthdate: "2024-02-29", clinic: "Owner-only clinic", health: "Owner-only health", behavior: "Owner-only behavior" };
   const { id } = await ok(owner.api("POST", "/pets", input));
   const ownerRow = await ownerDb.user.findUniqueOrThrow({ where: { email: owner.email } });
   expect((await ownerDb.pet.findUniqueOrThrow({ where: { pet_id: id } })).owner_id).toBe(ownerRow.user_id);
@@ -17,6 +17,7 @@ test("W11: pet read/update/delete, media and request selection are scoped to the
   }
   expect(await ok(other.api("GET", "/pets"))).toEqual([]);
   expect((await ok(owner.api("GET", `/pets/${id}`))).name).toBe(input.name);
+  expect(await ok(owner.api("GET", `/pets/${id}`))).toMatchObject(input);
   expect((await other.api("POST", "/requests", { category: "Pet Boarding", petIds: [id] })).status).toBe(403);
   const draft = await ok(other.api("POST", "/requests", { category: "Pet Boarding" }));
   expect((await other.api("PATCH", `/requests/${draft.id}`, { petIds: [id] })).status).toBe(403);
@@ -84,16 +85,24 @@ test("W12: deleting a pet used by a submitted request/booking archives it and ke
   const owner = await ownerSession({ register: "History Pet Owner" });
   const backer = await ownerSession({ email: BACKER });
   const photo = await uploadPetPhoto(owner.api);
-  const { id } = await ok(owner.api("POST", "/pets", { name: "Historical Cat", species: "Cat", weightBand: "1-5kg", photos: [photo] }));
+  const privateFields = { sex: "Female", birthdate: "2024-02-29", clinic: "HISTORY_PRIVATE_CLINIC", health: "HISTORY_PRIVATE_HEALTH", behavior: "HISTORY_PRIVATE_BEHAVIOR" };
+  const assertPrivate = (value: unknown) => {
+    for (const secret of [privateFields.clinic, privateFields.health, privateFields.behavior]) expect(JSON.stringify(value)).not.toContain(secret);
+  };
+  const { id } = await ok(owner.api("POST", "/pets", { name: "Historical Cat", species: "Cat", weightBand: "1-5kg", photos: [photo], ...privateFields }));
   const request = await ok(owner.api("POST", "/requests", { category: "Pet Boarding", startsAt: iso(170), endsAt: iso(172), location: "Ho Chi Minh City", pickupRequired: false, petIds: [id] }));
   await ok(owner.api("POST", `/requests/${request.id}/submit`));
+  assertPrivate(await ok(backer.api("GET", `/jobs/${request.id}`)));
+  assertPrivate(await (await backer.api.request.get(`/jobs/${request.id}`)).text());
   const draft = await ok(owner.api("POST", "/requests", { category: "Pet Boarding", petIds: [id] }));
   expect(await ok(owner.api("DELETE", `/pets/${id}`))).toEqual({ archived: true });
   expect((await ownerDb.pet.findUniqueOrThrow({ where: { pet_id: id } })).archived_at).not.toBeNull();
+  expect(await ownerDb.pet.findUniqueOrThrow({ where: { pet_id: id } })).toMatchObject({ ...privateFields, birthdate: new Date("2024-02-29T00:00:00Z") });
   expect((await owner.api("GET", `/pets/${id}`)).status).toBe(404);
   expect((await owner.api("PUT", `/pets/${id}`, { name: "Revived", species: "Cat" })).status).toBe(404);
   expect((await ok(owner.api("GET", "/pets"))).some((p: any) => p.id === id)).toBe(false);
   expect((await ok(owner.api("GET", `/requests/${request.id}`))).pets[0]).toMatchObject({ id, name: "Historical Cat", photos: [photo] });
+  assertPrivate(await ok(owner.api("GET", `/requests/${request.id}`)));
   expect((await ok(owner.api("GET", `/requests/${draft.id}`))).pets).toEqual([]);
   expect((await owner.api.request.get(photo)).status()).toBe(200);
   await owner.page.goto(`/requests/${request.id}`);
@@ -102,6 +111,9 @@ test("W12: deleting a pet used by a submitted request/booking archives it and ke
   const booking = await paidBooking(owner.api, backer.api);
   const before = await ok(owner.api("GET", `/bookings/${booking.bookingId}`));
   const bookedPet = before.pets[0];
+  await ok(owner.api("PUT", `/pets/${bookedPet.id}`, { name: bookedPet.name, species: bookedPet.species, breed: bookedPet.breed, weightBand: bookedPet.weightBand, photos: bookedPet.photos, ...privateFields }));
+  assertPrivate(await ok(backer.api("GET", `/bookings/${booking.bookingId}`)));
+  assertPrivate(await (await backer.api.request.get(`/bookings/${booking.bookingId}`)).text());
   expect(await ok(owner.api("DELETE", `/pets/${bookedPet.id}`))).toEqual({ archived: true });
   const after = await ok(owner.api("GET", `/bookings/${booking.bookingId}`));
   expect(after.status).toBe(before.status);

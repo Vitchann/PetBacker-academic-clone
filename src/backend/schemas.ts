@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dayKey } from "@/shared/dates";
 import {
   CATEGORIES, CURRENCIES, GENERAL_ENQUIRY_TYPES, MAX_LISTING_PHOTOS, SPECIES, UNITS, WEIGHT_BANDS,
 } from "@/shared/constants";
@@ -35,11 +36,22 @@ export const changePasswordSchema = z
 export const profileSchema = z.object({ displayName: text(120, "Name"), bio: optionalText(2000, "Bio") });
 
 const objectRef = z.string().max(255);
+// Optional must preserve undefined for PUT: omitted keeps the stored value; null clears it.
+const petText = (max: number, label: string) => z.string().trim().max(max, `${label} can be at most ${max} characters.`).transform((v) => v || null).nullable().optional();
+const blankPetValue = (v: unknown) => typeof v === "string" ? v.trim() || null : v;
+const petBirthdate = z.iso.date({ error: "Enter a valid birth date (YYYY-MM-DD)." })
+  .refine((v) => !v.startsWith("0000-"), "Enter a valid birth date (YYYY-MM-DD).")
+  .refine((v) => v <= dayKey(new Date()), "Birth date cannot be in the future.");
 export const petSchema = z.object({
   name: text(80, "Pet name"),
   species: z.enum(SPECIES, { error: "Choose a pet type." }),
   breed: optionalText(80, "Breed"),
   weightBand: z.enum(WEIGHT_BANDS).nullish().transform((v) => v ?? null),
+  sex: z.preprocess(blankPetValue, z.enum(["Male", "Female"], { error: "Choose Male, Female or Not specified." }).nullable()).optional(),
+  birthdate: z.preprocess(blankPetValue, petBirthdate.nullable()).optional(),
+  clinic: petText(160, "Clinic"),
+  health: petText(1000, "Health notes"),
+  behavior: petText(1000, "Behavior notes"),
   photos: z.array(objectRef.min(1, "Upload the photo again.")).max(6, "Add up to 6 photos.").refine((refs) => new Set(refs).size === refs.length, "Choose each photo only once.").default([]),
 }).strict();
 

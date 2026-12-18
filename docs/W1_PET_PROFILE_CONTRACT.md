@@ -29,7 +29,7 @@ Năm cột mới nullable, giữ null cho dữ liệu cũ; không tự điền g
 - Validation trả **400 VALIDATION** cùng `error.fields` dùng đúng tên JSON. Không silently bỏ field rồi báo lưu thành công.
 - Owner lấy từ phiên; client không ghi owner/archive. Giữ delete/archive và lịch sử đã Pass T07.
 
-Ví dụ chỉ gửi được sau khi có schema thật:
+Ví dụ payload hiện đã được hỗ trợ sau khi tích hợp migration Pet của Phong:
 
 ```json
 {
@@ -42,11 +42,11 @@ Ví dụ chỉ gửi được sau khi có schema thật:
 
 ## Privacy
 
-`petDto` được dùng chung trong Jobs, Request và Booking. Giữ whitelist hiện có; **không thêm clinic/health/behavior vào DTO này**. Sau migration, tách DTO/type Owner cho list/detail và form có quyền Owner; không đưa private notes vào props chung, trang công khai hoặc payload Jobs/Booking. Unit regression kiểm tra whitelist ngay cả khi row có private keys; chưa phải bằng chứng chạy DB với cột mới.
+`petDto` được dùng chung trong Jobs, Request và Booking. Giữ whitelist hiện có; **không thêm clinic/health/behavior vào DTO này**. `ownerPetDto`/`OwnerPetDto` riêng trả 5 field mới cho list/detail và PetForm trong luồng có quyền Owner; birthdate trả date-only bằng UTC ISO date của cột DATE. Không đưa private notes vào props/DTO chung hoặc trang công khai. Unit và E2E kiểm tra dữ liệu Pet thật trong Jobs/Booking cùng quyền chéo và archive/history.
 
-## Migration và phạm vi Blocked
+## Lịch sử bàn giao migration và trạng thái tích hợp
 
-Đã `git fetch origin`, kiểm tra remote refs, schema và cây migration ngày 18/12/2026:
+Lần bàn giao đầu, đã fetch và kiểm tra ngày 18/12/2026:
 
 - Giữ `web/chau-owner`, bắt đầu đợt này ở `5ae0dad`; bảo toàn mọi commit đã nghiệm thu.
 - `origin/main`: `6d2b24cf143c006b16bf8e8eaba5670e776fe26f`.
@@ -55,6 +55,10 @@ Ví dụ chỉ gửi được sau khi có schema thật:
 
 **Đã triển khai độc lập:** photo policy POST, giữ khả năng sửa legacy không ảnh, lỗi theo field và hướng dẫn PetForm dùng chung /pets và request-wizard; upload thật, regression và privacy whitelist.
 
-**Blocked:** persistence, Owner DTO, form/control, validation nghiệp vụ và round trip API của sex/birthdate/clinic/health/behavior vì thiếu migration/schema Pet do Phong bàn giao. API hiện trả 400 cho 5 field này để tránh báo thành công giả; không coi đây là validation nghiệp vụ đã tích hợp. Không tạo field giả hoặc lưu frontend/localStorage.
+Lần cập nhật tiếp theo: `origin/web/phong-pet-profile` ở **`156d5c6d18a6cf76f3e7ed4551fe678835f3ff80`**. Đã kiểm tra toàn bộ commit: chỉ 5 cột nullable trong schema và migration **`20261218010000_pet_profile`**, không có dependencies/seed/quotation hoặc code khác. Contract thực tế khớp tài liệu, không conflict.
 
-Phong cần bàn giao commit/schema/migration 5 cột, hướng dẫn áp dụng sau sao lưu và giữ dữ liệu cũ; thử migrate/generate và seed trên DB test trống. Sau đó Châu chạy ngày sai/tương lai/năm nhuận, ranh giới ngày Việt Nam, date-only qua timezone, PUT omitted/null/blank, optional skip, quyền chéo và không lộ private notes trong Jobs/Booking. **Không còn Blocked vì thiếu quyết định contract hoặc photo policy.**
+Đã cherry-pick đúng commit bằng `-x` thành **`2d5616d`** trên `web/chau-owner`; không chuyển branch hoặc merge toàn bộ nhánh Phong. Prisma schema/migration giữ nguyên nội dung của Phong, không tạo migration thứ hai hoặc lấy migration quotation.
+
+Trước migrate đã dừng dev, backup custom archive cả DB demo và test tại `.local/w1-pet-integration/backups/`, kiểm tra pg_restore TOC và SHA-256. Đã migrate deploy hai DB local và generate Prisma Client; số dòng cũ không đổi, 5 cột đều NULL trên pet cũ. Không reset/seed DB demo. Runner E2E chỉ reset/seed DB riêng `_test`.
+
+**Đã gỡ Blocked và tích hợp thật:** database, owner DTO, PetForm, validation API và persistence cho cả 5 field. Giữ quy tắc ảnh đã Pass. Unit kiểm tra omitted/null/blank và ngày Việt Nam tại thời điểm validation; E2E kiểm tra ngày sai/tương lai/năm nhuận, reload, timezone UTC/Vietnam/Los Angeles, privacy và quyền/lịch sử. Kết quả chạy cụ thể và commit cuối tại `W1_PET_PROFILE_INTEGRATION_RESULTS.md`; không dùng kết quả đợt trước làm bằng chứng đợt này.

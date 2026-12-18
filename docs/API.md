@@ -123,7 +123,8 @@ UC-08
 
 - Bắt buộc: `name`, `species`. POST cần 1–6 ảnh; PUT vẫn cho hồ sơ cũ thiếu ảnh sửa được (0–6 ảnh). Mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
 - `name` trim, 1–80 ký tự; `breed` trim, tối đa 80, bỏ qua/rỗng thành null. `weightBand` phải thuộc danh sách bên dưới hoặc null. Các ref ảnh không được rỗng hoặc lặp.
-- Body hiện chỉ nhận field ở ví dụ trên. Field chưa hỗ trợ hoặc do server quản lý trả 400, không bị bỏ qua rồi báo lưu thành công. Contract chính thức đã chốt `sex`, `birthdate`, `clinic`, `health`, `behavior` tại [Pet contract](W1_PET_PROFILE_CONTRACT.md); phần lưu/đọc còn Blocked do `origin/phong` tại `27b769d` chưa có migration Pet. Với 5 field mới, PUT bỏ khóa giữ giá trị cũ, null xóa; chưa bật API/form trước schema thật.
+- Body nhận thêm `sex` (Male/Female/null), `birthdate` (ngày thật YYYY-MM-DD không sau hôm nay giờ Việt Nam), `clinic` (≤160), `health` và `behavior` (mỗi trường ≤1.000), đều nullable. Text trim, chuỗi trắng thành null. POST bỏ khóa mới lưu null; PUT **bỏ khóa giữ cũ, null xóa**. GET list/detail Owner trả cùng tên, birthdate date-only. Xem [Pet contract](W1_PET_PROFILE_CONTRACT.md); migration Phong `20261218010000_pet_profile` đã tích hợp từ `156d5c6`.
+- Field không biết hoặc do server quản lý trả 400, không silently bỏ qua. Clinic/health/behavior chỉ có trong DTO Owner, không xuất qua petDto dùng chung Jobs/Request/Booking. Quyền owner và lỗi `400 VALIDATION` cùng `error.fields` giữ nguyên.
 - `archived: true` nghĩa là thú cưng từng có trong yêu cầu đã gửi, nên được ẩn đi thay vì xóa hẳn.
 
 ## Bài đăng dịch vụ

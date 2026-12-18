@@ -2,6 +2,8 @@
 
 Ngày 18/12/2026. Giữ branch `web/chau-owner`, bắt đầu từ `5ae0dad`, bảo toàn 7 commit T02–T08 đã nghiệm thu. Chỉ hoàn thiện phần còn Blocked; dừng trước T09. Nguồn: toàn bộ `Phong_Ban_giao_Chau_Stage3.docx` (mục 1–4, cả bảng), `taskdecomposition.md`, ba báo cáo T00–T01/T02–T05/T06–T08 và source hiện có.
 
+**Báo cáo lịch sử tại commit `1070464`.** Sau đó Phong bàn giao migration Pet ở `156d5c6`; trạng thái tích hợp mới được ghi riêng tại [W1_PET_PROFILE_INTEGRATION_RESULTS.md](W1_PET_PROFILE_INTEGRATION_RESULTS.md). Giữ nguyên kết quả/lý do Blocked của đợt cũ bên dưới.
+
 ## Kết quả hiện tại
 
 | Phạm vi | Kết quả |

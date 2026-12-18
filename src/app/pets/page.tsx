@@ -24,6 +24,7 @@ export default async function PetsPage() {
                   <span className="block truncate text-lg font-bold">{p.name}</span>
                   <span className="block text-muted">{[p.species, p.breed].filter(Boolean).join(", ")}</span>
                   <span className="block text-sm text-muted">{p.weightBand ?? "Size not given"}</span>
+                  <span className="block text-sm text-muted">{p.sex ?? "Not specified"}</span>
                 </span>
               </Link>
             </li>
@@ -31,7 +32,7 @@ export default async function PetsPage() {
         </ul>
       ) : (
         <EmptyState icon={PawPrint} title="Add your first pet" action={<LinkButton href="/pets/new">Add a pet</LinkButton>}>
-          Backers see this information when you make a request.
+          Backers see your pet’s basic details when you make a request. Additional notes stay private.
         </EmptyState>
       )}
     </div>

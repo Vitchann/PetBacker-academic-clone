@@ -52,8 +52,14 @@ test("owner and Backer complete a booking from discovery to review", async ({ pa
   await petDialog.getByLabel("Pet name").fill("Miso");
   await petDialog.getByLabel("Pet type").selectOption("Cat");
   await petDialog.getByLabel("Pet size").selectOption("1-5kg");
+  await petDialog.getByLabel("Pet gender").selectOption("Female");
+  await petDialog.getByLabel("Pet date of birth").fill("2024-02-29");
+  await petDialog.getByLabel("Clinic", { exact: false }).fill("FLOW_OWNER_PRIVATE_CLINIC");
+  await petDialog.getByLabel("Health notes").fill("FLOW_OWNER_PRIVATE_HEALTH");
+  await petDialog.getByLabel("Behavior notes").fill("FLOW_OWNER_PRIVATE_BEHAVIOR");
   await petDialog.getByRole("button", { name: /add|save/i }).last().click();
   await expect(page.getByRole("checkbox", { name: /Miso/ })).toBeChecked();
+  expect((await ok(owner("GET", "/pets")))[0]).toMatchObject({ sex: "Female", birthdate: "2024-02-29", clinic: "FLOW_OWNER_PRIVATE_CLINIC", health: "FLOW_OWNER_PRIVATE_HEALTH", behavior: "FLOW_OWNER_PRIVATE_BEHAVIOR" });
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Additional notes").fill("Miso eats at 7 in the morning.");
   await page.getByRole("button", { name: "Next" }).click();
