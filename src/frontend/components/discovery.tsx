@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Check, Copy, Heart, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { ListingDto } from "@/backend/services/listings";
 import { api, useAction } from "@/frontend/lib/api";
 import { CATEGORIES, SPECIES, WEIGHT_BANDS } from "@/shared/constants";
@@ -57,7 +57,7 @@ export function HeroSearch() {
 
 type Filters = { category?: string; location?: string; species?: string; weight?: string; sort?: string };
 
-function FilterFields({ filters, prefix }: { filters: Filters; prefix: string }) {
+function FilterFields({ filters, prefix, pending }: { filters: Filters; prefix: string; pending: boolean }) {
   const id = (n: string) => `${prefix}-${n}`;
   return (
     <div className="space-y-4">
@@ -99,6 +99,7 @@ function FilterFields({ filters, prefix }: { filters: Filters; prefix: string })
       <Button type="submit" className="w-full">
         Show results
       </Button>
+      {pending && <p role="status" className="text-sm text-muted">Loading services…</p>}
       <Link href="/services" className={buttonClass({ variant: "quiet" }, "w-full")}>
         Clear filters
       </Link>
@@ -109,6 +110,7 @@ function FilterFields({ filters, prefix }: { filters: Filters; prefix: string })
 export function SearchFilters({ filters }: { filters: Filters }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
   const active = [filters.category, filters.location, filters.species, filters.weight].filter(Boolean).length;
   const key = JSON.stringify(filters);
 
@@ -117,14 +119,14 @@ export function SearchFilters({ filters }: { filters: Filters }) {
     const q = new URLSearchParams();
     for (const [k, v] of new FormData(e.currentTarget)) if (v) q.set(k, String(v));
     setOpen(false);
-    router.push(`/services?${q}`);
+    startTransition(() => router.push(`/services?${q}`));
   }
 
   return (
     <>
       <aside className="hidden lg:block">
         <form key={key} onSubmit={submit} className="sticky top-24 rounded-2xl border border-line bg-white p-5 shadow-card" aria-label="Search filters">
-          <FilterFields filters={filters} prefix="side" />
+          <FilterFields filters={filters} prefix="side" pending={pending} />
         </form>
       </aside>
       <div className="lg:hidden">
@@ -132,9 +134,10 @@ export function SearchFilters({ filters }: { filters: Filters }) {
           <SlidersHorizontal className="size-5" aria-hidden />
           Filters{active ? ` (${active})` : ""}
         </Button>
+        {pending && <p role="status" className="mt-2 text-sm text-muted">Loading services…</p>}
         <Dialog open={open} onClose={() => setOpen(false)} title="Filters">
           <form onSubmit={submit}>
-            <FilterFields filters={filters} prefix="sheet" />
+            <FilterFields filters={filters} prefix="sheet" pending={pending} />
           </form>
         </Dialog>
       </div>
@@ -144,7 +147,7 @@ export function SearchFilters({ filters }: { filters: Filters }) {
 
 // ── Listing card ──
 
-export function ListingCard({ listing: l }: { listing: ListingDto }) {
+export function ListingCard({ listing: l, returnTo }: { listing: ListingDto; returnTo?: string }) {
   const rate = l.rates[0];
   const accepts = [...new Set(l.petPolicies.map((p) => p.species))].join(", ");
   return (
@@ -155,7 +158,7 @@ export function ListingCard({ listing: l }: { listing: ListingDto }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[17px] leading-snug">
-            <Link href={`/services/${l.id}`} className="after:absolute after:inset-0">
+            <Link href={`/services/${l.id}${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`} className="after:absolute after:inset-0">
               {l.title}
             </Link>
           </h3>

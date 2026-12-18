@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, ChevronLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 import { getCurrentUser } from "@/backend/auth";
 import { getListing } from "@/backend/services/listings";
@@ -7,19 +7,21 @@ import { FavoriteButton, Gallery, ShareButton } from "@/frontend/components/disc
 import { ReviewList } from "@/frontend/components/reviews";
 import { Avatar, Card, LinkButton, Notice, Rating } from "@/frontend/components/ui";
 import { formatMoney } from "@/shared/money";
-import { loadOr404 } from "../../_lib/page";
+import { serviceReturnHref } from "@/frontend/lib/service-search";
+import { loadOr404, readQuery, type Query } from "../../_lib/page";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Query };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   return { title: (await loadOr404(id, () => getListing(id, null)).catch(() => null))?.title ?? "Service" };
 }
 
-export default async function ServicePage({ params }: Props) {
+export default async function ServicePage({ params, searchParams }: Props) {
   const { id } = await params;
   const user = await getCurrentUser();
   const l = await loadOr404(id, () => getListing(id, user));
+  const back = serviceReturnHref((await readQuery(searchParams)).returnTo);
   const accepting = l.status === "Listed" || l.status === "Hidden";
   const rate = l.rates[0];
   const species = [...new Set(l.petPolicies.map((p) => p.species))];
@@ -52,6 +54,9 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <div className="shell py-6 md:py-9">
+      <Link href={back} className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        <ChevronLeft className="size-4" aria-hidden />Back to results
+      </Link>
       {l.status !== "Listed" && (
         <Notice tone="warn" className="mb-5">
           This listing is {l.status.toLowerCase()} and does not appear in search results.

@@ -101,7 +101,8 @@ export async function searchListings(q: SearchParams) {
   else if (q.sort === "price-desc") found.sort((a, b) => price(b) - price(a));
   else found.sort((a, b) => b.rating.average - a.rating.average || b.rating.count - a.rating.count);
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, q.page ?? 1), pages);
+  const requestedPage = Number.isSafeInteger(q.page) && q.page! > 0 ? q.page! : 1;
+  const page = Math.min(requestedPage, pages);
   return { total: found.length, page, pages, items: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
 }
 
