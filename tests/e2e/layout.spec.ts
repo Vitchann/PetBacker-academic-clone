@@ -1,6 +1,8 @@
 // Every screen at four widths: no horizontal overflow, no browser errors, every image loads. Saves screenshots.
 import { expect, test, type Page } from "@playwright/test";
-import { BACKER, OWNER, ok, session } from "./helpers";
+import { BACKER, OWNER, ok, session, closeSessions } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 const WIDTHS = [[360, 740], [390, 844], [768, 1024], [1440, 900]] as const;
 

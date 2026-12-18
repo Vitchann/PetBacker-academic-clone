@@ -1,6 +1,8 @@
 // Server-side rules, called directly so the user interface cannot hide a missing check.
 import { expect, test } from "@playwright/test";
-import { BACKER, BOTH, OWNER, client, iso, ok, paidBooking, payment, quoteFor, session, submittedRequest } from "./helpers";
+import { BACKER, BOTH, OWNER, client, iso, ok, paidBooking, payment, quoteFor, session, submittedRequest, closeSessions } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 test("visitors can browse but every private endpoint asks for a login", async ({ page, request }) => {
   const visitor = client(request);

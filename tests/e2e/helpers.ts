@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { dayKey } from "../../src/shared/dates";
 import { readFile } from "node:fs/promises";
 
@@ -8,6 +8,12 @@ export const OWNER = "owner@petcare.test";
 export const BACKER = "backer@petcare.test";
 export const BOTH = "both@petcare.test";
 const DAY = 86_400_000;
+const sessionContexts = new Set<BrowserContext>();
+
+/** Dispose manual sessions after each test, as the Owner fixture already does. */
+export async function closeSessions(browser: Browser) {
+  await Promise.all([...sessionContexts].filter((context) => context.browser() === browser).map((context) => context.close()));
+}
 
 /** Value for a datetime-local input, in Vietnam time. */
 export const local = (offset: number, time = "09:00") => `${dayKey(new Date(Date.now() + offset * DAY))}T${time}`;
@@ -44,6 +50,8 @@ export async function uploadPetPhoto(api: Client, file = "public/demo/cat-silver
 /** A separate browser session, logged in with a seeded or a new account. */
 export async function session(browser: Browser, who: { email: string } | { register: string }): Promise<{ page: Page; api: Client; email: string }> {
   const context = await browser.newContext();
+  sessionContexts.add(context);
+  context.on("close", () => sessionContexts.delete(context));
   const api = client(context.request);
   const email = "email" in who ? who.email : uniqueEmail(who.register.toLowerCase().replace(/\W/g, ""));
   if ("email" in who) await ok(api("POST", "/auth/login", { email, password: PASSWORD }));

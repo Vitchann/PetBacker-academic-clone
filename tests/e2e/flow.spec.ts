@@ -1,6 +1,8 @@
 // The complete journey through the user interface, run at desktop, tablet and mobile widths.
 import { expect, test } from "@playwright/test";
-import { BACKER, PASSWORD, client, local, ok, session, uniqueEmail } from "./helpers";
+import { BACKER, PASSWORD, client, local, ok, session, uniqueEmail, closeSessions } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 test("owner and Backer complete a booking from discovery to review", async ({ page, browser }) => {
   test.setTimeout(180_000);

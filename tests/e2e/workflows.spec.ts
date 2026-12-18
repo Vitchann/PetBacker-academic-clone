@@ -1,6 +1,8 @@
 // Cancellations, support, listings and account, through the user interface.
 import { expect, test } from "@playwright/test";
-import { BACKER, OWNER, PASSWORD, iso, ok, paidBooking, quoteFor, session, submittedRequest } from "./helpers";
+import { BACKER, OWNER, PASSWORD, iso, ok, paidBooking, quoteFor, session, submittedRequest, closeSessions } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 test("UC-16: an owner cancels a request and Backers are cut off", async ({ browser }) => {
   const { page, api: owner } = await session(browser, { register: "Cancel Request" });
