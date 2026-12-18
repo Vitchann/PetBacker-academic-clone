@@ -257,15 +257,17 @@ npm run dev
 
 - [x] Chỉ lấy quote đã gửi cho đúng request. Không hiển thị bản nháp của Backer. Mỗi báo giá hiển thị bản hiện hành trong implementation hiện có, đúng Backer, listing, từng dòng, số lượng, đơn giá, tổng và tiền tệ từ server.
 - [x] Liên kết hồ sơ/review, listing và hội thoại đúng Backer có sẵn, không tạo luồng chat riêng. Đã kiểm tra 0/1/2 quote và quyền Owner; điều hướng đi/quay lại tiếp tục kiểm tra trong T15.
-- [ ] Book It dẫn đến `/quotations/[id]/book?version={version}` với đúng quote và version từ server. Không dùng vị trí trong danh sách làm ID. Không thêm bước Select dư hoặc tự ghi Hired.
+- [x] Book It dẫn đến `/quotations/[id]/book?version={version}` với đúng quote và version từ server. Không dùng vị trí trong danh sách làm ID. Không thêm bước Select dư hoặc tự ghi Hired.
   - [x] Phần hiện có: link đúng quotation ID/Backer sau khi đảo thứ tự, không tạo booking hoặc ghi Hired khi chỉ mở checkout; đã kiểm thử T15.
-  - [ ] **Blocked QV-01:** chưa có version thật trong schema/DTO và implementation checkout nhận version; chờ Phong + Việt, không nối `version=1` hoặc tạo fingerprint thay thế.
+  - [x] **QV-01 đã gỡ ngày 19/12:** tích hợp version thật từ Phong 27b769d; DTO lọc items theo q.version, giữ lineTotal server. Card hiện Quote vN và link dùng version từ server; checkout nhận query version. Không tạo version/fingerprint thay thế.
 
 **Ghi nhận bàn giao mục 3–4, chưa triển khai T14:** getQuotations chỉ trả bản đã gửi, hiện id/version/items/total/currency cùng một phiên bản; v1 là bản đầu, PUT của Phong tăng version và giữ QuotationItem cũ. Trang book của Việt GET quotation có quotationId/version/items/total/currency/payments; link cũ phải báo thay đổi, tải bản mới và bỏ dấu đồng ý. Không sửa quotation/payment trong đợt W07/T06–T08.
 
 **Đạt khi** hai Backer có báo giá khác nhau, chọn B2 luôn mở đúng giá B2 kể cả sau khi danh sách đổi thứ tự.
 
 **T14 — Partial, phần độc lập Pass ngày 18/12/2026:** Tách OwnerQuotationCard thuộc W1, giữ giao diện Việt; trạng thái Sent/Accepted và thời điểm gửi rõ ràng, từng dòng/total/currency lấy từ server, dùng money helpers hiện có. Không sửa quotation editor/money/schema. Focused E2E T14 + regression T13 **4/4 Pass**, unit baseline **136/136 Pass**, build/typecheck/lint/diff-check Pass; ảnh 390/768/1440 ở `.local/w1-t14-t16/screenshots`. Lượt lint đầu bắt helper local `.cjs`; đã chuyển helper sang `.cjs.txt` (không sửa rule/config), lint chạy lại Pass. **Blocked riêng:** version thật trong DTO/link `?version=...`, dữ liệu items theo version và xác minh giá/version qua checkout cần implementation Phong/Việt. Link theo quotation ID hiện có được giữ, không gán version giả; T14 chưa Done toàn bộ. T15/T16 chưa hoàn tất ở commit T14.
+
+**T14 — Pass ngày 19/12/2026, thay thế trạng thái Partial 18/12 ở trên:** Ghép dependency có chọn lọc tại `3c179b1`, bảo toàn Pet Profile/W1. Quote hiện đúng current version/items/tổng/currency/Backer, loại Draft; link ID + query version thật. Tái chạy bốn E2E Owner quotation Pass trên bản ghép, có 0/1/2 quote, USD/VND, đảo thứ tự, quay lại profile/chat, không tạo booking khi mở checkout. Ca W27 kiểm tra DB giữ items v1/v2, chỉ hiện v2 và không cộng dòng cũ Pass. 144/144 unit, build/typecheck/lint Pass. Bằng chứng và migration: `docs/W1_QUOTATION_INTEGRATION_RESULTS.md`; regression toàn bộ chốt riêng sau T16.
 
 ### T15 · Báo giá thay đổi trước Hired · UC-12 · BR-05, BR-06
 

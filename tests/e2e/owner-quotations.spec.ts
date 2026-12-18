@@ -94,7 +94,7 @@ test("T15: Book it selects B2 by ID after reorder; returning from profile refres
   await expect(page.getByTestId("quote-card").first()).toHaveAttribute("data-quotation-id", b.id);
   const bCard = page.locator(`[data-quotation-id="${b.id}"]`);
   await bCard.getByRole("link", { name: "Book it", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/quotations/${b.id}/book$`));
+  await expect(page).toHaveURL(new RegExp(`/quotations/${b.id}/book\\?version=1$`));
   await expect(page.getByText("Bao Do", { exact: true })).toBeVisible();
   await expect(page.getByTestId("quotation-total")).toHaveText("360,000 VND");
   expect(await ownerDb.booking.count({ where: { request_id: id } })).toBe(0);
@@ -114,7 +114,7 @@ test("T15: Book it selects B2 by ID after reorder; returning from profile refres
   await expect(page).toHaveURL(new RegExp(`/messages/${conversation.conversation_id}$`));
   await page.goBack();
   await bCard.getByRole("link", { name: "Book it", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/quotations/${b.id}/book$`));
+  await expect(page).toHaveURL(new RegExp(`/quotations/${b.id}/book\\?version=2$`));
   await expect(page.getByTestId("quotation-total")).toHaveText("420,000 VND");
   expect(await ownerDb.booking.count({ where: { request_id: id } })).toBe(0);
 });

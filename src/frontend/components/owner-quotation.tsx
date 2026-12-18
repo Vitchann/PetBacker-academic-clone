@@ -23,6 +23,7 @@ export function OwnerQuotationCard({ q, open }: { q: OwnerQuotation; open: boole
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         <StatusBadge status={q.status} />
+        <span>Quote v{q.version}</span>
         {q.sentAt && <span>Sent {formatDateTime(q.sentAt)}</span>}
       </div>
       <details className="mt-3 border-t border-line pt-3" open>
@@ -44,7 +45,7 @@ export function OwnerQuotationCard({ q, open }: { q: OwnerQuotation; open: boole
         </p>
       </details>
       <div className="mt-4 flex flex-wrap gap-3">
-        {open && q.status === "Sent" && <LinkButton href={`/quotations/${q.id}/book`} className="flex-1 sm:flex-none">Book it</LinkButton>}
+        {open && q.status === "Sent" && <LinkButton href={`/quotations/${q.id}/book?version=${q.version}`} className="flex-1 sm:flex-none">Book it</LinkButton>}
         {q.conversationId && <LinkButton href={`/messages/${q.conversationId}`} variant="outline" className="flex-1 sm:flex-none">{open ? "Message" : "View messages"}</LinkButton>}
       </div>
     </Card>

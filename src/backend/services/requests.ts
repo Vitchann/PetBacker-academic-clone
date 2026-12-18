@@ -75,6 +75,7 @@ export async function getQuotations(user: SessionUser, requestId: string) {
   const conversations = await db.conversation.findMany({ where: { request_id: requestId } });
   return Promise.all(
     rows.map(async (q) => {
+      const items = q.items.filter((i) => i.version === q.version);
       const rating = await db.review.aggregate({
         where: { booking: { quotation: { listing: { backer_id: q.listing.backer_id, display_status: { not: "Closed" } } } } },
         _avg: { rating: true },
@@ -85,8 +86,9 @@ export async function getQuotations(user: SessionUser, requestId: string) {
         status: q.status,
         currency: q.currency,
         sentAt: q.sent_at,
-        total: quotationTotal(q.items, q.currency),
-        items: q.items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2), lineTotal: fromCents(lineCents(i.quantity, i.unit_amount, q.currency)) })),
+        version: q.version,
+        total: quotationTotal(items, q.currency),
+        items: items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2), lineTotal: fromCents(lineCents(i.quantity, i.unit_amount, q.currency)) })),
         listing: { id: q.listing_id, title: q.listing.title, photo: q.listing.media[0]?.object_ref ?? null, status: q.listing.display_status },
         backer: { id: q.listing.backer_id, name: q.listing.backer.user.display_name },
         rating: { average: rating._avg.rating ?? 0, count: rating._count },
