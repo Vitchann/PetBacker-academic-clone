@@ -325,9 +325,9 @@ Chi tiết từng endpoint: [docs/API.md](docs/API.md).
 
 | Ưu tiên | Việc | Hiện trạng |
 |---|---|---|
-| Cao | Gửi email thật | Link đặt lại mật khẩu chỉ in ra log của server |
+| Cao | Gửi email thật | Link đặt lại mật khẩu chỉ in ra log khi chạy trên máy; bản Vercel không ghi token vào log (bật bằng `PASSWORD_RESET_LINK_LOG=1` khi cần demo) |
 | Cao | Giới hạn số lần đăng nhập và gọi API | Chưa có |
-| Cao | Triển khai thử lên môi trường thật | Mới chạy trên máy cá nhân, chưa deploy |
+| Cao | Triển khai chính thức | Đã có bản demo trên Vercel + PostgreSQL của Render (gói miễn phí, hết hạn khoảng giữa 01/2027) |
 | Cao | Chạy test tự động trên GitHub Actions | Đang chạy tay |
 | Vừa | Cổng thanh toán sandbox (VNPay, MoMo, Stripe test) | Người demo tự chọn kết quả |
 | Vừa | Thông báo khi có báo giá, tin nhắn, cập nhật | Chưa có |
@@ -390,9 +390,9 @@ Cột "Khảo sát" là kết quả trên PetBacker thật. Cột "Prototype" l�
 
 ### Chưa test
 
-- Chưa có test riêng cho luồng đặt lại mật khẩu (UC-07), nút chia sẻ và xin giới thiệu (UC-25, UC-26).
+- Nút chia sẻ và xin giới thiệu (UC-25, UC-26).
 - Chưa kiểm tra tải lớn, bảo mật chuyên sâu, và trình duyệt ngoài Chrome.
-- Chưa chạy trên môi trường triển khai thật.
+- Bản Vercel mới được kiểm tra bằng gọi API công khai; bộ test E2E chỉ chạy trên máy với CSDL `_test` riêng.
 
 ---
 

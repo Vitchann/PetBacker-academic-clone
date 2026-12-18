@@ -108,7 +108,18 @@ export async function requestPasswordReset(email: string) {
   const user = await db.user.findUnique({ where: { email }, include: { credential: true } });
   if (!user?.credential) return;
   const token = await sign("reset", user.user_id, user.credential.version, "30m");
-  console.info(`[password reset] ${appUrl()}/reset-password?token=${token}`);
+  if (resetLinkLogged()) console.info(`[password reset] ${appUrl()}/reset-password?token=${token}`);
+}
+
+/**
+ * The link is the only delivery channel, so it is logged on a developer machine and in tests.
+ * A public deployment (Vercel) keeps its logs readable by others, so there the token stays out
+ * unless PASSWORD_RESET_LINK_LOG=1 is set on purpose for a demo.
+ */
+function resetLinkLogged() {
+  if (process.env.PASSWORD_RESET_LINK_LOG === "1") return true;
+  if (process.env.PASSWORD_RESET_LINK_LOG === "0") return false;
+  return !process.env.VERCEL;
 }
 
 async function setPassword(userId: string, password: string) {
