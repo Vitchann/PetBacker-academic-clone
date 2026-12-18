@@ -221,11 +221,17 @@ Chỉ demo trên DB riêng/môi trường được phép, không chạy fixture/
 
 Lifecycle sau paid/care update/complete/closure/refund/dispute là demo tích hợp W2, chỉ trình diễn như đã nghiệm thu khi xem kết quả T19 và reviewer sign-off; không dùng W1 baseline làm bằng chứng PR W2 mới đã Pass.
 
+### Clean clone và known dependency finding
+
+Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modules/.next/.env: install/migrate/seed/build/typecheck/lint/unit đều exit 0, 144 unit; 177 file runtime khớp, ba migration đủ, git status sạch. Smoke public 200/private unauthenticated 401. [Runbook](W1_CLEAN_CLONE_RUNBOOK.md), [validation](evidence/w1-final/clean-clone-validation.json), [PR title/body/checklist](W1_PR_PREPARATION.md).
+
+**High — dependency audit, owner Việt/Phong:** `npm audit --json` trên clean clone ghi bốn package entries High (`prisma 6.19.3`, `@prisma/config 6.19.3`, `deepmerge-ts 7.1.5`, `effect 3.21.0`) từ **hai advisory**, không phải bốn lỗi W1 độc lập. [DeepmergeTS recursive graph stack exhaustion](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) cần recursive object graph; JSON thường không tự tạo điều kiện đó. [Effect TemplateLiteral ReDoS](https://github.com/advisories/GHSA-7589-6fvf-x4pw) liên quan decode untrusted input bằng schema bị ảnh hưởng. Dependency chain ở Prisma config/tooling; chưa chứng minh route web W1 có exploit path, không thử tấn công demo. Evidence/ranges/fix metadata trong [dependency-audit.json](evidence/w1-final/dependency-audit.json). Việt và Phong cần đánh giá khả năng ảnh hưởng và phương án version tương thích trước final deployment; npm đề xuất major Prisma nên không tự áp dụng. Không chạy audit fix/force upgrade/allowScripts approval, không đổi package-lock/credentials/config. Npm cũng cảnh báo ESLint version deprecated; build/lint vẫn chạy được, không suy thành bảo đảm hỗ trợ dài hạn.
+
 ## I. Final status, commits và việc Châu cần xử lý
 
-T00–T16: Done trong phạm vi W1 và đã được Châu xác nhận. **T17 Done** với full run mới 144 unit / 101 E2E Pass. T18 chuẩn bị local nhưng push/PR/reviewer approval vẫn Pending theo giới hạn offline; T19 cần retest `a4cf878` và bản ghép riêng. Không gọi toàn bộ W1/Stage 3 hoàn tất trước các gate của task gốc.
+T00–T16: Done trong phạm vi W1 và đã được Châu xác nhận. **T17 Done** với full run mới 144 unit / 101 E2E Pass. **T18 Partial:** audit/commit/PR draft/RTM/clean-clone/runbook local đã hoàn thành; push/PR/reviewer approval vẫn Pending theo giới hạn offline. T19 cần retest `a4cf878` và bản ghép riêng. Không gọi toàn bộ W1/Stage 3 hoàn tất trước các gate của task gốc. High dependency audit ở trên cũng chưa có owner sign-off.
 
-Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). Toàn bộ commit W1 kể từ `6d2b24c` sẽ được lưu trong phụ lục evidence của T18; không chỉ liệt kê những commit mới nhất. Các commit T17–T19 được cập nhật sau từng phần thực hiện.
+Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). [Phụ lục commit đầy đủ](evidence/w1-final/commits.json) lưu toàn bộ W1 từ `6d2b24c` đến mốc đóng gói, không chỉ những commit mới nhất. `89e2420` là commit T17 (evidence/RTM/screenshot). Các commit T18–T19 được cập nhật sau từng phần thực hiện; commit chốt tài liệu cuối xem git log.
 
 | Việc còn lại cần Châu/nhóm khi online | Người/phạm vi |
 |---|---|

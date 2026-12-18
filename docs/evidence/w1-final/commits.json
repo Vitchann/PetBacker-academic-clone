@@ -1,0 +1,130 @@
+{
+  "base": "6d2b24cf143c006b16bf8e8eaba5670e776fe26f",
+  "through": "89e2420e53f1b41e798eea9ec1e9b9ac8d319525",
+  "commits": [
+    {
+      "hash": "c3b6f0813e9de839a12a07c73fd5ba49cd567317",
+      "title": "fix(owner): preserve home discovery filters and recovery states"
+    },
+    {
+      "hash": "1d5c424fbb058eba387d4ba424a129c3a7128382",
+      "title": "fix(owner): retain service search context and recover failed navigation"
+    },
+    {
+      "hash": "7d562af3c78fa55e03f1f08eb31905709bf8df63",
+      "title": "fix(owner): handle unavailable listing photos and aggregate public reviews"
+    },
+    {
+      "hash": "b3e195a939eb8fbfd9d72d32ebc41da4c5e1b321",
+      "title": "test(owner): verify contact handoff and document T02-T05 results"
+    },
+    {
+      "hash": "88e22c03db20fde82e0a441bd0e59341a48d5574",
+      "title": "fix(owner): harden supported pet profile fields and document pending contract"
+    },
+    {
+      "hash": "2a386e54842707ac25b4feda54737521b42f482e",
+      "title": "test(owner): verify pet ownership deletion and preserved booking history"
+    },
+    {
+      "hash": "5ae0dad9b15c438ffa8289d6f21ef2def6604452",
+      "title": "fix(owner): make favorites mutations idempotent and synchronize saved state"
+    },
+    {
+      "hash": "84f15479102cf67c029af867004f704647da6a24",
+      "title": "fix(owner): block new targeted requests to hidden listings"
+    },
+    {
+      "hash": "311624c1642da53844409eb7781126ce085f4b61",
+      "title": "fix(owner): keep hidden favorites viewable and removable"
+    },
+    {
+      "hash": "1070464505aeccad6490a48e550aec1d1fe128a8",
+      "title": "fix(owner): apply the official pet photo policy and handoff contract"
+    },
+    {
+      "hash": "2d5616d18d87e109f24132a52b7bfbfb06fff2f8",
+      "title": "feat(db): add nullable pet profile fields for T06 (UC-08)"
+    },
+    {
+      "hash": "826913ae3cb42f75d0607f682d00a97c7354bf96",
+      "title": "feat(owner): complete the official pet profile integration"
+    },
+    {
+      "hash": "ac5b85d45ef5ac1bbf717c264f34a59a1a6bcd49",
+      "title": "fix(owner): isolate request drafts and validate partial dates (T09)"
+    },
+    {
+      "hash": "161e42772f18ad62573497d5853f1185413689e2",
+      "title": "feat(owner): persist and recover request wizard autosaves (T10)"
+    },
+    {
+      "hash": "3e933761565431f882be148f74ca3b4824766220",
+      "title": "test(owner): record T09-T10 regression and refine wizard selector"
+    },
+    {
+      "hash": "5b21e24f4a4cbf498b395d4668f136a15ebb690a",
+      "title": "fix(owner): validate summary edits and recover field errors (T11)"
+    },
+    {
+      "hash": "876702954656d62353e00e9147bc744d1d564468",
+      "title": "fix(owner): reconcile submit results and guard reviewed drafts (T12)"
+    },
+    {
+      "hash": "1d5466389130101454cdb9f0d1c86c2596e9f199",
+      "title": "fix(owner): align request history states and recover read errors (T13)"
+    },
+    {
+      "hash": "184f93947379504535e7557819bf2c13d8be3222",
+      "title": "fix(owner): protect streamed wizard inputs until hydration"
+    },
+    {
+      "hash": "f91f36aba176ac3cb13eaeab447f1c7641b9c3d9",
+      "title": "test(owner): dispose E2E sessions and record T11-T13 verification"
+    },
+    {
+      "hash": "63017d849b73707dcedbbaa9965be1d43cbddae7",
+      "title": "feat(owner): compare server quotations and mark version dependency (T14)"
+    },
+    {
+      "hash": "23c5a675143488c69191675881fae9a15c8a2506",
+      "title": "fix(owner): refresh live offers and verify Book It identity (T15 partial)"
+    },
+    {
+      "hash": "4b864537123cfe05e44dde98a74117acf0681401",
+      "title": "fix(requests): confirm and reconcile request cancellation (T16 partial)"
+    },
+    {
+      "hash": "af244a9d63450ad8c88f0e99a827b7d7dab5dfb3",
+      "title": "docs(owner): record T14-T16 partial acceptance and integration blockers"
+    },
+    {
+      "hash": "3c179b1b987301cd7ace97a0b83db2e6dc0065b1",
+      "title": "feat(integration): import handed-off quotation revisions and payment snapshots"
+    },
+    {
+      "hash": "6eab9250bff3dda782b055c23c064f40c8e1533a",
+      "title": "feat(owner): show current quotation version and preserve Book It identity (T14)"
+    },
+    {
+      "hash": "ce19fe782a123bad055daa6131f4403f9871010c",
+      "title": "test(owner): verify stale-version consent and paid snapshots (T15)"
+    },
+    {
+      "hash": "ad2c3f7624ee891e74d7e1c68c427f5221b9868a",
+      "title": "test(requests): verify cancellation against revised pending payments (T16)"
+    },
+    {
+      "hash": "b98fdbbafd713a02eb329985c6792215c62f86de",
+      "title": "test(owner): align T13 Book It assertion with the version contract"
+    },
+    {
+      "hash": "4ccf4c84cb236841241cc78cd03798830abe498d",
+      "title": "docs(owner): accept verified T14-T16 integration and preserve checkpoints"
+    },
+    {
+      "hash": "89e2420e53f1b41e798eea9ec1e9b9ac8d319525",
+      "title": "test(owner): record T17 acceptance and report-ready UI evidence"
+    }
+  ]
+}

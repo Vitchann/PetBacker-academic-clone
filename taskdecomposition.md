@@ -405,8 +405,10 @@ Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục
 | T16 | `fix(requests): guard cancellation during payment reconciliation` |
 | T17 | `test(owner): cover request lifecycle and cross-account permissions` |
 
-- [ ] Kiểm tra `git diff`, chọn đúng file W1 bằng `git add -p` và thêm cụ thể file mới cần theo dõi. Kiểm tra `git diff --cached`. Loại .env, ảnh riêng tư, log nhạy cảm, dữ liệu DB và file build.
-- [ ] Khi sẵn sàng bàn giao, đẩy nhánh cá nhân bằng `git push -u origin web/chau-owner`. Mở PR vào nhánh tích hợp nhóm thống nhất. Nhờ Nguyên review. Chạy lại ca bị ảnh hưởng sau mỗi lần sửa.
+- [x] Đã audit status/log/whole diff và dependency scope theo baseline 6d2b24c; chỉ add cụ thể tài liệu/evidence W1. Tracked scan không có private secret, backup/raw trace/session; hai file untracked ban đầu giữ nguyên. Clean clone thật source 4ccf4c8 install/migrate/seed/build/typecheck/lint/unit Pass, 177 source hash khớp, HTTP 200/401 đúng; xem `docs/W1_CLEAN_CLONE_RUNBOOK.md` và evidence.
+- [ ] **Pending — theo giới hạn offline:** push nhánh, tạo PR đúng base nhóm thống nhất và Nguyên reviewer approval chưa được phép thực hiện. Không tự thực thi lệnh push mẫu của task gốc. PR title/body/checklist đã soạn tại `docs/W1_PR_PREPARATION.md`; nếu có fix sau review phải retest.
+
+**T18 Partial ngày 19/12/2026:** local handoff A–I, RTM W01–W34, 18 ảnh/caption, migration/runbook/clean clone, full git/secret audit và PR draft đã chuẩn bị. Không đánh dấu toàn task Done vì còn remote/review gates. Known dependency finding: npm audit có 4 High package entries qua Prisma/config từ 2 advisories (deepmerge-ts/effect); chưa xác minh route exploit, chuyển Việt/Phong đánh giá, không auto-fix/upgrade/đổi security config. Handoff `docs/W1_FINAL_HANDOFF.md`, audit `docs/evidence/w1-final/dependency-audit.json`.
 
 ### Mẫu nội dung PR
 

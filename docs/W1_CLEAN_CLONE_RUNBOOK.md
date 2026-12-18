@@ -1,0 +1,83 @@
+# W1 — Clean clone, migration and test runbook
+
+Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Chưa push branch local; cho tới khi Châu cho phép push/tạo PR, clone remote không tự có các commit W1 chưa công bố. Chỉ dùng checkout/commit chính xác được bàn giao, không dùng main cũ để tái lập kết quả W1.
+
+## 1. Chuẩn bị
+
+- Node.js tương thích package engines (>=20.9), npm; bộ đã kiểm thử dùng Node 24.22.0 và npm đi kèm.
+- PostgreSQL có quyền tạo **database riêng**, hoặc các DB trống do người vận hành cấp. Server đã đo 16.16. Không cần đổi service/role/quyền của DB demo.
+- Chrome phù hợp Playwright hoặc browser channel được cấu hình; bộ đã chạy Chrome 159.0.8154.110 trên Windows x64. Không thay `retry`, `skip` hoặc assertion để né lỗi.
+- Dung lượng để `npm ci` cài Next.js/Prisma/browser dependencies. Không lấy node_modules hay `.next` của một nhánh khác làm bằng chứng cài sạch.
+
+## 2. Lấy source đúng phiên bản
+
+Sau khi branch đã được Châu cho phép công bố:
+
+```powershell
+git clone --branch web/chau-owner https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-W1
+Set-Location PetBacker-W1
+git status --short --branch
+git log -1 --oneline
+```
+
+Khi còn offline/local-only, có thể clone từ repo local đã nhận, checkout commit local được ghi trong handoff. Đó là cách xác minh cài mới của đợt này; không phải tuyên bố branch đã ở origin. File `.env`, backup, session và trace không được clone kèm.
+
+## 3. Cấu hình riêng, không ghi credentials vào tài liệu
+
+Copy `.env.example` thành `.env` **chỉ trong clone mới** hoặc cấp environment cho process. Điền kết nối và secret qua kênh riêng; không chép `.env` vào tracked files/PR/comment hoặc in connection URL ra terminal/log. Không tái tạo/đổi secret hoặc mật khẩu của môi trường dùng chung.
+
+| Biến | Yêu cầu |
+|---|---|
+| `DATABASE_URL` | DB phát triển/demo **mới, riêng** cho clone; không phải demo nhóm |
+| `TEST_DATABASE_URL` | DB riêng để xóa/seed trong test, tên kết thúc `_test`; ưu tiên loopback cho fixtures W1 |
+| `SESSION_SECRET` | Secret hợp lệ của môi trường local/test qua kênh riêng; giữ private, không ví dụ giá trị thật |
+| `DEMO_PASSWORD` | Giá trị do người vận hành cung cấp cho fake seed accounts; không ghi giá trị vào handoff |
+| `APP_URL` | URL local đúng port khi chạy; Playwright tự dùng localhost:3100 |
+
+`.env.example` có sample demo mặc định được kế thừa, không phải private deployment secret; audit đã phân loại riêng. Người vận hành kiểm tra cấu hình môi trường của mình; agent không đổi credentials/security config của repo hoặc demo.
+
+## 4. Install, migrate và seed DB trống
+
+Windows PowerShell dùng `.cmd` để tránh execution-policy của npm.ps1:
+
+```powershell
+npm.cmd ci
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run build
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+```
+
+Seed chỉ chạy với DB local/test riêng được xác nhận là mới hoặc disposable. Bộ migrations: `20261216000000_init` → `20261218000000_quotation_versions` → `20261218010000_pet_profile`. Không đổi tên/nội dung để “sắp lại”, không tạo migration trùng. Có thể chạy `npx.cmd prisma migrate status` để kiểm tra applied list; không dùng migrate reset trên demo/DB dùng chung.
+
+Với DB đã có dữ liệu: dừng process ghi liên quan, dùng pg_dump custom qua connection profile riêng, giữ backup **ngoài repo**, kiểm tra `pg_restore --list`, phục hồi vào DB trống khác rồi thử deploy migration. Đợt này đã thử trên bản sao có Pet Profile applied trước quotation; deploy chỉ áp migration thiếu, giữ 27 bảng dữ liệu cũ. Không seed lại bản sao cần đối chiếu lịch sử; không ghi đè DB cần giữ. Rollback an toàn bằng restore sang một DB trống khác và xác minh trước chuyển ứng dụng, không sửa migration đã áp dụng.
+
+## 5. E2E chỉ trên DB test
+
+Kiểm tra tên/host trước khi chạy; command không in URL/password:
+
+```powershell
+node -r dotenv/config -e "const u=new URL(process.env.TEST_DATABASE_URL); if(!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||!u.pathname.endsWith('_test')) throw Error('Use an isolated loopback _test DB'); console.log('Test DB guard passed')"
+npm.cmd run test:e2e
+git diff --check
+```
+
+Playwright chuẩn bị DB bằng migration deploy, truncate rồi seed **TEST_DATABASE_URL**, sau đó chạy production server port 3100. Không khởi chạy một server khác ở port này; không để app khác trỏ vào test DB trong suite. Dừng dev trước build trên Windows để tránh Prisma DLL lock. Với lỗi browser launch/hệ điều hành, lưu log và lý do, không sửa application/test để che lỗi; tách lượt thất bại với invocation chạy lại.
+
+Baseline T17: 144 unit và 101 E2E trong invocation cuối; không bảo đảm main/base branch khác có cùng số. Các config W2 và test tích hợp thuộc gói T19/worktree riêng; không trộn kết quả hoặc coi 101+N là một lượt chạy.
+
+## 6. Chạy app để reviewer xem
+
+```powershell
+npm.cmd run start
+```
+
+Hoặc `npm.cmd run dev` khi cần phát triển, với DATABASE_URL riêng đã migrate đầy đủ. Seed có Owner, Backer và dual-role accounts; xem email/role trong `prisma/seed.ts`, nhận `DEMO_PASSWORD` riêng. Không demo payment/refund/payout thật. Khi dùng DB clone từ demo, chỉ bản sao được phép thay đổi; user không đổi dữ liệu demo gốc để lấy screenshot.
+
+## 7. Bằng chứng clean clone của đợt bàn giao
+
+**Pass** tại `C:/Users/Windows/Documents/PetBacker-W1-clean-verify`, checkout code `4ccf4c8`, clone local không hardlink, không có node_modules/.next/.env ban đầu. DB mới `petbacker_w1_clean_clone_test`, env chỉ cấp cho child process. `npm ci`, migration, seed, build/typecheck/lint và 144 unit đều exit 0; ba migration đủ; 177 file runtime khớp; git status sạch, không tạo .env. Seed 9 user/11 listing/13 booking/14 payment. Home/API listings 200, bốn HCMC Pet Boarding, protected requests không có session trả 401. [Evidence](evidence/w1-final/clean-clone-validation.json). Không cộng thêm 101 E2E cho clean clone vì không chạy invocation E2E ở clone này.
+
+Npm install thành công nhưng audit trả **4 High package entries từ hai advisory** qua Prisma/config/deepmerge-ts/effect; xem handoff và [dependency audit](evidence/w1-final/dependency-audit.json). Chưa xác minh exploit path của app; không gọi đây là security acceptance. Không chạy audit fix/force upgrade hoặc approve install scripts. Việt/Phong đánh giá dependency trước chốt deployment; agent giữ package/lockfile/security config nguyên trạng.
