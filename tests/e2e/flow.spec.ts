@@ -70,7 +70,7 @@ test("owner and Backer complete a booking from discovery to review", async ({ pa
   await expect(page.getByRole("heading", { name: "Request Summary" })).toBeVisible();
   await page.getByRole("button", { name: /edit notes/i }).click();
   await page.getByLabel("Additional notes").fill("Miso eats at 7 in the morning and is shy.");
-  await page.getByRole("button", { name: /next|save/i }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText("is shy.")).toBeVisible();
   await page.getByRole("button", { name: /submit/i }).click();
   await expect(page.getByText(/Linh Pham can now review your request/)).toBeVisible();
