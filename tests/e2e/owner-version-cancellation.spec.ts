@@ -59,4 +59,3 @@ for (const outcome of ["success", "failure"] as const) {
     expect(await ownerDb.payment.count({ where: { booking_id: pending.bookingId } })).toBe(1);
   });
 }
-

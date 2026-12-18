@@ -44,7 +44,7 @@ test("T13: empty/foreign requests, persisted milestones, real quote counts and p
     await requestEvidence(page, `request-list-${width}`);
     await page.goto(`/requests/${id}`);
     await expect(page.getByTestId("quote-card")).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "Book it", exact: true })).toHaveAttribute("href", `/quotations/${quote.id}/book`);
+    await expect(page.getByRole("link", { name: "Book it", exact: true })).toHaveAttribute("href", `/quotations/${quote.id}/book?version=${quote.version}`);
     await expect(page.locator("aside")).toContainText("Linh Pham");
     await requestEvidence(page, `request-detail-${width}`);
   }
