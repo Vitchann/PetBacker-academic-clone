@@ -13,6 +13,7 @@ import { CATEGORIES } from "@/shared/constants";
 import { dayKey, durationLabel, formatDateTime, fromLocalInput, toLocalInput } from "@/shared/dates";
 import { supports } from "@/shared/matching";
 import { requestFieldStep, requestProblems, type WizardStep } from "@/shared/request-rules";
+import { requestReview } from "@/shared/request-review";
 import { CityOptions } from "./discovery";
 import { Dialog } from "./overlays";
 import { PetForm } from "./pet-form";
@@ -60,6 +61,10 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
   const [pickup, setPickup] = useState<boolean | null>(draft?.pickupRequired ?? null);
   const draftId = useRef(initialDraft?.id);
   const saving = useRef(false);
+  const submitting = useRef(false);
+  const [submissionUnknown, setSubmissionUnknown] = useState(false);
+  const [checkingSubmission, setCheckingSubmission] = useState(false);
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
   const mounted = useRef(true);
   const [transitioning, setTransitioning] = useState(false);
   useEffect(() => {
@@ -96,7 +101,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
 
   const save = useCallback(async (onSaved?: (saved: RequestDto) => void) => {
     // Synchronous guard also covers double clicks before React paints pending.
-    if (saving.current || !category) return;
+    if (saving.current || submitting.current || submissionUnknown || !category) return;
     saving.current = true;
     setTransitioning(Boolean(onSaved));
     setAttemptedSnapshot(snapshot);
@@ -125,13 +130,13 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
       saving.current = false;
       if (mounted.current) setTransitioning(false);
     }
-  }, [category, run, snapshot, target?.listingId, recoverFields]);
+  }, [category, run, snapshot, target?.listingId, recoverFields, submissionUnknown]);
 
   useEffect(() => {
-    if (!dirty || pending || snapshot === attemptedSnapshot) return;
+    if (!dirty || pending || submissionUnknown || snapshot === attemptedSnapshot) return;
     const timer = setTimeout(() => void save(), 600);
     return () => clearTimeout(timer);
-  }, [attemptedSnapshot, dirty, pending, save, snapshot]);
+  }, [attemptedSnapshot, dirty, pending, save, snapshot, submissionUnknown]);
 
   useEffect(() => heading.current?.focus(), [step, done]);
 
@@ -161,7 +166,8 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
     go(next);
   };
   const edit = (to: WizardStep) => {
-    if (saving.current) return;
+    if (saving.current || submitting.current || submissionUnknown) return;
+    setReviewNotice(null);
     setEditing(true);
     go(to);
   };
@@ -180,6 +186,71 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
     void save(after);
   }
   const next = () => void save(after);
+
+  function synchronize(saved: RequestDto, active: OwnerPetDto[]) {
+    const nextDates = { startsAt: saved.startsAt ? toLocalInput(saved.startsAt) : "", endsAt: saved.endsAt ? toLocalInput(saved.endsAt) : "", location: saved.location ?? "" };
+    const ids = saved.pets.map((pet) => pet.id);
+    setDraft(saved); setCategory(saved.category); setPets(active); setDates(nextDates);
+    setPetIds(ids); setNotes(saved.notes ?? ""); setPickup(saved.pickupRequired);
+    const current = JSON.stringify({ category: saved.category, startsAt: nextDates.startsAt ? fromLocalInput(nextDates.startsAt) : null, endsAt: nextDates.endsAt ? fromLocalInput(nextDates.endsAt) : null, location: nextDates.location.trim(), petIds: ids, notes: saved.notes ?? "", pickupRequired: saved.pickupRequired });
+    setSavedSnapshot(current); setAttemptedSnapshot(current);
+  }
+
+  async function submit() {
+    if (!draft || submitting.current || saving.current || pending || dirty) return;
+    submitting.current = true;
+    setCheckingSubmission(true);
+    setReviewNotice(null);
+    const confirmed = (current: RequestDto) => {
+      if (current.status === "Draft") return false;
+      if (mounted.current) { router.replace(`/requests/${draft.id}`); router.refresh(); }
+      return true;
+    };
+    try {
+      await run(async () => {
+        const latest = revive(await api<RequestDto>("GET", `/requests/${draft.id}`));
+        if (confirmed(latest)) return null;
+        if (submissionUnknown || requestReview(latest) !== requestReview(draft)) {
+          const active = await api<OwnerPetDto[]>("GET", "/pets");
+          synchronize(latest, active);
+          setSubmissionUnknown(false);
+          setReviewNotice(submissionUnknown ? "This request is still a draft. Review it before submitting again." : "This draft changed. Review the latest saved details before submitting.");
+          summary(latest);
+          return null;
+        }
+        if (!summary(latest)) return null;
+        setSubmissionUnknown(true);
+        try {
+          return await api<Submitted>("POST", `/requests/${draft.id}/submit`, { expectedReview: requestReview(latest) });
+        } catch (error) {
+          if (error instanceof ApiError && error.status > 0 && error.status < 500 && error.status !== 409) {
+            setSubmissionUnknown(false);
+            await recoverFields(error);
+            throw error;
+          }
+          // POST may have committed before its response was lost. Reconcile by
+          // reading this same owner-scoped ID; never create a replacement draft.
+          const current = await api<RequestDto>("GET", `/requests/${draft.id}`).catch(() => null);
+          if (current && confirmed(current)) return null;
+          if (current) {
+            setSubmissionUnknown(false);
+            if (error instanceof ApiError && error.status === 409) {
+              synchronize(revive(current), await api<OwnerPetDto[]>("GET", "/pets"));
+              setReviewNotice("This draft changed. Review the latest saved details before submitting.");
+              summary(revive(current));
+              return null;
+            }
+          }
+          throw error;
+        }
+      }, (result) => {
+        if (result && mounted.current) { setSubmissionUnknown(false); setDone(result); }
+      });
+    } finally {
+      submitting.current = false;
+      if (mounted.current) setCheckingSubmission(false);
+    }
+  }
 
   if (done) return <Confirmation result={done} headingRef={heading} />;
   if (target && fields.targetListingId) {
@@ -208,7 +279,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
         <button
           type="button"
           aria-label="Back"
-          disabled={pending}
+          disabled={pending || submissionUnknown}
           onClick={() => {
             const back = (saved = draft) => {
               if (editing) {
@@ -226,7 +297,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
         <div role="progressbar" aria-label="Request progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={index + 1} className="h-1.5 flex-1 overflow-hidden rounded-full bg-lavender-deep">
           <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
         </div>
-        <button type="button" disabled={pending} onClick={() => void save(() => { router.push("/requests"); router.refresh(); })} aria-label="Save and exit" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-lavender disabled:opacity-55">
+        <button type="button" disabled={pending || submissionUnknown} onClick={() => void save(() => { router.push("/requests"); router.refresh(); })} aria-label="Save and exit" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-lavender disabled:opacity-55">
           <X className="size-6" aria-hidden />
         </button>
       </div>
@@ -236,8 +307,8 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
         {target && ` with ${target.backerName}`}
       </p>
       <div className="mb-4 flex min-h-9 items-center gap-3 text-sm text-muted">
-        <p role="status" aria-label="Draft save status" aria-live="polite">{pending ? "Saving…" : error ? "Changes could not be saved." : dirty ? "Unsaved changes" : draft ? "Saved" : "Not saved yet"}</p>
-        {error && <Button variant="quiet" size="sm" pending={pending} onClick={() => void save()}>Retry save</Button>}
+        <p role="status" aria-label="Draft save status" aria-live="polite">{checkingSubmission ? "Checking submission…" : submissionUnknown ? "Submission not confirmed" : pending ? "Saving…" : error ? "Changes could not be saved." : dirty ? "Unsaved changes" : draft ? "Saved" : "Not saved yet"}</p>
+        {error && !submissionUnknown && <Button variant="quiet" size="sm" pending={pending} onClick={() => void save()}>Retry save</Button>}
       </div>
 
       {step === "dates" && (
@@ -336,26 +407,28 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
             </Notice>
           ))}
           {error && <Notice tone="error">{error}</Notice>}
+          {reviewNotice && <Notice tone="warn">{reviewNotice}</Notice>}
+          {submissionUnknown && !pending && <Notice tone="warn">The submission result is unknown. Check this request before editing or trying again.</Notice>}
           <Card className="px-5">
             <dl>
               <SummaryRow label="Service">{draft.category}</SummaryRow>
               <SummaryRow label="Sent to">{draft.target ? `${draft.target.title} · ${draft.target.backerName}` : "All matching Backers"}</SummaryRow>
-              <SummaryRow label="Your pets" action={<EditLink onClick={() => edit("pets")} what="pets" />}>
+              <SummaryRow label="Your pets" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("pets")} what="pets" />}>
                 {draft.pets.map((p) => p.name).join(", ")}
               </SummaryRow>
-              <SummaryRow label="Service dates" action={<EditLink onClick={() => edit("dates")} what="dates" />}>
+              <SummaryRow label="Service dates" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("dates")} what="dates" />}>
                 {formatDateTime(draft.startsAt)} to {formatDateTime(draft.endsAt)}
               </SummaryRow>
-              <SummaryRow label="Duration" action={<EditLink onClick={() => edit("dates")} what="duration" />}>
+              <SummaryRow label="Duration" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("dates")} what="duration" />}>
                 {durationLabel(draft.startsAt, draft.endsAt)}
               </SummaryRow>
-              <SummaryRow label="Where you need the service" action={<EditLink onClick={() => edit("dates")} what="location" />}>
+              <SummaryRow label="Where you need the service" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("dates")} what="location" />}>
                 {draft.location}
               </SummaryRow>
-              <SummaryRow label="Anything else the sitter will need to know" action={<EditLink onClick={() => edit("notes")} what="notes" />}>
+              <SummaryRow label="Anything else the sitter will need to know" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("notes")} what="notes" />}>
                 {draft.notes || "-"}
               </SummaryRow>
-              <SummaryRow label="Pet pickup" action={<EditLink onClick={() => edit("pickup")} what="pickup" />}>
+              <SummaryRow label="Pet pickup" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("pickup")} what="pickup" />}>
                 {draft.pickupRequired ? "Yes" : "No"}
               </SummaryRow>
             </dl>
@@ -367,21 +440,10 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
             size="lg"
             className="w-full"
             pending={pending}
-            disabled={dirty || Boolean(error)}
-            onClick={() => {
-              if (saving.current || pending || dirty || !summary(draft)) return;
-              run(
-                async () => {
-                  try { return await api<Submitted>("POST", `/requests/${draft.id}/submit`); }
-                  catch (error) { await recoverFields(error); throw error; }
-                },
-                (r) => {
-                  setDone(r);
-                },
-              );
-            }}
+            disabled={dirty}
+            onClick={() => void submit()}
           >
-            Submit
+            {submissionUnknown && !pending ? "Check submission" : "Submit"}
           </Button>
         </div>
       )}
@@ -404,9 +466,9 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
 /** Dates arrive from the API as ISO strings. */
 const revive = (d: RequestDto): RequestDto => ({ ...d, startsAt: d.startsAt && new Date(d.startsAt), endsAt: d.endsAt && new Date(d.endsAt) });
 
-function EditLink({ onClick, what }: { onClick: () => void; what: string }) {
+function EditLink({ onClick, what, disabled }: { onClick: () => void; what: string; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} aria-label={`Edit ${what}`} className="-my-1.5 -mr-2 min-h-11 shrink-0 rounded-lg px-2 font-semibold text-brand hover:bg-lavender">
+    <button type="button" disabled={disabled} onClick={onClick} aria-label={`Edit ${what}`} className="-my-1.5 -mr-2 min-h-11 shrink-0 rounded-lg px-2 font-semibold text-brand hover:bg-lavender disabled:opacity-55">
       Edit
     </button>
   );

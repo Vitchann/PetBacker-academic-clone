@@ -72,6 +72,7 @@ export const requestDraftSchema = z.object({
   pickupRequired: z.boolean().nullable().optional(),
 });
 export type RequestDraftInput = z.infer<typeof requestDraftSchema>;
+export const requestSubmitSchema = z.object({ expectedReview: z.string().max(20000).optional() });
 
 const item = z.object({
   itemType: text(80, "Item"),

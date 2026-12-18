@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { DomainError } from "@/shared/errors";
 import { quotationTotal } from "@/shared/money";
 import { draftDateProblems, requestProblems } from "@/shared/request-rules";
+import { requestReview } from "@/shared/request-review";
 import { requestMilestone, transition } from "@/shared/state";
 import type { SessionUser } from "../auth";
 import { db, lockListing, lockRequest, tx, type Tx } from "../db";
@@ -172,11 +173,14 @@ export async function discardDraft(user: SessionUser, id: string) {
 
 // ── UC-11 Submit (SEQ-01) ──
 
-export async function submitRequest(user: SessionUser, id: string) {
+export async function submitRequest(user: SessionUser, id: string, expectedReview?: string) {
   await tx(async (t) => {
     await lockRequest(t, id);
     const r = await ownRequest(t, user, id);
     const status = transition("request", r.status, "submit");
+    if (expectedReview !== undefined && requestReview(requestDto(r)) !== expectedReview) {
+      throw new DomainError("CONFLICT", "This draft changed. Review the latest saved details before submitting.");
+    }
     const petIds = r.pets.map((p) => p.pet_id);
     const problem = requestProblems({ location: r.service_location, startsAt: r.starts_at, endsAt: r.ends_at, petIds, pickupRequired: r.pickup_required });
     if (problem) throw new DomainError("VALIDATION", Object.values(problem.fields)[0], problem.fields);
