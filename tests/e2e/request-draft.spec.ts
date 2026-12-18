@@ -42,7 +42,7 @@ test("T09: Make a request starts fresh after Contact Now and never overwrites an
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Select your pets" })).toBeVisible();
   const targetId = new URL(page.url()).searchParams.get("draft")!;
-  await page.getByRole("link", { name: "Save and exit" }).click();
+  await page.getByRole("button", { name: "Save and exit" }).click();
   await expect(page).toHaveURL(/\/requests$/);
   await page.getByRole("main").getByRole("link", { name: "Make a request", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Which service do you need?" })).toBeVisible();
@@ -57,6 +57,13 @@ test("T09: Make a request starts fresh after Contact Now and never overwrites an
   expect(generalId).not.toBe(targetId);
   expect(await ok(api("GET", `/requests/${generalId}`))).toMatchObject({ target: null, category: "Pet Boarding", location: "Hanoi" });
   expect(await ok(api("GET", `/requests/${targetId}`))).toMatchObject({ target: { listingId: listing.listing_id }, category: "Dog Walking", location: "Ho Chi Minh City" });
+  // Starting another general request directly from the active wizard must not
+  // retain the previous draft after history.replaceState set its URL.
+  await page.getByRole("banner").getByRole("link", { name: "Make a request", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Which service do you need?" })).toBeVisible();
+  await page.getByRole("button", { name: /Pet Boarding/ }).click();
+  await expect(page.getByLabel("Start", { exact: true })).toHaveValue("");
+  expect(await ok(api("GET", `/requests/${generalId}`))).toMatchObject({ location: "Hanoi", target: null });
 });
 
 test("T09/AUD-04: single-date PATCH uses stored counterpart and invalid edits roll back", async ({ ownerSession }) => {

@@ -117,8 +117,8 @@ async function assertOwnPets(t: Tx, user: SessionUser, petIds: string[]) {
 }
 
 async function applyDraft(t: Tx, user: SessionUser, id: string, input: RequestDraftInput, stored?: { starts_at: Date | null; ends_at: Date | null }) {
-  if (input.startsAt || input.endsAt) {
-    const problems = draftDateProblems(input.startsAt ?? stored?.starts_at ?? null, input.endsAt ?? stored?.ends_at ?? null);
+  if (input.startsAt !== undefined || input.endsAt !== undefined) {
+    const problems = draftDateProblems(input.startsAt !== undefined ? input.startsAt : stored?.starts_at ?? null, input.endsAt !== undefined ? input.endsAt : stored?.ends_at ?? null);
     if (Object.keys(problems).length) throw new DomainError("VALIDATION", Object.values(problems)[0], problems);
   }
   if (input.petIds) {

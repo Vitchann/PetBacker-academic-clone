@@ -235,6 +235,8 @@ UC-10, UC-11, UC-16 · SEQ-01, SEQ-05 · STD-01
 - Bản nháp được phép thiếu dữ liệu. Khi gửi thì cần đủ ngày, địa điểm, ít nhất một thú cưng và lựa chọn đưa đón. Ghi chú không bắt buộc (BR-02).
 - Có `targetListingId` thì chỉ Backer đó nhận được. Không có thì mọi Backer phù hợp đều thấy.
 - `category` và `targetListingId` cố định sau khi tạo nháp.
+- PATCH khác category/recipient trả 400; không đổi luồng ngầm. Ngày giờ dùng ISO 8601 có múi giờ; omitted giữ giá trị cũ, null xóa mốc trong Draft. PATCH một mốc ghép với mốc đang lưu dưới khóa request để kiểm tra thứ tự. Location trống và pickupRequired null được phép ở Draft; null pickup khác false (đã chọn Không). Submit vẫn bắt buộc đủ ngày, nơi, pet và câu trả lời pickup.
+- Wizard tự lưu sau 600 ms ngừng nhập và khi chuyển bước/Save and exit; chỉ hiện Saved sau xác nhận API. Các lần lưu chạy tuần tự, bản nhập mới chờ lần lưu kế tiếp, lỗi giữ input và cho Retry. Không lưu dữ liệu request trong localStorage hoặc URL; URL chỉ chứa draft ID để mở lại theo Owner.
 - Theo bàn giao Phong mục 2: chỉ Listed nhận request đích mới. POST có target, PATCH nháp đích và Submit khóa listing rồi đọc lại trạng thái trong transaction; request hiện có khóa request trước listing. Hidden/Paused/Closed/đích mất trả 422 RULE, `error.fields.targetListingId`; giữ Draft, không tạo hội thoại, không tự chuyển sang general. PATCH đọc đích đã lưu, không dùng đích client gửi để vượt kiểm tra. Request đã Submitted trước Hide giữ nguyên.
 - Đã *Hired* thì không hủy yêu cầu được nữa, phải hủy booking.
 

@@ -60,15 +60,16 @@ export const createPetSchema = petSchema.extend({
   photos: petSchema.shape.photos.unwrap().min(1, "Add at least one photo."),
 });
 
+const draftDate = z.union([z.iso.datetime({ offset: true }), z.date()], { error: "Choose a valid date and time." }).pipe(z.coerce.date()).nullable().optional();
 export const requestDraftSchema = z.object({
   category: z.enum(CATEGORIES.map((c) => c.name) as [string, ...string[]]).optional(),
   targetListingId: uuid.nullish(),
-  startsAt: z.coerce.date({ error: "Choose a start date." }).optional(),
-  endsAt: z.coerce.date({ error: "Choose an end date." }).optional(),
-  location: text(160, "Location").optional(),
+  startsAt: draftDate,
+  endsAt: draftDate,
+  location: z.string().trim().max(160, "Location can be at most 160 characters.").optional(),
   petIds: z.array(uuid).max(20).optional(),
   notes: optionalText(2000, "Notes").optional(),
-  pickupRequired: z.boolean().optional(),
+  pickupRequired: z.boolean().nullable().optional(),
 });
 export type RequestDraftInput = z.infer<typeof requestDraftSchema>;
 
