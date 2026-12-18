@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, Copy, Heart, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
+import { Check, Copy, Heart, ImageOff, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -147,13 +147,27 @@ export function SearchFilters({ filters }: { filters: Filters }) {
 
 // ── Listing card ──
 
+function ListingPhoto({ src, alt, className, lazy = false }: { src?: string; alt: string; className?: string; lazy?: boolean }) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) return (
+    <span role="img" aria-label="Service photo unavailable" className="grid size-full place-content-center gap-2 bg-lavender text-center text-sm text-muted">
+      <ImageOff className="mx-auto size-7" aria-hidden />
+      <span>Photo unavailable</span>
+    </span>
+  );
+  return <img src={src} alt={alt} loading={lazy ? "lazy" : undefined} ref={(image) => {
+    // A cached failure can finish before hydration attaches onError.
+    if (image?.complete && !image.naturalWidth) setFailed(src);
+  }} onError={() => setFailed(src)} className={className} />;
+}
+
 export function ListingCard({ listing: l, returnTo }: { listing: ListingDto; returnTo?: string }) {
   const rate = l.rates[0];
   const accepts = [...new Set(l.petPolicies.map((p) => p.species))].join(", ");
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:shadow-raised">
       <div className="aspect-[4/3] overflow-hidden bg-lavender">
-        {l.photos[0] && <img src={l.photos[0]} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" />}
+        <ListingPhoto src={l.photos[0]} alt="" lazy className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
@@ -187,17 +201,16 @@ export function ListingCard({ listing: l, returnTo }: { listing: ListingDto; ret
 
 export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const [current, setCurrent] = useState(0);
-  if (!photos.length) return <div className="aspect-[16/9] rounded-2xl bg-lavender" />;
   return (
     <div>
       <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-lavender md:aspect-[16/9]">
-        <img src={photos[current]} alt={`${title}, photo ${current + 1} of ${photos.length}`} className="size-full object-cover" />
+        <ListingPhoto src={photos[current] ?? photos[0]} alt={`${title}, photo ${current + 1} of ${photos.length}`} className="size-full object-cover" />
       </div>
       {photos.length > 1 && (
         <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto p-1">
           {photos.map((p, n) => (
             <button key={p} type="button" onClick={() => setCurrent(n)} aria-label={`Show photo ${n + 1}`} aria-current={n === current} className={clsx("size-[72px] shrink-0 overflow-hidden rounded-xl border-2", n === current ? "border-brand" : "border-transparent opacity-80 hover:opacity-100")}>
-              <img src={p} alt="" className="size-full object-cover" />
+              <ListingPhoto src={p} alt="" className="size-full object-cover" />
             </button>
           ))}
         </div>

@@ -150,6 +150,7 @@ export default async function ServicePage({ params, searchParams }: Props) {
 
           <section className="mt-8">
             <h2 className="mb-3 text-xl">Reviews</h2>
+            {l.rating.count > l.reviews.length && <p className="mb-3 text-sm text-muted">Showing the latest {l.reviews.length} of {l.rating.count} reviews.</p>}
             <ReviewList reviews={l.reviews} />
           </section>
         </div>

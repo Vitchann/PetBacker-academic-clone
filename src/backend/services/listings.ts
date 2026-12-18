@@ -133,7 +133,11 @@ export async function getBackerProfile(id: string) {
   if (!z.uuid().safeParse(id).success) throw new DomainError("NOT_FOUND", "This Backer was not found.");
   const backer = await db.backerProfile.findUnique({ where: { user_id: id }, include: { user: true, listings: { where: { display_status: "Listed" }, include } } });
   if (!backer) throw new DomainError("NOT_FOUND", "This Backer was not found.");
-  const reviews = await reviewsWhere({ backer_id: id, display_status: { not: "Closed" } });
+  const publicListings = { backer_id: id, display_status: { not: "Closed" } };
+  const [reviews, rating] = await Promise.all([
+    reviewsWhere(publicListings),
+    db.review.aggregate({ where: { booking: { quotation: { listing: publicListings } } }, _count: true, _avg: { rating: true } }),
+  ]);
   return {
     id,
     name: backer.user.display_name,
@@ -142,7 +146,7 @@ export async function getBackerProfile(id: string) {
     verificationLabel: backer.verification_label,
     listings: await withRatings(backer.listings),
     reviews,
-    rating: { count: reviews.length, average: reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0 },
+    rating: { count: rating._count, average: rating._avg.rating ?? 0 },
   };
 }
 

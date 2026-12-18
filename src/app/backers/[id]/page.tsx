@@ -50,6 +50,7 @@ export default async function BackerPage({ params }: { params: Promise<{ id: str
       </section>
       <section className="mt-8 max-w-3xl">
         <h2 className="mb-3 text-xl">Reviews</h2>
+        {b.rating.count > b.reviews.length && <p className="mb-3 text-sm text-muted">Showing the latest {b.reviews.length} of {b.rating.count} reviews.</p>}
         <ReviewList reviews={b.reviews} />
       </section>
     </div>
