@@ -4,14 +4,14 @@ import clsx from "clsx";
 import { Check, Copy, Heart, ImageOff, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { ListingDto } from "@/backend/services/listings";
 import { api, useAction } from "@/frontend/lib/api";
 import { CATEGORIES, SPECIES, WEIGHT_BANDS } from "@/shared/constants";
 import { CITIES } from "@/shared/matching";
 import { formatMoney } from "@/shared/money";
 import { Dialog, useToast } from "./overlays";
-import { Button, Field, Input, Rating, Select, buttonClass } from "./ui";
+import { Button, Field, Input, Notice, Rating, Select, buttonClass } from "./ui";
 
 export function CityOptions({ id }: { id: string }) {
   return (
@@ -221,32 +221,61 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
 
 // ── UC-09 ──
 
-export function FavoriteButton({ listingId, initial, signedIn }: { listingId: string; initial: boolean; signedIn: boolean }) {
+export function FavoriteButton({ listingId, initial, signedIn, removeOnly = false }: { listingId: string; initial: boolean; signedIn: boolean; removeOnly?: boolean }) {
   const router = useRouter();
   const toast = useToast();
-  const { run, pending } = useAction();
-  const [on, setOn] = useState(initial);
+  const { run, pending, error } = useAction();
+  // Always render the server value, including refreshes whose value equals the previous prop.
+  const on = initial;
+  const [refreshing, startRefresh] = useTransition();
+  const busy = useRef(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (!signedIn) return;
+    const refresh = () => { if (!busy.current && document.visibilityState === "visible") router.refresh(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    if (typeof BroadcastChannel !== "undefined") {
+      channel.current = new BroadcastChannel("petbacker-favorites");
+      channel.current.onmessage = refresh;
+    }
+    // A different tab can save before this page finishes hydration and subscribes.
+    refresh();
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      channel.current?.close();
+      channel.current = null;
+    };
+  }, [router, signedIn]);
   return (
-    <button
-      type="button"
-      disabled={pending}
-      aria-pressed={on}
-      onClick={() => {
-        if (!signedIn) return router.push(`/login?next=/services/${listingId}`);
-        run(
-          () => api(on ? "DELETE" : "PUT", `/favorites/${listingId}`),
-          () => {
-            toast(on ? "Removed from My Favorites" : "Added to My Favorites");
-            setOn(!on);
-            router.refresh();
-          },
-        );
-      }}
-      className={buttonClass({ variant: "outline", size: "sm" })}
-    >
-      <Heart className={clsx("size-5", on && "fill-[#e0245e] text-[#e0245e]")} aria-hidden />
-      {on ? "Saved" : "Save"}
-    </button>
+    <div className={removeOnly ? "space-y-2" : "max-w-48 space-y-2"}>
+      <Button
+        variant="outline"
+        size="sm"
+        pending={pending || refreshing}
+        aria-pressed={on}
+        onClick={() => {
+          if (!signedIn) return router.push(`/login?next=/services/${listingId}`);
+          if (busy.current) return;
+          busy.current = true;
+          const desired = removeOnly ? false : !on;
+          run(
+            () => api<{ favorite: boolean }>(desired ? "PUT" : "DELETE", `/favorites/${listingId}`),
+            (result) => {
+              toast(result.favorite ? "Added to My Favorites" : "Removed from My Favorites");
+              channel.current?.postMessage("changed");
+              startRefresh(() => router.refresh());
+            },
+          ).finally(() => { busy.current = false; });
+        }}
+        className={removeOnly ? "w-full" : undefined}
+      >
+        <Heart className={clsx("size-5", on && "fill-[#e0245e] text-[#e0245e]")} aria-hidden />
+        {removeOnly ? "Remove from favorites" : on ? "Saved" : "Save"}
+      </Button>
+      {error && <Notice tone="error" className="text-sm">{error}</Notice>}
+    </div>
   );
 }
 

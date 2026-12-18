@@ -122,6 +122,8 @@ UC-08
 ```
 
 - Bắt buộc: `name`, `species`. Tối đa 6 ảnh, mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
+- `name` trim, 1–80 ký tự; `breed` trim, tối đa 80, bỏ qua/rỗng thành null. `weightBand` phải thuộc danh sách bên dưới hoặc null. Các ref ảnh không được rỗng hoặc lặp.
+- Body chỉ nhận các field Pet hiện có ở ví dụ trên. Field chưa hỗ trợ hoặc do server quản lý trả 400, không bị bỏ qua rồi báo lưu thành công. `sex`, `birthDate`, clinic/health/behavior đang chờ [contract với Phong](W1_PET_PROFILE_CONTRACT.md), chưa phải field được lưu.
 - `archived: true` nghĩa là thú cưng từng có trong yêu cầu đã gửi, nên được ẩn đi thay vì xóa hẳn.
 
 ## Bài đăng dịch vụ
@@ -199,6 +201,8 @@ UC-09
 |---|---|---|---|
 | PUT | `/favorites/{listingId}` | 🔒 | `{ favorite: true }` |
 | DELETE | `/favorites/{listingId}` | 🔒 | `{ favorite: false }` |
+
+PUT/DELETE idempotent theo cặp user từ phiên và listing: PUT lặp không tạo thêm bản ghi, DELETE khi chưa lưu vẫn thành công. Trạng thái Saved/My Favorites lấy từ DB sau khi refresh; UI không xác nhận lưu khi API lỗi. Chính sách Hidden liên quan Contact/targeted request vẫn chờ contract chung với Phong (AUD-02/W07).
 
 ## Yêu cầu dịch vụ
 

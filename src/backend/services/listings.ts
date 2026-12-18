@@ -162,7 +162,7 @@ export async function setFavorite(user: SessionUser, listingId: string, on: bool
   } else {
     await getListing(listingId, user);
     const key = { user_id: user.id, listing_id: listingId };
-    await db.favorite.upsert({ where: { user_id_listing_id: key }, create: key, update: {} });
+    await db.favorite.createMany({ data: [key], skipDuplicates: true });
   }
   return { favorite: on };
 }

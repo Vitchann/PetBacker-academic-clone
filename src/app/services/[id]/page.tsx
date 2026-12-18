@@ -75,8 +75,8 @@ export default async function ServicePage({ params, searchParams }: Props) {
               </p>
               <Rating {...l.rating} className="mt-2" />
             </div>
-            <div className="flex gap-2">
-              {!l.isOwn && <FavoriteButton listingId={id} initial={l.favorite} signedIn={Boolean(user)} />}
+            <div className="flex items-start gap-2">
+              {!l.isOwn && <FavoriteButton key={`${id}:${l.favorite}:${Boolean(user)}`} listingId={id} initial={l.favorite} signedIn={Boolean(user)} />}
               <ShareButton listingId={id} title={l.title} />
             </div>
           </div>
