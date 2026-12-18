@@ -43,6 +43,11 @@ export const petSchema = z.object({
   photos: z.array(objectRef.min(1, "Upload the photo again.")).max(6, "Add up to 6 photos.").refine((refs) => new Set(refs).size === refs.length, "Choose each photo only once.").default([]),
 }).strict();
 
+// Existing profiles without photos remain editable; new profiles need a real upload.
+export const createPetSchema = petSchema.extend({
+  photos: petSchema.shape.photos.unwrap().min(1, "Add at least one photo."),
+});
+
 export const requestDraftSchema = z.object({
   category: z.enum(CATEGORIES.map((c) => c.name) as [string, ...string[]]).optional(),
   targetListingId: uuid.nullish(),

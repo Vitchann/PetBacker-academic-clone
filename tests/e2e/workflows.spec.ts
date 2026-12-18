@@ -205,6 +205,8 @@ test("UC-08, UC-09: pets and favorites", async ({ browser }) => {
   await expect(page.getByText("Pet name is required.")).toBeVisible();
   await page.getByLabel("Pet name").fill("Tofu");
   await page.getByLabel("Pet type").selectOption("Rabbit");
+  await page.locator('input[type="file"]').setInputFiles("public/demo/cat-silver.jpg");
+  await expect(page.getByRole("button", { name: "Save pet info" })).toBeEnabled();
   await page.getByRole("button", { name: "Save pet info" }).click();
   await page.getByRole("link", { name: /Tofu/ }).click();
   await page.getByRole("button", { name: "Delete pet" }).click();

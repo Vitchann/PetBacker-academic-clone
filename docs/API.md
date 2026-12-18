@@ -121,9 +121,9 @@ UC-08
 }
 ```
 
-- Bắt buộc: `name`, `species`. Tối đa 6 ảnh, mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
+- Bắt buộc: `name`, `species`. POST cần 1–6 ảnh; PUT vẫn cho hồ sơ cũ thiếu ảnh sửa được (0–6 ảnh). Mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
 - `name` trim, 1–80 ký tự; `breed` trim, tối đa 80, bỏ qua/rỗng thành null. `weightBand` phải thuộc danh sách bên dưới hoặc null. Các ref ảnh không được rỗng hoặc lặp.
-- Body chỉ nhận các field Pet hiện có ở ví dụ trên. Field chưa hỗ trợ hoặc do server quản lý trả 400, không bị bỏ qua rồi báo lưu thành công. `sex`, `birthDate`, clinic/health/behavior đang chờ [contract với Phong](W1_PET_PROFILE_CONTRACT.md), chưa phải field được lưu.
+- Body hiện chỉ nhận field ở ví dụ trên. Field chưa hỗ trợ hoặc do server quản lý trả 400, không bị bỏ qua rồi báo lưu thành công. Contract chính thức đã chốt `sex`, `birthdate`, `clinic`, `health`, `behavior` tại [Pet contract](W1_PET_PROFILE_CONTRACT.md); phần lưu/đọc còn Blocked do `origin/phong` tại `27b769d` chưa có migration Pet. Với 5 field mới, PUT bỏ khóa giữ giá trị cũ, null xóa; chưa bật API/form trước schema thật.
 - `archived: true` nghĩa là thú cưng từng có trong yêu cầu đã gửi, nên được ẩn đi thay vì xóa hẳn.
 
 ## Bài đăng dịch vụ
@@ -202,7 +202,7 @@ UC-09
 | PUT | `/favorites/{listingId}` | 🔒 | `{ favorite: true }` |
 | DELETE | `/favorites/{listingId}` | 🔒 | `{ favorite: false }` |
 
-PUT/DELETE idempotent theo cặp user từ phiên và listing: PUT lặp không tạo thêm bản ghi, DELETE khi chưa lưu vẫn thành công. Trạng thái Saved/My Favorites lấy từ DB sau khi refresh; UI không xác nhận lưu khi API lỗi. Chính sách Hidden liên quan Contact/targeted request vẫn chờ contract chung với Phong (AUD-02/W07).
+PUT/DELETE idempotent theo cặp user từ phiên và listing: PUT lặp không tạo thêm bản ghi, DELETE khi chưa lưu vẫn thành công. Trạng thái Saved/My Favorites lấy từ DB sau khi refresh; UI không xác nhận lưu khi API lỗi. Hidden vẫn xem được qua link/Favorites, hiện không nhận request mới và cho gỡ lưu. Không có Contact Now; không tạo/PATCH/Submit request đích mới. Hidden vẫn nhận job chung phù hợp theo module Jobs hiện có.
 
 ## Yêu cầu dịch vụ
 
@@ -234,6 +234,7 @@ UC-10, UC-11, UC-16 · SEQ-01, SEQ-05 · STD-01
 - Bản nháp được phép thiếu dữ liệu. Khi gửi thì cần đủ ngày, địa điểm, ít nhất một thú cưng và lựa chọn đưa đón. Ghi chú không bắt buộc (BR-02).
 - Có `targetListingId` thì chỉ Backer đó nhận được. Không có thì mọi Backer phù hợp đều thấy.
 - `category` và `targetListingId` cố định sau khi tạo nháp.
+- Theo bàn giao Phong mục 2: chỉ Listed nhận request đích mới. POST có target, PATCH nháp đích và Submit khóa listing rồi đọc lại trạng thái trong transaction; request hiện có khóa request trước listing. Hidden/Paused/Closed/đích mất trả 422 RULE, `error.fields.targetListingId`; giữ Draft, không tạo hội thoại, không tự chuyển sang general. PATCH đọc đích đã lưu, không dùng đích client gửi để vượt kiểm tra. Request đã Submitted trước Hide giữ nguyên.
 - Đã *Hired* thì không hủy yêu cầu được nữa, phải hủy booking.
 
 ## Việc và báo giá

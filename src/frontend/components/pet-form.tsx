@@ -41,7 +41,7 @@ export function PetForm({ pet, onSaved, submitLabel }: { pet?: PetDto; onSaved?:
       }}
     >
       {error && (!Object.keys(fields).length || unhandledError) && <Notice tone="error">{error}</Notice>}
-      <PhotoUploader id="pet-photos" label="Photos" value={form.photos} onChange={(photos) => set({ photos })} max={6} error={photoError} hint="Optional. JPG, PNG or WebP." disabled={pending || uploading} onBusyChange={setUploading} />
+      <PhotoUploader id="pet-photos" label="Photos" value={form.photos} onChange={(photos) => set({ photos })} max={6} error={photoError} hint={pet ? "Photos can be left empty when editing an existing profile. JPG, PNG or WebP." : "Add 1–6 photos. JPG, PNG or WebP."} disabled={pending || uploading} onBusyChange={setUploading} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Pet name" name="pet-name" error={fields.name}>
           <Input id="pet-name" value={form.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} error={fields.name} disabled={pending} />

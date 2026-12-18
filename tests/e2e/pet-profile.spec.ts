@@ -1,13 +1,14 @@
 import { expect } from "@playwright/test";
 import { ok, local } from "./helpers";
 import { ownerDb, test, uploadPetPhoto } from "./owner-fixtures";
+import { mkdir } from "node:fs/promises";
 
 test.afterAll(() => ownerDb.$disconnect());
 
 test("W09/W10: real photo create/edit survives failure, reload and request pet selection on desktop/mobile", async ({ ownerSession }) => {
   const owner = await ownerSession({ register: "Pet Profile Owner" });
   const { page, api } = owner;
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/pets/new");
     await page.getByRole("button", { name: "Save pet info" }).click();
@@ -72,6 +73,8 @@ test("W09/W10: real photo create/edit survives failure, reload and request pet s
     await expect(page.getByRole("checkbox", { name: new RegExp(`${name} updated`) })).toBeVisible();
     await expect(page.getByRole("img", { name: `${name} updated`, exact: true })).toHaveAttribute("src", updated.photos[0]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await mkdir(".local/w1-phong-handoff/screenshots", { recursive: true });
+    await page.screenshot({ path: `.local/w1-phong-handoff/screenshots/pet-selection-${width}.png`, fullPage: true });
   }
 });
 
@@ -123,10 +126,36 @@ test("W09: server validates supported fields, rejects phantom fields/foreign pho
   }
   expect((await owner.api("PUT", `/pets/${id}`, { ...valid, photos: [foreign] })).status).toBe(403);
   expect((await ok(owner.api("GET", `/pets/${id}`))).photos).toEqual([photo]);
-  const optional = await ok(owner.api("POST", "/pets", { name: "Optional Groups Skipped", species: "Bird" }));
-  expect(await ok(owner.api("GET", `/pets/${optional.id}`))).toMatchObject({ breed: null, weightBand: null, photos: [] });
+  const optional = await ok(owner.api("POST", "/pets", { name: "Optional Groups Skipped", species: "Bird", photos: [photo] }));
+  expect(await ok(owner.api("GET", `/pets/${optional.id}`))).toMatchObject({ breed: null, weightBand: null, photos: [photo] });
 });
 
-test.skip("W09 birthdate/sex/clinic/health/behavior and required-photo policy Blocked: awaiting Phong's Pet contract", async () => {
-  // No fake fields or frontend-only persistence. Invalid/future/date-only round trips require the real schema/API first.
+test("W09: new pets require owner-owned photos while a legacy profile without photos remains editable", async ({ ownerSession }) => {
+  const owner = await ownerSession({ register: "Pet Photo Policy" });
+  const photo = await uploadPetPhoto(owner.api);
+  const input = { name: "Meo", species: "Cat", photos: [photo] };
+  const before = await ownerDb.pet.count();
+  for (const photos of [undefined, []]) {
+    const result = await owner.api("POST", "/pets", { ...input, photos });
+    expect(result.status).toBe(400);
+    expect(result.error?.code).toBe("VALIDATION");
+    expect(result.error?.fields).toHaveProperty("photos");
+  }
+  expect(await ownerDb.pet.count()).toBe(before);
+  const { id } = await ok(owner.api("POST", "/pets", input));
+  await ok(owner.api("PUT", `/pets/${id}`, { ...input, photos: [] }));
+  expect((await ok(owner.api("GET", `/pets/${id}`))).photos).toEqual([]);
+  const user = await ownerDb.user.findUniqueOrThrow({ where: { email: owner.email } });
+  // A real persisted legacy record, never a frontend substitute for missing schema.
+  const legacy = await ownerDb.pet.create({ data: { owner_id: user.user_id, name: "Legacy Meo", species: "Cat" } });
+  await owner.page.goto(`/pets/${legacy.pet_id}`);
+  await expect(owner.page.getByText("Photos can be left empty when editing an existing profile. JPG, PNG or WebP.")).toBeVisible();
+  await owner.page.getByLabel("Pet name").fill("Legacy Miu");
+  await owner.page.getByRole("button", { name: "Save pet info" }).click();
+  await expect(owner.page).toHaveURL(/\/pets$/);
+  expect(await ok(owner.api("GET", `/pets/${legacy.pet_id}`))).toMatchObject({ name: "Legacy Miu", photos: [] });
+});
+
+test.skip("W09 sex/birthdate/clinic/health/behavior persistence Blocked: origin/phong 27b769d has no Pet columns/migration", async () => {
+  // Official contract accepted. Owner-only DTO, omitted/null PUT and date-only round trips need Phong's migration first.
 });

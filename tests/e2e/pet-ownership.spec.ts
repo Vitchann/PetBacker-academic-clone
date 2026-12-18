@@ -38,8 +38,9 @@ test("W11: pet read/update/delete, media and request selection are scoped to the
 
 test("W12: unused pet deletion requires confirmation and permanently removes only that pet", async ({ ownerSession }) => {
   const { page, api } = await ownerSession({ register: "Unused Pet Owner" });
-  const { id } = await ok(api("POST", "/pets", { name: "Unused Pet", species: "Cat" }));
-  const kept = await ok(api("POST", "/pets", { name: "Kept Pet", species: "Dog" }));
+  const photos = [await uploadPetPhoto(api)];
+  const { id } = await ok(api("POST", "/pets", { name: "Unused Pet", species: "Cat", photos }));
+  const kept = await ok(api("POST", "/pets", { name: "Kept Pet", species: "Dog", photos }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/pets/${id}`);
   await page.getByRole("button", { name: "Delete pet", exact: true }).click();
@@ -56,8 +57,9 @@ test("W12: unused pet deletion requires confirmation and permanently removes onl
 
 test("W12: draft deletion/deselection changes only links and blocks Submit until an active pet is selected", async ({ ownerSession }) => {
   const { page, api } = await ownerSession({ register: "Draft Pet Owner" });
-  const a = await ok(api("POST", "/pets", { name: "Draft Pet A", species: "Cat" }));
-  const b = await ok(api("POST", "/pets", { name: "Draft Pet B", species: "Dog" }));
+  const photos = [await uploadPetPhoto(api)];
+  const a = await ok(api("POST", "/pets", { name: "Draft Pet A", species: "Cat", photos }));
+  const b = await ok(api("POST", "/pets", { name: "Draft Pet B", species: "Dog", photos }));
   const draft = await ok(api("POST", "/requests", { category: "Pet Boarding", startsAt: iso(70), endsAt: iso(72), location: "Ho Chi Minh City", pickupRequired: false, petIds: [a.id, b.id] }));
   await ok(api("DELETE", `/pets/${a.id}`));
   expect((await ok(api("GET", `/requests/${draft.id}`))).pets.map((p: any) => p.id)).toEqual([b.id]);

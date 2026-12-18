@@ -28,6 +28,7 @@ const columns = (i: PetInput) => ({ name: i.name, species: i.species, breed: i.b
 const mediaRows = (photos: string[]) => photos.map((object_ref, n) => ({ object_ref, media_type: "image", uploaded_at: new Date(Date.now() + n) }));
 
 export async function createPet(user: SessionUser, input: PetInput) {
+  if (!input.photos.length) throw new DomainError("VALIDATION", "Add at least one photo.", { photos: "Add at least one photo." });
   return tx(async (t) => {
     await assertUsableRefs(t, user, input.photos);
     const pet = await t.pet.create({ data: { owner_id: user.id, ...columns(input), media: { create: mediaRows(input.photos) } } });
