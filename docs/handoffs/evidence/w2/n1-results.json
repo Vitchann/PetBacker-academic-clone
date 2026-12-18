@@ -1,0 +1,158 @@
+{
+  "source": "Selected and sanitized from the original local Playwright JSON report; environment, machine paths and raw request/response data omitted.",
+  "command": "npx playwright test --config playwright.n1.config.ts",
+  "stats": {
+    "startTime": "2026-12-18T09:15:03.135Z",
+    "duration": 82644.34599999999,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "title": "UC-13: two sessions exchange messages, preserve separate identical sends and reload without duplicates",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 12952,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-13: repeated submits during one in-flight send create only one message",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3281,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-13: conversation list receives new previews without a manual reload",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 7600,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-13: a late polling snapshot cannot remove a newly sent message",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 8077,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-13: HTTP and network send failures retain the draft, show an error and persist nothing",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3545,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-13/32: outsiders and a competing Backer cannot read or write the hired conversation or booking",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 6170,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: Backer posts a real photo from booking and chat; Owner sees it after reload and polling",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 10040,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: cannot submit while its photo is still uploading",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3305,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: failed update keeps the dialog and draft without a success toast or saved record",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3154,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: status, time and media ownership are enforced by the backend",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 1710,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: the service expires while an update dialog is open; backend rejects it and both entry points close",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3444,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-32: private image is not served from a previous participant's browser cache after logout",
+      "project": "n1-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 2666,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

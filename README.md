@@ -22,6 +22,7 @@
   <a href="docs/report.pdf.pdf">Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin)</a> ·
   <a href="docs/API.md">Tài liệu API</a> ·
   <a href="docs/TAI_LIEU_DA_REVIEW.md">Tài liệu đã review</a> ·
+  <a href="docs/handoffs/W2_Nguyen.md">Bàn giao W2 — Nguyên</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
   <a href="#kịch-bản-demo-chính-khoảng-10-thao-tác-lớn">Kịch bản demo</a>
 </p>

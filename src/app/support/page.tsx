@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Help Center" };
 const KINDS = [
   { kind: "general", title: "Contact support", text: "Questions about your account, a booking or a listing.", icon: CircleHelp },
   { kind: "refund", title: "Request a refund", text: "For a booking you have paid for.", icon: HandCoins },
-  { kind: "dispute", title: "Report a dispute", text: "A problem during the service or up to 2 days after it.", icon: ShieldAlert },
+  { kind: "dispute", title: "Report a dispute", text: "BR-10: Owner dispute opening within 2 days after job completion.", icon: ShieldAlert },
 ];
 
 export default async function SupportPage() {
@@ -33,6 +33,7 @@ export default async function SupportPage() {
         ))}
       </ul>
       <h2 className="mt-9 mb-3 text-xl">Your enquiries</h2>
+      <p className="mb-4 text-sm text-muted">This demo records receipt only. It does not investigate or resolve disputes, decide refund amounts, or send refunds. The two-day dispute-opening rule is not an investigation or refund deadline.</p>
       {enquiries.length ? (
         <ul className="space-y-4">
           {enquiries.map((e) => (

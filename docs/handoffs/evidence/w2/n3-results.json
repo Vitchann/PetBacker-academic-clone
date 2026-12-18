@@ -1,0 +1,206 @@
+{
+  "source": "Selected and sanitized from the original local Playwright JSON report; environment, machine paths and raw request/response data omitted.",
+  "command": "npx playwright test --config playwright.n3.config.ts",
+  "stats": {
+    "startTime": "2026-12-18T09:13:39.277Z",
+    "duration": 81776.266,
+    "expected": 16,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "title": "UC-17/BR-08: Owner cancellation before service preserves paid history and differs from request cancellation",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4965,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: Owner personal/other and hired Backer before/after-start branches require no dispute notice",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3577,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: hired Backer cancels through the booking UI without a refund or account-review success claim",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4488,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "BR-07/UC-19/18: notice then cancellation then refund intake are three separate stored actions",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 6747,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "BR-07: wrong booking, wrong author and general tickets cannot substitute for this Owner's dispute notice",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3048,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: outsiders and non-hired Backers cannot cancel by changed ID or API",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4818,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: invalid status/unpaid/validation requests do not mutate bookings or payments",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3153,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: concurrent participant cancellations have one winner and preserve the first result",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 2938,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: a cancellation racing Complete cannot overwrite a terminal or completed state",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3053,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-17: failed send preserves reason/details; two simultaneous submits send one request",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4272,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-18/19: only the booking Owner can create contextual intakes; client user/type fields are ignored",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 3215,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "BR-10: display the opening rule without enforcing 48h or treating Closed/end/review as job completion",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4038,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-21: backend validates type/title/message/booking/ref and never saves invalid submissions",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 2365,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-21: private screenshots and ticket lists remain restricted to their author after reload and ID tampering",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 7077,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-21: Owner and Backer submit support with optional screenshots; concurrent UI submit issues one POST",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 5095,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "title": "UC-21: wait for screenshot upload; validation/server/network failures retain draft and attachment",
+      "project": "n3-chrome",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 4149,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, useAction } from "@/frontend/lib/api";
 import { GENERAL_ENQUIRY_TYPES } from "@/shared/constants";
 import { formatShort, refCode } from "@/shared/dates";
@@ -92,7 +92,7 @@ export type EnquiryKind = "general" | "refund" | "dispute";
 const INTRO: Record<EnquiryKind, string> = {
   general: "Tell us what you need help with.",
   refund: "Give the reason for your refund request. This prototype records the request. It does not decide refunds or move money.",
-  dispute: "Report a problem during the service, or within 2 days after the job is completed. Reporting a dispute does not cancel the booking or decide a refund.",
+  dispute: "BR-10: A Pet Owner may open a dispute within 2 days after job completion. This is not a deadline for investigation or receiving a refund. Reporting a dispute does not cancel the booking or decide a refund.",
 };
 
 /** UC-18, UC-19 and UC-21 */
@@ -106,9 +106,12 @@ export function EnquiryForm({ kind, bookings, bookingId: preset }: { kind: Enqui
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
+  const sending = useRef(false);
+  const uploading = useRef(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   if (kind !== "general" && !options.length) {
-    return <Notice>{kind === "dispute" ? "None of your bookings can be disputed right now. A dispute can be reported during the service or within 2 days after completion." : "You have no paid bookings to request a refund for."}</Notice>;
+    return <Notice>{kind === "dispute" ? "No booking is available for this intake. BR-10: A Pet Owner may open a dispute within 2 days after job completion." : "You have no paid bookings to request a refund for."}</Notice>;
   }
   return (
     <Card className="p-5 sm:p-6">
@@ -117,18 +120,21 @@ export function EnquiryForm({ kind, bookings, bookingId: preset }: { kind: Enqui
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
+          if (sending.current || uploading.current) return;
+          sending.current = true;
           const common = { title, message, attachmentRef: photos[0] ?? null };
-          run(
+          void run(
             () => api("POST", "/enquiries", kind === "general" ? { kind, type, ...common } : { kind, bookingId, ...common }),
             () => {
-              toast("Your enquiry was submitted");
+              toast(kind === "refund" ? "Refund request received for consideration" : "Your enquiry was received");
               router.push("/support");
               router.refresh();
             },
-          );
+          ).finally(() => { sending.current = false; });
         }}
       >
         <p className="text-muted">{INTRO[kind]}</p>
+        {kind === "dispute" && <Notice>This demo records the notice without automatically calculating the two-day deadline. Receipt does not confirm eligibility or resolution.</Notice>}
         {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
         {kind === "general" ? (
           <Field label="Enquiry type" name="type" error={fields.type}>
@@ -157,8 +163,8 @@ export function EnquiryForm({ kind, bookings, bookingId: preset }: { kind: Enqui
         <Field label={kind === "general" ? "Message" : "Reason and description"} name="message" error={fields.message}>
           <Textarea id="message" rows={6} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} error={fields.message} />
         </Field>
-        <PhotoUploader id="attachment" label="Screenshot or photo" value={photos} onChange={setPhotos} max={1} error={fields.attachmentRef} hint="Optional." />
-        <Button type="submit" pending={pending} className="w-full">
+        <PhotoUploader id="attachment" label="Screenshot or photo" value={photos} onChange={setPhotos} max={1} error={fields.attachmentRef} hint="Optional." onBusyChange={(busy) => { uploading.current = busy; setPhotoBusy(busy); }} />
+        <Button type="submit" pending={pending} disabled={photoBusy} className="w-full">
           Submit
         </Button>
       </form>

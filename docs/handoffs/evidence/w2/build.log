@@ -1,0 +1,87 @@
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 183ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.8s
+  Running TypeScript ...
+  Finished TypeScript in 9.6s ...
+  Collecting page data using 21 workers ...
+  Generating static pages using 21 workers (0/35) ...
+  Generating static pages using 21 workers (8/35)
+  Generating static pages using 21 workers (17/35)
+  Generating static pages using 21 workers (26/35)
+✓ Generating static pages using 21 workers (35/35) in 566ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/account
+├ ƒ /api/account/password
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/register
+├ ƒ /api/auth/reset
+├ ƒ /api/auth/reset-request
+├ ƒ /api/bookings/[bookingId]
+├ ƒ /api/bookings/[bookingId]/cancel
+├ ƒ /api/bookings/[bookingId]/close
+├ ƒ /api/bookings/[bookingId]/complete
+├ ƒ /api/bookings/[bookingId]/updates
+├ ƒ /api/conversations
+├ ƒ /api/conversations/[conversationId]/messages
+├ ƒ /api/enquiries
+├ ƒ /api/favorites/[listingId]
+├ ƒ /api/jobs
+├ ƒ /api/jobs/[requestId]
+├ ƒ /api/jobs/[requestId]/decline
+├ ƒ /api/jobs/[requestId]/interest
+├ ƒ /api/jobs/[requestId]/quotation
+├ ƒ /api/listings
+├ ƒ /api/listings/[listingId]
+├ ƒ /api/listings/[listingId]/instant-booking
+├ ƒ /api/listings/[listingId]/status
+├ ƒ /api/media
+├ ƒ /api/media/[mediaId]
+├ ƒ /api/payments/[paymentId]/reconcile
+├ ƒ /api/pets
+├ ƒ /api/pets/[petId]
+├ ƒ /api/quotations/[quotationId]
+├ ƒ /api/quotations/[quotationId]/pay
+├ ƒ /api/requests
+├ ƒ /api/requests/[requestId]
+├ ƒ /api/requests/[requestId]/cancel
+├ ƒ /api/requests/[requestId]/submit
+├ ƒ /backers/[id]
+├ ƒ /bookings/[id]
+├ ƒ /favorites
+├ ƒ /forgot-password
+├ ○ /icon.svg
+├ ƒ /jobs
+├ ƒ /jobs/[id]
+├ ƒ /listings
+├ ƒ /listings/[id]/edit
+├ ƒ /listings/new
+├ ƒ /login
+├ ƒ /messages
+├ ƒ /messages/[id]
+├ ƒ /pets
+├ ƒ /pets/[id]
+├ ƒ /pets/new
+├ ƒ /profile
+├ ƒ /profile/settings
+├ ƒ /quotations/[id]/book
+├ ƒ /register
+├ ƒ /requests
+├ ƒ /requests/[id]
+├ ƒ /requests/new
+├ ƒ /reset-password
+├ ƒ /services
+├ ƒ /services/[id]
+├ ƒ /support
+└ ƒ /support/new
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

@@ -1,0 +1,234 @@
+{
+  "method": "Read-only count and MD5 of deterministically sorted JSON rows for every public table, before and after the three separate E2E runs.",
+  "testTarget": "localhost:55432/petbacker_n3_test",
+  "demoUnchanged": true,
+  "tableCount": 28,
+  "before": {
+    "AuthCredential": {
+      "count": "9",
+      "digest": "2d37f85f8b6899dc591ea6cb76e1dc6d"
+    },
+    "BackerProfile": {
+      "count": "6",
+      "digest": "e7da343dfe4f95b4bc9bc902160e4e7b"
+    },
+    "Booking": {
+      "count": "13",
+      "digest": "0bb8cba9fe1e04dddcc0762a40446025"
+    },
+    "CareUpdate": {
+      "count": "2",
+      "digest": "f612976f79a34b47016da96f4c18971d"
+    },
+    "Conversation": {
+      "count": "15",
+      "digest": "e0e46a12240d10a79c4e07cd0911de1c"
+    },
+    "Favorite": {
+      "count": "2",
+      "digest": "258726423ba7f451c66f92185cbf5334"
+    },
+    "InstantAvailability": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "InstantBookingSetting": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "JobDecline": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "ListingCarePolicy": {
+      "count": "11",
+      "digest": "613de097025bdf7daad3f8534de57f35"
+    },
+    "ListingMedia": {
+      "count": "47",
+      "digest": "d22948b27b07a879c86a5029dac7dacd"
+    },
+    "ListingPetPolicy": {
+      "count": "31",
+      "digest": "c032d8ba815623c480278e4f1a05fa8e"
+    },
+    "ListingRate": {
+      "count": "17",
+      "digest": "af559e5b2e9877311f3fad6d6b17e218"
+    },
+    "MediaObject": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "Message": {
+      "count": "6",
+      "digest": "77d4490ef05aafeb9854c776b58a19ea"
+    },
+    "Payment": {
+      "count": "14",
+      "digest": "43a52527f016117737d38b3c467fac1e"
+    },
+    "Pet": {
+      "count": "7",
+      "digest": "b8e620297f87e3b7c950e55c0f0a7868"
+    },
+    "PetMedia": {
+      "count": "7",
+      "digest": "0f324cc993e2d4d05bd97d590cee0f68"
+    },
+    "Quotation": {
+      "count": "15",
+      "digest": "e3eb9abf39bb316b1ba5fbb88b974a14"
+    },
+    "QuotationItem": {
+      "count": "17",
+      "digest": "4e2e8554206a7ce16a179bc45d09b7f1"
+    },
+    "RequestPet": {
+      "count": "22",
+      "digest": "62b12e406eaf83eda622ae458c68db41"
+    },
+    "Review": {
+      "count": "9",
+      "digest": "098b0d3142af2c9a7d342769f3768dbf"
+    },
+    "ServiceCategory": {
+      "count": "6",
+      "digest": "84388ea415d2e6207c6b24ad8ea62cba"
+    },
+    "ServiceListing": {
+      "count": "11",
+      "digest": "bbb99856cff00e8550cb71782c5d4608"
+    },
+    "ServiceRequest": {
+      "count": "21",
+      "digest": "36d70e5c7661aaa5b55c8aca352f2275"
+    },
+    "SupportEnquiry": {
+      "count": "1",
+      "digest": "653992873baf295da48f2d241c7c8d2e"
+    },
+    "User": {
+      "count": "9",
+      "digest": "108ca605153bc7d87d1335c6f5e91c14"
+    },
+    "_prisma_migrations": {
+      "count": "1",
+      "digest": "3f40b57de204df8024e8cd724e1fa567"
+    }
+  },
+  "after": {
+    "AuthCredential": {
+      "count": "9",
+      "digest": "2d37f85f8b6899dc591ea6cb76e1dc6d"
+    },
+    "BackerProfile": {
+      "count": "6",
+      "digest": "e7da343dfe4f95b4bc9bc902160e4e7b"
+    },
+    "Booking": {
+      "count": "13",
+      "digest": "0bb8cba9fe1e04dddcc0762a40446025"
+    },
+    "CareUpdate": {
+      "count": "2",
+      "digest": "f612976f79a34b47016da96f4c18971d"
+    },
+    "Conversation": {
+      "count": "15",
+      "digest": "e0e46a12240d10a79c4e07cd0911de1c"
+    },
+    "Favorite": {
+      "count": "2",
+      "digest": "258726423ba7f451c66f92185cbf5334"
+    },
+    "InstantAvailability": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "InstantBookingSetting": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "JobDecline": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "ListingCarePolicy": {
+      "count": "11",
+      "digest": "613de097025bdf7daad3f8534de57f35"
+    },
+    "ListingMedia": {
+      "count": "47",
+      "digest": "d22948b27b07a879c86a5029dac7dacd"
+    },
+    "ListingPetPolicy": {
+      "count": "31",
+      "digest": "c032d8ba815623c480278e4f1a05fa8e"
+    },
+    "ListingRate": {
+      "count": "17",
+      "digest": "af559e5b2e9877311f3fad6d6b17e218"
+    },
+    "MediaObject": {
+      "count": "0",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "Message": {
+      "count": "6",
+      "digest": "77d4490ef05aafeb9854c776b58a19ea"
+    },
+    "Payment": {
+      "count": "14",
+      "digest": "43a52527f016117737d38b3c467fac1e"
+    },
+    "Pet": {
+      "count": "7",
+      "digest": "b8e620297f87e3b7c950e55c0f0a7868"
+    },
+    "PetMedia": {
+      "count": "7",
+      "digest": "0f324cc993e2d4d05bd97d590cee0f68"
+    },
+    "Quotation": {
+      "count": "15",
+      "digest": "e3eb9abf39bb316b1ba5fbb88b974a14"
+    },
+    "QuotationItem": {
+      "count": "17",
+      "digest": "4e2e8554206a7ce16a179bc45d09b7f1"
+    },
+    "RequestPet": {
+      "count": "22",
+      "digest": "62b12e406eaf83eda622ae458c68db41"
+    },
+    "Review": {
+      "count": "9",
+      "digest": "098b0d3142af2c9a7d342769f3768dbf"
+    },
+    "ServiceCategory": {
+      "count": "6",
+      "digest": "84388ea415d2e6207c6b24ad8ea62cba"
+    },
+    "ServiceListing": {
+      "count": "11",
+      "digest": "bbb99856cff00e8550cb71782c5d4608"
+    },
+    "ServiceRequest": {
+      "count": "21",
+      "digest": "36d70e5c7661aaa5b55c8aca352f2275"
+    },
+    "SupportEnquiry": {
+      "count": "1",
+      "digest": "653992873baf295da48f2d241c7c8d2e"
+    },
+    "User": {
+      "count": "9",
+      "digest": "108ca605153bc7d87d1335c6f5e91c14"
+    },
+    "_prisma_migrations": {
+      "count": "1",
+      "digest": "3f40b57de204df8024e8cd724e1fa567"
+    }
+  }
+}

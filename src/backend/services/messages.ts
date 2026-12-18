@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { canPostUpdate } from "@/shared/booking-policy";
 import { DomainError } from "@/shared/errors";
 import { bookingMilestone, requestMilestone } from "@/shared/state";
 import type { SessionUser } from "../auth";
@@ -48,6 +49,7 @@ function conversationDto(c: Row, user: SessionUser) {
     milestone: booking ? bookingMilestone(booking, Boolean(booking.review)) : requestMilestone(c.request.status, quotation ? 1 : 0),
     quotationId: quotation?.quotation_id ?? null,
     bookingId: booking?.booking_id ?? null,
+    canPostUpdate: !isOwner && Boolean(booking && canPostUpdate(booking).allowed),
     preview: updateIsNewer ? `Job update: ${update.body}` : (message?.body ?? null),
     lastAt: updateIsNewer ? update.recorded_at : (message?.sent_at ?? c.created_at),
     // UC-16: cancelling a request stops further Backer contact about it.

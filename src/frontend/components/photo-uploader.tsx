@@ -22,7 +22,7 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function PhotoUploader({ id, label, value, onChange, max, error, hint }: { id: string; label: string; value: string[]; onChange: (refs: string[]) => void; max: number; error?: string; hint?: string }) {
+export function PhotoUploader({ id, label, value, onChange, max, error, hint, onBusyChange }: { id: string; label: string; value: string[]; onChange: (refs: string[]) => void; max: number; error?: string; hint?: string; onBusyChange?: (busy: boolean) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -30,6 +30,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
   async function add(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
+    onBusyChange?.(true);
     setProblem(null);
     const added: string[] = [];
     try {
@@ -43,6 +44,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
     } finally {
       if (added.length) onChange([...value, ...added]);
       setBusy(false);
+      onBusyChange?.(false);
       if (input.current) input.current.value = "";
     }
   }
