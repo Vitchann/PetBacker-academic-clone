@@ -268,14 +268,14 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 
 - `interest` chỉ ghi nhận quan tâm. Chủ nuôi **chưa** thấy gì và yêu cầu **không** chuyển sang *Hired* (BR-04).
 - Mỗi báo giá có 1 đến 20 dòng. Server tự tính tổng.
-- Không sửa được báo giá khi yêu cầu đã *Hired*, đã hủy, hoặc chủ nuôi đã bắt đầu thanh toán báo giá đó.
+- Theo bàn giao Phong 27b769d: sửa Sent khi request còn Submitted, kể cả PendingPayment/Payment.Pending/Failed. Mỗi lần sửa tăng version, thêm QuotationItem cùng version mới và giữ dòng cũ; Hired/Cancelled chặn sửa.
 - Đã gửi báo giá thì không từ chối việc được nữa.
 
 > Hiện chưa có endpoint riêng để chủ nuôi lấy danh sách báo giá. Trang `/requests/[id]` đọc trực tiếp từ server. Nếu làm ứng dụng di động thì cần bổ sung `GET /requests/{requestId}/quotations`.
 
-W1 T14: `getQuotations` chỉ đọc báo giá khác Draft của request thuộc Owner, kèm đúng listing/Backer/rating/conversation. `items[].lineTotal` và `total` được tính ở server bằng money helpers hiện có, cùng currency của báo giá; bảng Owner hiển thị các giá trị này, không tự quyết định lại tổng. Status Sent/Accepted hiển thị riêng; Book it dùng quotation ID, không dùng thứ tự thẻ. Schema/DTO hiện chưa có quotation version hoặc snapshot payment theo contract mới: liên kết `?version=...` và đối chiếu snapshot chưa được nghiệm thu, không tự thêm version giả.
+W1 T14: `getQuotations` chỉ đọc báo giá khác Draft của request thuộc Owner, kèm đúng listing/Backer/rating/conversation. DTO trả `version` thật và chỉ các items có cùng version hiện hành; `items[].lineTotal` và `total` tính tại server bằng money helpers cùng currency. Status Sent/Accepted và Quote vN hiển thị riêng; Book it dùng `/quotations/{id}/book?version={version}`, không dùng vị trí thẻ. Chỉ mở checkout không tạo Booking hoặc ghi Hired.
 
-W1 T15 độc lập: trang request đọc lại dữ liệu khi quay về/hiện lại tab hoặc Refresh quotes. Link hiện tại `/quotations/{id}/book` chỉ điều hướng tới checkout của Việt, không ghi selection/Hired hoặc tạo Booking. Đây không phải bảo đảm version giá trước payment: cơ chế buộc xem/xác nhận lại version và snapshot từng attempt còn Blocked implementation Phong/Việt.
+W1 T15: trang request đọc lại dữ liệu khi quay về/hiện lại tab hoặc Refresh quotes. Checkout đọc quotationId/version/items/total/currency từ server. Query version cũ hiện cảnh báo; payment version hoặc amount cũ trả 409 kể cả tổng không đổi, Review latest charges tải bản mới và bỏ consent bằng key version. Phải chọn phương thức và đồng ý bản mới trước trả tiếp. Hành vi được kiểm chứng trên bản ghép W1 với source quotation/payment trong Phong 27b769d; không suy ra nghiệm thu toàn bộ W1–W4.
 
 ## Thanh toán mô phỏng
 
@@ -293,6 +293,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
   "method": "Demo card",
   "outcome": "success",
   "expectedAmount": "680000.00",
+  "expectedVersion": 1,
   "agreeTerms": true
 }
 ```
@@ -303,6 +304,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
 | `method` | `Demo card`, `Demo e-wallet`, `Demo bank transfer` |
 | `outcome` | Kết quả muốn mô phỏng: `success`, `failure`, `unresolved` |
 | `expectedAmount` | Tổng tiền người dùng đang thấy. Khác tổng hiện tại thì trả 409 |
+| `expectedVersion` | Số nguyên dương bắt buộc từ GET quotation; lệch version trả 409 trước tạo Payment, kể cả tổng không đổi |
 
 Kết quả khi thành công:
 
@@ -325,7 +327,9 @@ Kết quả khi thành công:
 | `unresolved` | Pending | PendingPayment | Submitted |
 
 - Thanh toán thất bại vẫn trả **HTTP 200**, vì request đã được xử lý đúng. Cần đọc `paymentStatus` để biết kết quả.
-- Còn một lượt *Pending* thì không tạo lượt mới được. Gọi `reconcile` để chốt kết quả trước.
+- Còn một lượt *Pending* thì không tạo lượt mới trên toàn request, kể cả khác quotation/Backer; 422 RULE. Gọi `reconcile` để chốt trước. Pending cũng chặn UC16 với 422.
+- Payment giữ quotationId/version/amount/currency/attemptKey của chính lượt đó; Booking giữ quotationId/quotationVersion/amount/currency/lịch. Success dùng đúng snapshot, trả Hired/Confirmed/Accepted atomically, quote Accepted trỏ phiên bản đã trả; Failed giữ lịch sử và Submitted. API booking chỉ trả items thuộc quotationVersion đã chụp.
+- Retry do mất response dùng lại attemptKey và cùng quotation/version/amount; đổi các charges này với key cũ trả 409. Chỉ tạo key mới cho lượt thử mới chủ động sau Failed và xem/xác nhận bản giá hiện hành. Legacy Failed trước migration có thể có quotation/version null, không suy đoán từ booking đã đổi Backer.
 - Trả 422 nếu Backer đã hết chỗ trong khoảng ngày đó.
 
 ## Booking
