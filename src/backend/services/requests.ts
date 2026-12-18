@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { DomainError } from "@/shared/errors";
-import { quotationTotal } from "@/shared/money";
+import { fromCents, lineCents, quotationTotal } from "@/shared/money";
 import { draftDateProblems, requestProblems } from "@/shared/request-rules";
 import { requestReview } from "@/shared/request-review";
 import { requestMilestone, transition } from "@/shared/state";
@@ -86,7 +86,7 @@ export async function getQuotations(user: SessionUser, requestId: string) {
         currency: q.currency,
         sentAt: q.sent_at,
         total: quotationTotal(q.items, q.currency),
-        items: q.items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
+        items: q.items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2), lineTotal: fromCents(lineCents(i.quantity, i.unit_amount, q.currency)) })),
         listing: { id: q.listing_id, title: q.listing.title, photo: q.listing.media[0]?.object_ref ?? null, status: q.listing.display_status },
         backer: { id: q.listing.backer_id, name: q.listing.backer.user.display_name },
         rating: { average: rating._avg.rating ?? 0, count: rating._count },

@@ -271,6 +271,8 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 
 > Hiện chưa có endpoint riêng để chủ nuôi lấy danh sách báo giá. Trang `/requests/[id]` đọc trực tiếp từ server. Nếu làm ứng dụng di động thì cần bổ sung `GET /requests/{requestId}/quotations`.
 
+W1 T14: `getQuotations` chỉ đọc báo giá khác Draft của request thuộc Owner, kèm đúng listing/Backer/rating/conversation. `items[].lineTotal` và `total` được tính ở server bằng money helpers hiện có, cùng currency của báo giá; bảng Owner hiển thị các giá trị này, không tự quyết định lại tổng. Status Sent/Accepted hiển thị riêng; Book it dùng quotation ID, không dùng thứ tự thẻ. Schema/DTO hiện chưa có quotation version hoặc snapshot payment theo contract mới: liên kết `?version=...` và đối chiếu snapshot chưa được nghiệm thu, không tự thêm version giả.
+
 ## Thanh toán mô phỏng
 
 UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**

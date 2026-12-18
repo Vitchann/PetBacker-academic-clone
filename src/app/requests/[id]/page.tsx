@@ -3,12 +3,11 @@ import { Hourglass } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePageUser } from "@/backend/auth";
-import { getQuotations, getRequest, type OwnerQuotation } from "@/backend/services/requests";
-import { QuotationTable } from "@/frontend/components/quotation";
+import { getQuotations, getRequest } from "@/backend/services/requests";
+import { OwnerQuotationCard } from "@/frontend/components/owner-quotation";
 import { CancelRequestButton } from "@/frontend/components/request-actions";
-import { Avatar, Card, EmptyState, LinkButton, Notice, PageHeader, PetPhoto, Rating, StatusBadge, SummaryRow } from "@/frontend/components/ui";
+import { Card, EmptyState, Notice, PageHeader, PetPhoto, StatusBadge, SummaryRow } from "@/frontend/components/ui";
 import { durationLabel, formatDateTime, refCode } from "@/shared/dates";
-import { formatMoney } from "@/shared/money";
 import { loadOr404 } from "../../_lib/page";
 
 export const metadata: Metadata = { title: "Request" };
@@ -51,7 +50,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             <ul className="grid gap-4">
               {quotes.map((q) => (
                 <li key={q.id}>
-                  <QuoteCard q={q} open={open} />
+                  <OwnerQuotationCard q={q} open={open} />
                 </li>
               ))}
             </ul>
@@ -91,52 +90,5 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         </aside>
       </div>
     </div>
-  );
-}
-
-function QuoteCard({ q, open }: { q: OwnerQuotation; open: boolean }) {
-  return (
-    <Card className="p-5" data-testid="quote-card">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          {q.listing.photo ? <img src={q.listing.photo} alt="" className="size-16 shrink-0 rounded-xl object-cover" /> : <Avatar name={q.backer.name} />}
-          <div className="min-w-0">
-            <Link href={`/backers/${q.backer.id}`} className="font-bold hover:underline">
-              {q.backer.name}
-            </Link>
-            <p className="truncate text-sm text-muted">
-              {q.listing.status === "Closed" ? (
-                q.listing.title
-              ) : (
-                <Link href={`/services/${q.listing.id}`} className="hover:underline">
-                  {q.listing.title}
-                </Link>
-              )}
-            </p>
-            <Rating {...q.rating} />
-          </div>
-        </div>
-        <p className="text-2xl font-extrabold whitespace-nowrap">{formatMoney(q.total, q.currency)}</p>
-      </div>
-      <details className="mt-3 border-t border-line pt-3" open>
-        <summary className="py-1 font-semibold text-brand">What is included</summary>
-        <div className="mt-2">
-          <QuotationTable items={q.items} currency={q.currency} />
-        </div>
-      </details>
-      <div className="mt-4 flex flex-wrap gap-3">
-        {open && (
-          <LinkButton href={`/quotations/${q.id}/book`} className="flex-1 sm:flex-none">
-            Book it
-          </LinkButton>
-        )}
-        {q.conversationId && (
-          <LinkButton href={`/messages/${q.conversationId}`} variant="outline" className="flex-1 sm:flex-none">
-            {open ? "Message" : "View messages"}
-          </LinkButton>
-        )}
-        {q.status === "Accepted" && <StatusBadge status="Accepted" className="self-center" />}
-      </div>
-    </Card>
   );
 }
