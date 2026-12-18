@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Check, ChevronLeft, CircleCheckBig, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { OwnerPetDto } from "@/backend/services/pets";
 import type { RequestDto } from "@/backend/services/requests";
 import { api, ApiError, useAction } from "@/frontend/lib/api";
@@ -26,16 +26,20 @@ type Submitted = { id: string; target: string | null; matchedBackers: number };
 const problemsOf = (d: RequestDto) => requestProblems({ location: d.location, startsAt: d.startsAt, endsAt: d.endsAt, petIds: d.pets.map((p) => p.id), pickupRequired: d.pickupRequired });
 
 type WizardProps = { initialDraft: RequestDto | null; category: string | null; target: Target | null; pets: OwnerPetDto[] };
+const subscribeToHydration = () => () => {};
 
 /** Native history updates preserve input; navigating back to a fresh flow resets it,
  * including when Next reuses the cached server component for /requests/new. */
 export function RequestWizard(props: WizardProps) {
+  // Streamed HTML can become interactive before the wizard chunk hydrates.
+  // Native input at that point would be lost when controlled state takes over.
+  const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const routeDraft = useSearchParams().get("draft");
   const [entry, setEntry] = useState({ draft: routeDraft, version: 0 });
   if (entry.draft !== routeDraft) {
     setEntry({ draft: routeDraft, version: entry.version + (entry.draft && !routeDraft ? 1 : 0) });
   }
-  return <RequestForm key={entry.version} {...props} />;
+  return <fieldset disabled={!ready} className="min-w-0"><RequestForm key={entry.version} {...props} /></fieldset>;
 }
 
 /** UC-10 and UC-11: dates and location, pets, notes, pickup, Request Summary with Edit, Submit. */
