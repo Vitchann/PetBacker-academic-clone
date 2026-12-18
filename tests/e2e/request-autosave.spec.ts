@@ -62,6 +62,7 @@ for (const width of [390, 768, 1440]) {
     await expect(status(page)).toHaveText("Saved");
     await evidence(page, `pets-saved-${width}`);
     await next(page);
+    await expect(page.getByRole("heading", { name: "Anything else the sitter will need to know?" })).toBeVisible();
     // Notes are optional, and null pickup still needs an explicit answer.
     await next(page);
     await next(page);

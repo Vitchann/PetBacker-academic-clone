@@ -7,12 +7,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { OwnerPetDto } from "@/backend/services/pets";
 import type { RequestDto } from "@/backend/services/requests";
-import { api, useAction } from "@/frontend/lib/api";
+import { api, ApiError, useAction } from "@/frontend/lib/api";
 import { CATEGORY_ICONS } from "@/frontend/lib/category-icons";
 import { CATEGORIES } from "@/shared/constants";
 import { dayKey, durationLabel, formatDateTime, fromLocalInput, toLocalInput } from "@/shared/dates";
 import { supports } from "@/shared/matching";
-import { requestProblems, type WizardStep } from "@/shared/request-rules";
+import { requestFieldStep, requestProblems, type WizardStep } from "@/shared/request-rules";
 import { CityOptions } from "./discovery";
 import { Dialog } from "./overlays";
 import { PetForm } from "./pet-form";
@@ -77,6 +77,23 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
   const [attemptedSnapshot, setAttemptedSnapshot] = useState(snapshot);
   const dirty = snapshot !== savedSnapshot;
 
+  const recoverFields = useCallback(async (error: unknown) => {
+    if (!(error instanceof ApiError) || !mounted.current) return;
+    const to = requestFieldStep(error.fields);
+    if (!to) return;
+    setEditing((wasEditing) => wasEditing || step === "summary");
+    setStep(to);
+    window.scrollTo({ top: 0 });
+    if (error.fields.petIds) {
+      // A pet may have been archived in another tab since the wizard opened.
+      const active = await api<OwnerPetDto[]>("GET", "/pets").catch(() => null);
+      if (active && mounted.current) {
+        setPets(active);
+        setPetIds((ids) => ids.filter((id) => active.some((pet) => pet.id === id)));
+      }
+    }
+  }, [step]);
+
   const save = useCallback(async (onSaved?: (saved: RequestDto) => void) => {
     // Synchronous guard also covers double clicks before React paints pending.
     if (saving.current || !category) return;
@@ -85,13 +102,18 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
     setAttemptedSnapshot(snapshot);
     try {
       await run(async () => {
+        try {
         const body = JSON.parse(snapshot);
-        if (draftId.current) return api<RequestDto>("PATCH", `/requests/${draftId.current}`, body);
+        if (draftId.current) return await api<RequestDto>("PATCH", `/requests/${draftId.current}`, body);
         const { id } = await api<{ id: string }>("POST", "/requests", { ...body, targetListingId: target?.listingId });
         // Keep the confirmed ID even if the follow-up read fails: retry updates it.
         draftId.current = id;
         if (mounted.current) window.history.replaceState(null, "", `/requests/new?draft=${id}`);
-        return api<RequestDto>("GET", `/requests/${id}`);
+        return await api<RequestDto>("GET", `/requests/${id}`);
+        } catch (error) {
+          await recoverFields(error);
+          throw error;
+        }
       }, (result) => {
         if (!mounted.current) return;
         const saved = revive(result);
@@ -103,7 +125,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
       saving.current = false;
       if (mounted.current) setTransitioning(false);
     }
-  }, [category, run, snapshot, target?.listingId]);
+  }, [category, run, snapshot, target?.listingId, recoverFields]);
 
   useEffect(() => {
     if (!dirty || pending || snapshot === attemptedSnapshot) return;
@@ -119,9 +141,22 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
     setStep(to);
     window.scrollTo({ top: 0 });
   }
+  function summary(saved: RequestDto) {
+    const problem = problemsOf(saved);
+    if (problem) {
+      go(problem.step);
+      setEditing(true);
+      setFields(problem.fields);
+      return false;
+    }
+    setEditing(false);
+    go("summary");
+    return true;
+  }
   const after = (saved: RequestDto) => {
     setDraft(revive(saved));
     const next = editing ? "summary" : STEPS[STEPS.indexOf(step) + 1];
+    if (next === "summary") { summary(saved); return; }
     setEditing(false);
     go(next);
   };
@@ -175,10 +210,9 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
           aria-label="Back"
           disabled={pending}
           onClick={() => {
-            const back = () => {
+            const back = (saved = draft) => {
               if (editing) {
-                setEditing(false);
-                go("summary");
+                if (saved) summary(saved);
               } else if (index > 0) go(STEPS[index - 1]);
               else router.back();
             };
@@ -304,6 +338,8 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
           {error && <Notice tone="error">{error}</Notice>}
           <Card className="px-5">
             <dl>
+              <SummaryRow label="Service">{draft.category}</SummaryRow>
+              <SummaryRow label="Sent to">{draft.target ? `${draft.target.title} · ${draft.target.backerName}` : "All matching Backers"}</SummaryRow>
               <SummaryRow label="Your pets" action={<EditLink onClick={() => edit("pets")} what="pets" />}>
                 {draft.pets.map((p) => p.name).join(", ")}
               </SummaryRow>
@@ -331,15 +367,19 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
             size="lg"
             className="w-full"
             pending={pending}
-            disabled={dirty}
-            onClick={() =>
+            disabled={dirty || Boolean(error)}
+            onClick={() => {
+              if (saving.current || pending || dirty || !summary(draft)) return;
               run(
-                () => api<Submitted>("POST", `/requests/${draft.id}/submit`),
+                async () => {
+                  try { return await api<Submitted>("POST", `/requests/${draft.id}/submit`); }
+                  catch (error) { await recoverFields(error); throw error; }
+                },
                 (r) => {
                   setDone(r);
                 },
-              )
-            }
+              );
+            }}
           >
             Submit
           </Button>

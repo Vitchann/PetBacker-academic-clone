@@ -3,6 +3,15 @@ import { startOfPlatformDay } from "./dates";
 type Draft = { location: string | null; startsAt: Date | null; endsAt: Date | null; petIds: string[]; pickupRequired: boolean | null };
 export type WizardStep = "dates" | "pets" | "notes" | "pickup" | "summary";
 
+/** Recover at the first actionable request field after a server validation error. */
+export function requestFieldStep(fields: Record<string, string>): WizardStep | null {
+  if (fields.startsAt || fields.endsAt || fields.location) return "dates";
+  if (fields.petIds) return "pets";
+  if (fields.notes) return "notes";
+  if (fields.pickupRequired) return "pickup";
+  return null;
+}
+
 /** R-01 date checks. Same-day starts are accepted so a request can begin later today. */
 export function dateProblems(startsAt: Date | null, endsAt: Date | null, now = new Date()): Record<string, string> {
   const fields: Record<string, string> = {};
