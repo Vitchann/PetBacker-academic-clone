@@ -13,7 +13,7 @@ const values = (e: FormEvent<HTMLFormElement>) => {
 
 function AuthCard({ title, intro, children, footer }: { title: string; intro?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md">
+    <div className="shell max-w-md py-8 md:py-14">
       <Card className="p-6 sm:p-8">
         <h1 className="text-[26px]">{title}</h1>
         {intro && <p className="mt-1.5 text-muted">{intro}</p>}

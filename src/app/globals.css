@@ -61,3 +61,54 @@
 @utility shell {
   @apply mx-auto w-full max-w-[1200px] px-4 md:px-6 lg:px-8;
 }
+
+/* ── Motion: light and short. Reduced-motion users get none (see the media query above). ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer components {
+  /* A new page fades up as a whole, then its lists follow one item at a time. */
+  #main > * {
+    animation: rise 0.35s ease-out both;
+  }
+  #main :is(ul, ol)[class*="grid"] > li,
+  #main :is(ul, ol)[class*="space-y"] > li {
+    animation: rise 0.4s ease-out both;
+  }
+  #main :is(ul, ol) > li:nth-child(1) { animation-delay: 40ms; }
+  #main :is(ul, ol) > li:nth-child(2) { animation-delay: 80ms; }
+  #main :is(ul, ol) > li:nth-child(3) { animation-delay: 120ms; }
+  #main :is(ul, ol) > li:nth-child(4) { animation-delay: 160ms; }
+  #main :is(ul, ol) > li:nth-child(5) { animation-delay: 200ms; }
+  #main :is(ul, ol) > li:nth-child(n + 6) { animation-delay: 240ms; }
+
+  /* Cards that are links lift a little under the pointer. */
+  a[class*="shadow-card"] {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    a[class*="shadow-card"]:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  dialog[open] {
+    animation: pop 0.22s ease-out both;
+  }
+  dialog[open]::backdrop {
+    animation: fade 0.22s ease-out both;
+  }
+  [role="alert"], [role="status"] {
+    animation: fade 0.25s ease-out both;
+  }
+}

@@ -17,7 +17,7 @@ type Look = { variant?: keyof typeof variants; size?: keyof typeof sizes };
 
 export const buttonClass = ({ variant = "primary", size = "md" }: Look = {}, extra?: string) =>
   clsx(
-    "inline-flex items-center justify-center gap-2 rounded-xl text-center font-semibold transition disabled:cursor-not-allowed disabled:opacity-55",
+    "inline-flex items-center justify-center gap-2 rounded-xl text-center font-semibold transition duration-200 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55",
     variants[variant],
     sizes[size],
     extra,
@@ -40,7 +40,7 @@ export function LinkButton({ variant, size, className, ...rest }: ComponentProps
 
 export const controlClass = (invalid?: boolean) =>
   clsx(
-    "block min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-base text-ink placeholder:text-muted/70 disabled:bg-canvas disabled:text-muted",
+    "block min-h-11 w-full rounded-xl border bg-white px-3.5 py-2 text-base text-ink transition-colors duration-200 placeholder:text-muted/70 disabled:bg-canvas disabled:text-muted",
     invalid ? "border-danger" : "border-line hover:border-brand/50",
   );
 
