@@ -273,6 +273,8 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 
 W1 T14: `getQuotations` chỉ đọc báo giá khác Draft của request thuộc Owner, kèm đúng listing/Backer/rating/conversation. `items[].lineTotal` và `total` được tính ở server bằng money helpers hiện có, cùng currency của báo giá; bảng Owner hiển thị các giá trị này, không tự quyết định lại tổng. Status Sent/Accepted hiển thị riêng; Book it dùng quotation ID, không dùng thứ tự thẻ. Schema/DTO hiện chưa có quotation version hoặc snapshot payment theo contract mới: liên kết `?version=...` và đối chiếu snapshot chưa được nghiệm thu, không tự thêm version giả.
 
+W1 T15 độc lập: trang request đọc lại dữ liệu khi quay về/hiện lại tab hoặc Refresh quotes. Link hiện tại `/quotations/{id}/book` chỉ điều hướng tới checkout của Việt, không ghi selection/Hired hoặc tạo Booking. Đây không phải bảo đảm version giá trước payment: cơ chế buộc xem/xác nhận lại version và snapshot từng attempt còn Blocked implementation Phong/Việt.
+
 ## Thanh toán mô phỏng
 
 UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**

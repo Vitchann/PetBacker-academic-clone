@@ -6,6 +6,7 @@ import { requirePageUser } from "@/backend/auth";
 import { getQuotations, getRequest } from "@/backend/services/requests";
 import { OwnerQuotationCard } from "@/frontend/components/owner-quotation";
 import { CancelRequestButton } from "@/frontend/components/request-actions";
+import { RequestRefresh } from "@/frontend/components/request-refresh";
 import { Card, EmptyState, Notice, PageHeader, PetPhoto, StatusBadge, SummaryRow } from "@/frontend/components/ui";
 import { durationLabel, formatDateTime, refCode } from "@/shared/dates";
 import { loadOr404 } from "../../_lib/page";
@@ -45,7 +46,10 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             </Notice>
           )}
 
-          <h2 className="mb-3 text-xl">Quotes{quotes.length > 0 && ` (${quotes.length})`}</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl">Quotes{quotes.length > 0 && ` (${quotes.length})`}</h2>
+            <RequestRefresh />
+          </div>
           {quotes.length ? (
             <ul className="grid gap-4">
               {quotes.map((q) => (
