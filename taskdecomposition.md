@@ -319,7 +319,7 @@ Châu sửa UI, API, xử lý nghiệp vụ và test thuộc W1. Tra cứu các 
 
 ## 7. T17 · Kiểm thử W1
 
-Dùng dữ liệu giả local. Mỗi dòng dưới đây là một ca thử **chưa chạy**. Ngày giờ chọn tương đối theo ngày chạy, tránh phụ thuộc dữ liệu đã hết hạn. Với ca nhiều vai trò, tách phiên trình duyệt để tránh dùng nhầm cookie.
+Dùng dữ liệu giả local, ngày giờ tương đối và context Owner/Backer độc lập. **T17 Done ngày 19/12/2026:** W01–W34 được đối chiếu đầy đủ với test source và kết quả mới, xem `docs/W1_FINAL_TEST_MATRIX.md`. 144/144 unit, 101/101 E2E invocation cuối Pass (6,5 phút), không skip; build/typecheck/lint/diff-check Pass. Lượt đầu 100/101 có Chrome launch đóng trước W06 vào ứng dụng, giữ log và chạy lại toàn bộ cùng source/config; không sửa assertion hoặc retry. 177 file runtime/config/test khớp hash. Các dòng dưới là acceptance catalogue gốc, không phải 34 execution bổ sung để cộng với E2E.
 
 | ID | Thao tác | Kết quả mong đợi |
 |---|---|---|
@@ -360,10 +360,10 @@ Dùng dữ liệu giả local. Mỗi dòng dưới đây là một ca thử **ch
 
 ### Kiểm tra kỹ thuật và giao diện
 
-- [ ] Bổ sung unit test cho xử lý bộ lọc, dữ liệu nháp, validation, quyền và trạng thái thuộc W1. Kiểm tra API bằng dữ liệu test, đặc biệt những nhánh chỉ ẩn nút trên UI. Mở rộng test hiện có nếu đã bao phủ một phần.
-- [ ] Kiểm tra luồng chính ở 390 px và 1440 px, thêm 360 và 768 px khi chạy bộ layout của repo. Kiểm tra thanh điều hướng không che nút, bảng giá không tràn, nhãn form, focus bàn phím và thông báo lỗi dễ đọc.
-- [ ] Kiểm tra format ngày, giờ, tiền và đơn vị đồng nhất. Không lộ token, mật khẩu, địa chỉ riêng hoặc dữ liệu người khác trong ảnh và log.
-- [ ] Xem lại script trong package.json. Chạy các lệnh phù hợp dưới đây. Trước E2E kiểm tra TEST_DATABASE_URL trỏ đúng DB riêng kết thúc bằng `_test` vì bộ test có thể xóa và seed lại. Nếu chưa có DB test, chạy phần còn lại và ghi Blocked cho E2E. Dừng dev server trước build trên Windows.
+- [x] Unit/filter/draft/validation/quyền/state và API/DB guards đã có đủ test; tái chạy 144/144, không thêm test trùng implementation để tăng số lượng. W01–W34 mapping trong `docs/W1_FINAL_TEST_MATRIX.md`.
+- [x] Layout/flow 360/390/768/1440 Pass, ảnh/console/overflow được kiểm tra; 18 screenshot sạch/caption English ở `docs/evidence/w1-final/screenshots`, đã xem trực quan. Label dùng trong thao tác thật, quan sát keyboard focus; không coi là chứng nhận screen reader/thiết bị thật.
+- [x] Date/price/unit và date-only/timezone, VND/USD được kiểm tra; ảnh không có password/token/session/địa chỉ thật. Audit tracked source không tìm thấy private secret hoặc backup/raw trace; chỉ giữ sample demo có sẵn trong .env.example, không lặp mật khẩu trong handoff.
+- [x] Đã đọc scripts; stop dev trước build, chạy đủ typecheck/lint/unit/build/E2E/diff trên DB riêng `petbacker_w1_final_test`, migrations chính thức đủ. Demo/test cũ 28 bảng mỗi DB giữ count/content digest; clean/upgrade migration verification Pass trước tạo dữ liệu ảnh.
 
 ```bat
 npm run typecheck
