@@ -140,6 +140,34 @@ test("W14 independent: closed/invalid services cannot be newly saved; old closed
   }
 });
 
-test.skip("W14 Hidden policy Blocked with W07/AUD-02: needs Phong's shared UI/API/request contract", async () => {
-  // Removing an existing favorite is independent; availability and Contact behavior are not agreed yet.
+test("W14: a saved Hidden service persists read-only, stays account-scoped and remains removable", async ({ ownerSession }) => {
+  const owner = await ownerSession({ register: "Hidden Favorites Owner" });
+  const other = await ownerSession({ register: "Hidden Favorites Other" });
+  const f = await discoveryFixtures();
+  try {
+    await ok(owner.api("PUT", `/favorites/${f.low.listing_id}`));
+    await ownerDb.serviceListing.update({ where: { listing_id: f.low.listing_id }, data: { display_status: "Hidden" } });
+    for (const width of [390, 768, 1440]) {
+      await owner.page.setViewportSize({ width, height: 900 });
+      await owner.page.goto("/favorites");
+      await expect(owner.page.getByRole("link", { name: f.low.title, exact: true })).toBeVisible();
+      await expect(owner.page.getByText("This listing is not accepting new requests.", { exact: true })).toBeVisible();
+      await expect(owner.page.getByRole("button", { name: "Remove from favorites" })).toBeVisible();
+      expect(await owner.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await owner.page.getByRole("link", { name: f.low.title, exact: true }).click();
+      await expect(owner.page.getByRole("heading", { name: f.low.title })).toBeVisible();
+      await expect(owner.page.getByRole("link", { name: "Contact Now" })).toHaveCount(0);
+      expect((await owner.api("POST", "/requests", { category: "Pet Boarding", targetListingId: f.low.listing_id })).status).toBe(422);
+    }
+    await other.page.goto("/favorites");
+    await expect(other.page.getByRole("heading", { name: "No favorites yet" })).toBeVisible();
+    await ok(other.api("DELETE", `/favorites/${f.low.listing_id}`));
+    await owner.page.goto("/favorites");
+    await owner.page.getByRole("button", { name: "Remove from favorites" }).click();
+    await expect(owner.page.getByRole("heading", { name: "No favorites yet" })).toBeVisible();
+    await owner.page.reload();
+    await expect(owner.page.getByRole("heading", { name: "No favorites yet" })).toBeVisible();
+    const user = await ownerDb.user.findUniqueOrThrow({ where: { email: owner.email } });
+    expect(await ownerDb.favorite.count({ where: { user_id: user.user_id } })).toBe(0);
+  } finally { await retireDiscoveryFixtures(); await discoveryDb.$disconnect(); }
 });

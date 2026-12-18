@@ -3,7 +3,7 @@ import { Heart } from "lucide-react";
 import { requirePageUser } from "@/backend/auth";
 import { listFavorites } from "@/backend/services/listings";
 import { FavoriteButton, ListingCard } from "@/frontend/components/discovery";
-import { EmptyState, LinkButton, PageHeader } from "@/frontend/components/ui";
+import { EmptyState, LinkButton, Notice, PageHeader } from "@/frontend/components/ui";
 
 export const metadata: Metadata = { title: "My Favorites" };
 
@@ -17,6 +17,7 @@ export default async function FavoritesPage() {
           {favorites.map((l) => (
             <div key={l.id} className="space-y-3">
               <ListingCard listing={l} />
+              {l.status !== "Listed" && <Notice tone="warn">This listing is not accepting new requests.</Notice>}
               <FavoriteButton listingId={l.id} initial signedIn removeOnly />
             </div>
           ))}
