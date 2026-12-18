@@ -22,7 +22,7 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function PhotoUploader({ id, label, value, onChange, max, error, hint }: { id: string; label: string; value: string[]; onChange: (refs: string[]) => void; max: number; error?: string; hint?: string }) {
+export function PhotoUploader({ id, label, value, onChange, max, error, hint, disabled = false, onBusyChange }: { id: string; label: string; value: string[]; onChange: (refs: string[]) => void; max: number; error?: string; hint?: string; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -30,6 +30,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
   async function add(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
+    onBusyChange?.(true);
     setProblem(null);
     const added: string[] = [];
     try {
@@ -43,6 +44,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
     } finally {
       if (added.length) onChange([...value, ...added]);
       setBusy(false);
+      onBusyChange?.(false);
       if (input.current) input.current.value = "";
     }
   }
@@ -59,6 +61,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
             <img src={ref} alt={`${label}, photo ${n + 1}`} className="size-24 rounded-xl border border-line object-cover" />
             <button
               type="button"
+              disabled={disabled}
               onClick={() => onChange(value.filter((v) => v !== ref))}
               aria-label={`Remove photo ${n + 1}`}
               className="absolute -top-2.5 -right-2.5 grid size-8 place-items-center rounded-full border border-line bg-white shadow-card hover:bg-danger-soft hover:text-danger"
@@ -73,7 +76,7 @@ export function PhotoUploader({ id, label, value, onChange, max, error, hint }: 
               {busy ? <LoaderCircle className="size-6 animate-spin" aria-hidden /> : <ImagePlus className="size-6" aria-hidden />}
               {busy ? "Uploading" : "Add photo"}
             </span>
-            <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp" multiple={max > 1} disabled={busy} onChange={(e) => add(e.target.files)} className="sr-only" aria-labelledby={`${id}-label`} />
+            <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp" multiple={max > 1} disabled={busy || disabled} onChange={(e) => add(e.target.files)} className="sr-only" aria-labelledby={`${id}-label`} />
           </label>
         )}
       </div>

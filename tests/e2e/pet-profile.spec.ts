@@ -1,0 +1,132 @@
+import { expect } from "@playwright/test";
+import { ok, local } from "./helpers";
+import { ownerDb, test, uploadPetPhoto } from "./owner-fixtures";
+
+test.afterAll(() => ownerDb.$disconnect());
+
+test("W09/W10: real photo create/edit survives failure, reload and request pet selection on desktop/mobile", async ({ ownerSession }) => {
+  const owner = await ownerSession({ register: "Pet Profile Owner" });
+  const { page, api } = owner;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pets/new");
+    await page.getByRole("button", { name: "Save pet info" }).click();
+    await expect(page.getByText("Pet name is required.")).toBeVisible();
+    const name = `Mèo ${width}`;
+    await page.getByLabel("Pet name").fill(`  ${name}  `);
+    await page.getByLabel("Pet type").selectOption("Cat");
+    await page.getByLabel("Pet size").selectOption("1-5kg");
+    await page.route("**/api/media", async (route) => { await new Promise((resolve) => setTimeout(resolve, 600)); await route.continue(); });
+    await page.locator('input[type="file"]').setInputFiles("public/demo/cat-silver.jpg");
+    await expect(page.getByRole("button", { name: "Save pet info" })).toBeDisabled();
+    await expect(page.getByText("Wait for photos to finish uploading before saving.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save pet info" })).toBeEnabled();
+    let creates = 0;
+    const watch = (request: { url(): string; method(): string }) => { if (new URL(request.url()).pathname === "/api/pets" && request.method() === "POST") creates++; };
+    page.on("request", watch);
+    await page.locator("main form").evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
+    await expect(page).toHaveURL(/\/pets$/);
+    page.off("request", watch);
+    expect(creates).toBe(1);
+    const pets = await ok(api("GET", "/pets"));
+    const matches = pets.filter((p: any) => p.name === name);
+    expect(matches).toHaveLength(1);
+    const pet = matches[0];
+    expect(pet).toMatchObject({ species: "Cat", breed: null, weightBand: "1-5kg" });
+    expect(pet.photos).toHaveLength(1);
+    expect(pet.photos[0]).toMatch(/^\/api\/media\//);
+    await page.getByRole("link", { name: new RegExp(name) }).click();
+    await expect(page.getByLabel("Pet name")).toHaveValue(name);
+    await page.getByRole("button", { name: "Remove photo 1" }).click();
+    await page.locator('input[type="file"]').setInputFiles("public/demo/cat-nap.jpg");
+    await expect(page.getByRole("button", { name: "Save pet info" })).toBeEnabled();
+    await page.getByLabel("Pet name").fill(`${name} updated`);
+    await page.getByLabel("Pet breed").fill("British Shorthair");
+    await page.getByLabel("Pet size").selectOption("5-10kg");
+    let saves = 0;
+    await page.route(`**/api/pets/${pet.id}`, async (route) => {
+      if (route.request().method() === "PUT" && saves++ === 0) return route.fulfill({ status: 503, json: { error: { message: "Pet save failed. Try again." } } });
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Save pet info" }).click();
+    await expect(page.getByText("Pet save failed. Try again.")).toBeVisible();
+    await expect(page.getByLabel("Pet name")).toHaveValue(`${name} updated`);
+    expect((await ok(api("GET", `/pets/${pet.id}`))).name).toBe(name);
+    await page.getByRole("button", { name: "Save pet info" }).click();
+    await expect(page).toHaveURL(/\/pets$/);
+    await page.reload();
+    const updated = await ok(api("GET", `/pets/${pet.id}`));
+    expect(updated).toMatchObject({ name: `${name} updated`, breed: "British Shorthair", weightBand: "5-10kg" });
+    expect(updated.photos).toHaveLength(1);
+    expect(updated.photos[0]).not.toBe(pet.photos[0]);
+    await page.getByRole("link", { name: new RegExp(`${name} updated`) }).click();
+    await expect(page.getByLabel("Pet name")).toHaveValue(`${name} updated`);
+    await page.reload();
+    await expect(page.getByLabel("Pet breed")).toHaveValue("British Shorthair");
+    await expect(page.getByRole("img", { name: "Photos, photo 1" })).toHaveAttribute("src", updated.photos[0]);
+    await page.goto("/requests/new?category=Pet+Boarding");
+    await page.getByLabel("Start", { exact: true }).fill(local(20));
+    await page.getByLabel("End", { exact: true }).fill(local(22));
+    await page.getByLabel("Where do you need the service?").fill("Ho Chi Minh City");
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("checkbox", { name: new RegExp(`${name} updated`) })).toBeVisible();
+    await expect(page.getByRole("img", { name: `${name} updated`, exact: true })).toHaveAttribute("src", updated.photos[0]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test("W09: upload failures and field errors keep valid inputs and allow real retry", async ({ ownerSession }) => {
+  const { page, api } = await ownerSession({ register: "Pet Upload Owner" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pets/new");
+  await page.getByLabel("Pet name").fill("Upload Retry");
+  await page.getByLabel("Pet type").selectOption("Rabbit");
+  await page.locator('input[type="file"]').setInputFiles({ name: "bad.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
+  await expect(page.getByText("Upload a JPG, PNG or WebP photo.")).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({ name: "large.png", mimeType: "image/png", buffer: Buffer.alloc(4 * 1024 * 1024 + 1) });
+  await expect(page.getByText("Photos can be at most 4 MB.")).toBeVisible();
+  await expect(page.getByLabel("Pet name")).toHaveValue("Upload Retry");
+  await page.locator('input[type="file"]').setInputFiles("public/demo/cat-silver.jpg");
+  await expect(page.getByRole("button", { name: "Save pet info" })).toBeEnabled();
+  let rejected = false;
+  await page.route("**/api/pets", async (route) => {
+    if (!rejected && route.request().method() === "POST") {
+      rejected = true;
+      return route.fulfill({ status: 400, json: { error: { message: "Upload the photo again.", fields: { "photos.0": "Upload the photo again." } } } });
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Save pet info" }).click();
+  await expect(page.getByText("Upload the photo again.")).toBeVisible();
+  await expect(page.getByLabel("Pet name")).toHaveValue("Upload Retry");
+  await page.getByRole("button", { name: "Save pet info" }).click();
+  await expect(page).toHaveURL(/\/pets$/);
+  const [pet] = await ok(api("GET", "/pets"));
+  await page.route("**/api/media/*", (route) => route.abort());
+  await page.reload();
+  const card = page.getByRole("link", { name: /Upload Retry/ });
+  await expect(card.locator("img")).toHaveCount(0);
+  await expect(card).toContainText("U");
+  expect((await ok(api("GET", `/pets/${pet.id}`))).photos).toHaveLength(1);
+});
+
+test("W09: server validates supported fields, rejects phantom fields/foreign photos and preserves the record", async ({ ownerSession }) => {
+  const owner = await ownerSession({ register: "Pet Validation Owner" });
+  const other = await ownerSession({ register: "Pet Photo Stranger" });
+  const photo = await uploadPetPhoto(owner.api);
+  const foreign = await uploadPetPhoto(other.api);
+  const valid = { name: "Valid Pet", species: "Cat", breed: "", weightBand: null, photos: [photo] };
+  const { id } = await ok(owner.api("POST", "/pets", valid));
+  for (const patch of [{ name: "   " }, { species: "Dragon" }, { weightBand: "100kg" }, { breed: "x".repeat(81) }, { photos: [""] }, { photos: [photo, photo] }, { photos: Array(7).fill(photo) }, { sex: "Female" }, { birthDate: "2026-02-30" }, { ownerId: "forged" }]) {
+    expect((await owner.api("PUT", `/pets/${id}`, { ...valid, ...patch })).status).toBe(400);
+    expect((await ok(owner.api("GET", `/pets/${id}`))).name).toBe("Valid Pet");
+  }
+  expect((await owner.api("PUT", `/pets/${id}`, { ...valid, photos: [foreign] })).status).toBe(403);
+  expect((await ok(owner.api("GET", `/pets/${id}`))).photos).toEqual([photo]);
+  const optional = await ok(owner.api("POST", "/pets", { name: "Optional Groups Skipped", species: "Bird" }));
+  expect(await ok(owner.api("GET", `/pets/${optional.id}`))).toMatchObject({ breed: null, weightBand: null, photos: [] });
+});
+
+test.skip("W09 birthdate/sex/clinic/health/behavior and required-photo policy Blocked: awaiting Phong's Pet contract", async () => {
+  // No fake fields or frontend-only persistence. Invalid/future/date-only round trips require the real schema/API first.
+});

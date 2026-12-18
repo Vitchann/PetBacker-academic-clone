@@ -40,8 +40,8 @@ export const petSchema = z.object({
   species: z.enum(SPECIES, { error: "Choose a pet type." }),
   breed: optionalText(80, "Breed"),
   weightBand: z.enum(WEIGHT_BANDS).nullish().transform((v) => v ?? null),
-  photos: z.array(objectRef).max(6, "Add up to 6 photos.").default([]),
-});
+  photos: z.array(objectRef.min(1, "Upload the photo again.")).max(6, "Add up to 6 photos.").refine((refs) => new Set(refs).size === refs.length, "Choose each photo only once.").default([]),
+}).strict();
 
 export const requestDraftSchema = z.object({
   category: z.enum(CATEGORIES.map((c) => c.name) as [string, ...string[]]).optional(),
