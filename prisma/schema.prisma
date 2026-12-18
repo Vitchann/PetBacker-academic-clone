@@ -59,6 +59,11 @@ model Pet {
   species     String    @db.VarChar(40)
   breed       String?   @db.VarChar(80)
   weight_band String?   @db.VarChar(40)
+  sex         String?   @db.VarChar(6)
+  birthdate   DateTime? @db.Date
+  clinic      String?   @db.VarChar(160)
+  health      String?   @db.Text
+  behavior    String?   @db.Text
   archived_at DateTime? @db.Timestamptz(6)
 
   owner    User         @relation(fields: [owner_id], references: [user_id], onDelete: Restrict)
