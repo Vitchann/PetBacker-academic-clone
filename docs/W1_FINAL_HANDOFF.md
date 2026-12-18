@@ -146,10 +146,12 @@ Mapping đầy đủ W01–W34 và actual expected/test file: [W1_FINAL_TEST_MAT
 | Draft/autosave/Summary/Submit races | Partial-date guard, serial saves, field recovery, expectedReview dưới lock và read-before-retry; wizard hydration guard; T09–T13 retest |
 | Quote early-lock trước Hired và thiếu snapshot | Dùng source version/payment chính thức, giữ old items, stale same-total 409, request-wide Pending và reconcile snapshot; T14–T16 đã được Châu xác nhận |
 | Test kỳ vọng href cũ sau version contract | `b98fdbb` cập nhật chính xác query version, giữ các assertion còn lại; full 101/101 đã Pass ở đợt T14–T16 |
-| T17 Chrome launch đóng trước testcase | Hạ tầng trình duyệt; lưu 100/101, chạy lại suite bằng cùng source/config, không auto retry/skip |
+| T17 Chrome launch đóng trước testcase | Châu xác nhận đã vô tình kết thúc tiến trình Chrome trong Task Manager; không phải lỗi ứng dụng. Giữ log 100/101 và lượt cuối 101/101 bằng cùng source/config, không auto retry/skip |
 | W2 F01/F02/F03 | Head PR `a4cf878`: độc lập 6/6, bộ bàn giao 48/48, regression 22/22 và 71 unit Pass; ba finding đã gỡ local. Hai lỗi selector/milestone trong harness reviewer được ghi riêng, không sửa source W2. [Báo cáo retest](W2_RETEST_CHAU.md) |
 
 Responsive: layout spec kiểm tra 360/390/768/1440, không tràn ngang, ảnh load và không console/page errors trong các màn hình đã chọn; flow có desktop/tablet/mobile riêng. Evidence capture mới kiểm tra 18 ảnh, URL/body không có secret/password input và có keyboard focus quan sát được. Không coi đây là kiểm thử thiết bị thật, bàn phím mềm, screen reader đầy đủ, load/performance SLA hoặc trình duyệt ngoài Chrome. Không claim deploy/realtime push/email/payment thật đã đạt.
+
+**Xác nhận bổ sung của Châu:** T17 được nghiệm thu 144/144 unit, 101/101 E2E và build/typecheck/lint Pass. Sự cố Chrome trước đó do thao tác Task Manager của Châu, không phải lỗi ứng dụng. Không chạy lại T17 khi runtime/source/config/test không đổi. Playwright tự launch browser bằng channel `chrome`, tạo context độc lập; không attach phiên Chrome cá nhân, không dùng profile cá nhân/CDP. Khi gặp sự cố tiến trình, xác định nguyên nhân, giữ evidence, khôi phục và chỉ chạy lại phần cần thiết; không thay retry/skip/assertion để vượt lỗi.
 
 ### Kết quả T19 tách biệt W1
 
@@ -246,6 +248,8 @@ Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modul
 T00–T16: Done trong phạm vi W1 và đã được Châu xác nhận. **T17 Done** với full run mới 144 unit / 101 E2E Pass. **T18 Partial:** audit/commit/PR draft/RTM/clean-clone/runbook local đã hoàn thành; push/PR/reviewer approval vẫn Pending theo giới hạn offline. **T19 Partial:** [W2 retest `a4cf878`](W2_RETEST_CHAU.md) đã Pass, kết quả và giới hạn [bản ghép riêng](W1_W4_LOCAL_INTEGRATION.md) được ghi độc lập. Không gọi toàn bộ W1/Stage 3 hoàn tất trước các gate của task gốc. High dependency audit ở trên cũng chưa có owner sign-off.
 
 **Blocker tích hợp còn mở: INT-TEST-01 Medium — full suite 147/153, cần Nguyên/Việt sửa fixture isolation và retest toàn bộ.** Đây không mở lại acceptance đã xác nhận T14–T16 W1. Không có thay đổi app/source/test W1 mới trong T17–T19; chỉ docs/evidence và worktree thử độc lập. Hai file untracked ban đầu của Châu được giữ nguyên.
+
+Đã fetch lại sau xác nhận T17 của Châu: W3 vẫn `27b769d`, W4 vẫn `b1d82b3`, W2/PR #1 vẫn `a4cf878`; chưa có source mới sửa INT-TEST-01. Không chạy lại T17 hoặc suite tích hợp cùng source/data setup đã biết lỗi. Giới hạn không sửa module thành viên khác vẫn áp dụng; báo cáo và nhận xét soạn sẵn đã hoàn tất, giữ Pending việc fix isolation/cross-review/PR/deploy đúng owner.
 
 Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). [Phụ lục commit đầy đủ](evidence/w1-final/commits.json) lưu toàn bộ W1 từ `6d2b24c` đến mốc đóng gói, không chỉ những commit mới nhất. `89e2420` là commit T17 (evidence/RTM/screenshot). Các commit T18–T19 được cập nhật sau từng phần thực hiện; commit chốt tài liệu cuối xem git log.
 

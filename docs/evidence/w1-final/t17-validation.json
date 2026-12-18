@@ -215,7 +215,15 @@
     "e2ePassed": 100,
     "e2eTotal": 101,
     "reason": "Chrome browserType.launch closed before W06 entered the application; unchanged source/config, a new full invocation passed",
-    "evidence": ".local/w1-final-acceptance/t17-first-e2e.log"
+    "evidence": ".local/w1-final-acceptance/t17-first-e2e.log",
+    "subsequentUserConfirmation": "Chau confirmed accidentally terminating Chrome in Task Manager; this was not an application failure. Observed logs and original invocation results are preserved."
+  },
+  "userAcceptance": {
+    "unitPassed": 144,
+    "e2ePassed": 101,
+    "buildTypecheckLint": "Pass",
+    "rerunPolicy": "Do not rerun T17 while runtime source/config/tests remain unchanged.",
+    "browserOwnership": "Playwright launches and manages its own browser and contexts; no personal Chrome session, profile or CDP attachment."
   },
   "capture": {
     "count": 18,

@@ -25,7 +25,8 @@ Validation at the accepted W1 source 4ccf4c8, repeated for T17:
 - Production build, TypeScript, ESLint and diff checks passed.
 - Desktop/tablet/mobile flows; layout checks at 360/390/768/1440.
 - Fresh and previously migrated test databases verified; original demo/shared DBs unchanged.
-- An earlier browser-launch infrastructure failure is retained separately in evidence.
+- The earlier browser interruption was confirmed by Chau as an accidental Task Manager
+  termination, not an application failure; its evidence and the final passing run are retained.
 
 Migration order: init -> 20261218000000_quotation_versions -> 20261218010000_pet_profile.
 The two handed migrations are unchanged. Existing Pet Profile databases were tested

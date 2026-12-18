@@ -7,6 +7,7 @@
 - Node.js tương thích package engines (>=20.9), npm; bộ đã kiểm thử dùng Node 24.22.0 và npm đi kèm.
 - PostgreSQL có quyền tạo **database riêng**, hoặc các DB trống do người vận hành cấp. Server đã đo 16.16. Không cần đổi service/role/quyền của DB demo.
 - Chrome phù hợp Playwright hoặc browser channel được cấu hình; bộ đã chạy Chrome 159.0.8154.110 trên Windows x64. Không thay `retry`, `skip` hoặc assertion để né lỗi.
+- Không cần mở Chrome cá nhân. Playwright tự launch browser/context qua channel cấu hình; không attach CDP hay dùng profile cá nhân. Để runner quản lý đóng/mở browser; khi lỗi tiến trình, giữ log, kiểm tra nguyên nhân và chạy lại phần cần thiết. Châu đã xác nhận T17 Pass và sự cố Chrome cũ do Task Manager; không chạy lại T17 khi source/config/test không đổi.
 - Dung lượng để `npm ci` cài Next.js/Prisma/browser dependencies. Không lấy node_modules hay `.next` của một nhánh khác làm bằng chứng cài sạch.
 
 ## 2. Lấy source đúng phiên bản

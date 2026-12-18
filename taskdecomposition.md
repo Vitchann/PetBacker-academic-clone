@@ -385,6 +385,8 @@ Nhân bản dòng mẫu cho từng ca. Dùng Pass, Fail, Blocked hoặc Chưa ch
 
 ## 8. T18 · Commit và PR cá nhân
 
+Châu đã xác nhận T17 144/144 unit, 101/101 E2E và build/typecheck/lint Pass; lần Chrome bị dừng trước đó do Châu vô tình kết thúc tiến trình trong Task Manager. Không chạy lại T17 khi source/config/test không đổi. Playwright tự quản lý browser/context độc lập với Chrome cá nhân. Đã fetch lại: W2 `a4cf878`, W3 `27b769d`, W4 `b1d82b3` chưa đổi; INT-TEST-01 vẫn chờ Nguyên/Việt sửa isolation, không phải lỗi browser. T18/T19 local package đã hoàn tất theo báo cáo cuối; các gate PR/reviewer/full integration/deploy chưa được đánh Done.
+
 Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục đã đúng và đủ test. Không tạo commit rỗng để đạt số lượng.
 
 | Nhóm | Commit gợi ý |
