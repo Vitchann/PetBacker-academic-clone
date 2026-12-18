@@ -3,12 +3,14 @@ import { Hourglass } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePageUser } from "@/backend/auth";
+import { getBooking } from "@/backend/services/bookings";
 import { getQuotations, getRequest } from "@/backend/services/requests";
 import { OwnerQuotationCard } from "@/frontend/components/owner-quotation";
 import { CancelRequestButton } from "@/frontend/components/request-actions";
 import { RequestRefresh } from "@/frontend/components/request-refresh";
 import { Card, EmptyState, Notice, PageHeader, PetPhoto, StatusBadge, SummaryRow } from "@/frontend/components/ui";
 import { durationLabel, formatDateTime, refCode } from "@/shared/dates";
+import { formatMoney } from "@/shared/money";
 import { loadOr404 } from "../../_lib/page";
 
 export const metadata: Metadata = { title: "Request" };
@@ -20,6 +22,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   if (r.status === "Draft") redirect(`/requests/new?draft=${id}`);
   const quotes = await getQuotations(user, id);
   const open = r.status === "Submitted";
+  const unpaidBooking = open && r.booking ? await getBooking(user, r.booking.id) : null;
+  const pendingPayment = unpaidBooking?.payments.find((p) => p.status === "Pending");
   return (
     <div className="shell py-7 md:py-10">
       <PageHeader title={`${r.category} request`} back={{ href: "/requests", label: "Requests" }} action={<StatusBadge status={r.milestone} />}>
@@ -42,7 +46,12 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           )}
           {open && r.booking && (
             <Notice tone="warn" title="Payment not completed" className="mb-5">
-              Your booking is confirmed only after payment succeeds. Press Book it on a quote to continue.
+              {pendingPayment && unpaidBooking ? (
+                <>
+                  <p>{formatMoney(pendingPayment.amount, pendingPayment.currency)} is awaiting a payment result. Check it before cancelling or trying another payment.</p>
+                  <Link href={`/quotations/${unpaidBooking.quotationId}/book`} className="font-semibold underline">Check payment result</Link>
+                </>
+              ) : "Your booking is confirmed only after payment succeeds. Press Book it on a quote to continue."}
             </Notice>
           )}
 
@@ -90,7 +99,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <SummaryRow label="Sent to">{r.target ? r.target.backerName : "All matching Backers"}</SummaryRow>
             </dl>
           </Card>
-          {open && <CancelRequestButton requestId={id} className="w-full" />}
+          {open && <CancelRequestButton requestId={id} requestLabel={`${r.category} request`} disabled={Boolean(pendingPayment)} className="w-full" />}
         </aside>
       </div>
     </div>

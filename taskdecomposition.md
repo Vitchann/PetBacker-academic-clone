@@ -50,7 +50,7 @@ Nếu dùng Codex, mở thư mục gốc repo rồi giao từng nhóm task bằn
 - [x] **Đợt 1** · T00–T05 đã được nghiệm thu; W07 được mở lại theo bàn giao chính thức, kết quả đợt bổ sung ghi cuối file.
 - [x] **Đợt 2** · T06–T08 Pass local sau tích hợp migration Pet Phong `156d5c6`; đã gỡ toàn bộ Blocked Pet, giữ commit hiện có. Kết quả kiểm thử mới nhất ở cuối file. W07/W14 Hidden tiếp tục Pass.
 - [x] **Đợt 3** · T09–T13 đã nghiệm thu: 136/136 unit, 78/78 E2E Pass; giữ baseline `f91f36a`.
-- [ ] **Đợt 4** · T14–T16. Báo giá, Book It, hủy request và các tình huống tranh chấp trạng thái.
+- [ ] **Đợt 4** · T14–T16: Partial; thực hiện phần độc lập, giữ Blocked riêng version/snapshot Phong–Việt; không Done toàn task khi chưa nghiệm thu bản ghép.
 - [ ] **Đợt 5** · T17–T19. Kiểm thử, PR, review và xác nhận trên bản ghép.
 
 ### Bảng truy vết cá nhân
@@ -258,6 +258,8 @@ npm run dev
 - [x] Chỉ lấy quote đã gửi cho đúng request. Không hiển thị bản nháp của Backer. Mỗi báo giá hiển thị bản hiện hành trong implementation hiện có, đúng Backer, listing, từng dòng, số lượng, đơn giá, tổng và tiền tệ từ server.
 - [x] Liên kết hồ sơ/review, listing và hội thoại đúng Backer có sẵn, không tạo luồng chat riêng. Đã kiểm tra 0/1/2 quote và quyền Owner; điều hướng đi/quay lại tiếp tục kiểm tra trong T15.
 - [ ] Book It dẫn đến `/quotations/[id]/book?version={version}` với đúng quote và version từ server. Không dùng vị trí trong danh sách làm ID. Không thêm bước Select dư hoặc tự ghi Hired.
+  - [x] Phần hiện có: link đúng quotation ID/Backer sau khi đảo thứ tự, không tạo booking hoặc ghi Hired khi chỉ mở checkout; đã kiểm thử T15.
+  - [ ] **Blocked QV-01:** chưa có version thật trong schema/DTO và implementation checkout nhận version; chờ Phong + Việt, không nối `version=1` hoặc tạo fingerprint thay thế.
 
 **Ghi nhận bàn giao mục 3–4, chưa triển khai T14:** getQuotations chỉ trả bản đã gửi, hiện id/version/items/total/currency cùng một phiên bản; v1 là bản đầu, PUT của Phong tăng version và giữ QuotationItem cũ. Trang book của Việt GET quotation có quotationId/version/items/total/currency/payments; link cũ phải báo thay đổi, tải bản mới và bỏ dấu đồng ý. Không sửa quotation/payment trong đợt W07/T06–T08.
 
@@ -268,8 +270,11 @@ npm run dev
 ### T15 · Báo giá thay đổi trước Hired · UC-12 · BR-05, BR-06
 
 - [ ] Áp dụng contract Phong mục 3–4 khi tới T15; Việt còn cần xác nhận W4. `origin/phong` 27b769d có migration `20261218000000_quotation_versions`, chưa nhập vào nhánh Châu. Backer được sửa Sent khi request Submitted, kể cả Booking.PendingPayment/Payment.Pending; chỉ khóa khi Hired/Cancelled (409 INVALID_STATE).
-- [ ] Hiển thị bản mới khi quay lại trang hoặc tải lại. Nếu giá thay đổi sau lần xem, yêu cầu xem lại trước khi tiếp tục. Không trộn item cũ với tổng mới. Không gửi số tiền do trình duyệt tự quyết định.
+- [x] Hiển thị trọn quote live mới khi quay lại/tải lại/Refresh quotes trong implementation chưa có version; Book It chỉ điều hướng, không gửi số tiền do trình duyệt tự quyết định.
+- [ ] **Blocked QV-02:** buộc xem và xác nhận lại khi quote đã đổi version sau lần xem, kể cả cùng tổng; cần version/items history Phong và checkout Việt. Refresh live không được coi là đã giải quyết guard này.
 - [ ] Kiểm tra cùng nhóm bằng ví dụ 150.000 → 180.000 VND. Nếu chưa trả, Owner cần xem giá mới. Nếu lượt 150.000 đang chờ, không khởi tạo lượt thứ hai. Nếu lượt cũ thành công, giữ 150.000 trên giao dịch đó. Nếu thất bại, cho xem lại 180.000 trước khi thử tiếp.
+  - [x] Pending không đổi quote: kiểm tra guard hiện có, chặn cancel 422, đối soát Failed rồi xét hủy lại / Succeeded dẫn booking và chặn UC16.
+  - [ ] **Blocked PAY-01/PAY-02:** sửa quote trong lúc có booking/payment attempt, snapshot giá/version cũ khi success/failure, retry attemptKey theo version trên source Phong/Việt.
 - [x] Đã rà source hiện tại: `jobs.ts::editQuotation` vẫn khóa khi booking tham chiếu; ghi gap liên kết W3/W4, không sửa W3 hoặc dựng version test giả. Phần kiểm thử tích hợp bằng version thật vẫn Blocked đến khi có implementation Phong/Việt.
 
 **Contract payment snapshot, ghi nhận để làm sau:** POST /api/quotations/{id}/pay nhận expectedVersion và expectedAmount (chuỗi hai số lẻ), attemptKey, method, outcome, agreeTerms. Lệch version **hoặc** amount trả 409 CONFLICT, không Payment, kể cả hai version cùng tổng. Currency lấy server. Retry do mất kết nối giữ attemptKey; dùng key cho version khác trả 409; chỉ tạo key mới khi Owner chủ động thử lượt mới sau Failed. Booking giữ quotation_id/quotation_version/lịch/agreed_amount/currency; từng Payment giữ riêng quotation_id/quotation_version/amount/currency/attempt_key, không ghi đè lượt cũ. Response paymentId/paymentStatus/bookingId/bookingStatus/requestStatus; chỉ báo thành công sau server xác nhận.
@@ -282,14 +287,17 @@ npm run dev
 
 ### T16 · Hủy yêu cầu · UC-16 · BR-08
 
-- [ ] Chỉ cho Owner hủy request Submitted còn đủ điều kiện. Hiển thị rõ request cần hủy, cho quay lại và phản ánh kết quả từ server. Khi lỗi, tải lại trạng thái trước khi đề nghị thử lại.
-- [ ] Kiểm tra quyền và điều kiện trong cùng thao tác cập nhật. Nếu có thanh toán chưa rõ kết quả, phối hợp Việt đối soát trước khi quyết định. Nếu đã thành công, chuyển sang xem booking. Nếu thất bại, kiểm tra lại điều kiện hủy.
-- [ ] Khi hủy thành công, giữ lịch sử, cập nhật danh sách và chi tiết. Xác nhận cùng Phong và Nguyên rằng tab cũ không thể gửi thêm quote hoặc mở liên hệ mới. Thử hủy lặp và hủy đồng thời khi Backer gửi giá.
-- [ ] Không dùng UC-16 cho booking đã thanh toán. Dẫn đến luồng UC-17 hiện có khi phù hợp. Không tự hoàn tiền hoặc mở lại request Hired.
+- [x] Chỉ cho Owner hủy request Submitted còn đủ điều kiện. Confirmation có mã request/loại dịch vụ, Keep không ghi. POST lỗi phải đọc lại trạng thái, chưa rõ thì chỉ Check request status trước khi cho retry.
+- [x] Quyền/state/payment Pending/Succeeded được đọc dưới request lock cùng transaction. Consume API booking/reconcile hiện có: pending khóa hủy, Failed kiểm tra lại, Succeeded dẫn View booking; không tự triển khai payment hoặc thêm contract.
+- [x] Giữ lịch sử, cập nhật list/detail; khóa duplicate UI đồng bộ, repeat/concurrent API một effect. Kiểm tra API quote/interest/chat/edit/submit/pay sau cancel và race với quote/payment trên implementation hiện có; không sửa W2/W3/W4.
+- [x] UC16 từ chối paid/Hired và giữ View booking để dùng UC17 hiện có; không refund hoặc reopen Hired.
+- [ ] **Blocked INT-01 (phần tích hợp W32):** quote revision + pending/reconcile gắn đúng quotation version/snapshot trên source Phong/Việt; xác nhận lại trên bản ghép với Phong/Nguyên/Việt. Các ca Pending không đổi quote đã kiểm thử không thay thế nghiệm thu này.
 
 **Contract mục 4 dành T16, chưa triển khai:** khi Payment.Pending khóa trả tiếp trên toàn request dù đổi Backer; chặn hủy/retry 422 RULE, hiện số tiền chờ. Việt xử lý POST /api/payments/{paymentId}/reconcile với outcome success/failure. Success kiểm tra booking/quote/version/amount/currency trong cùng transaction rồi Payment.Succeeded, Booking.Confirmed, ServiceRequest.Hired, Quotation.Accepted theo bản đã trả; mỗi request một booking, tối đa một Payment Succeeded. Failure giữ Failed và Submitted, tái sử dụng booking chờ, xác nhận quote hiện hành trước tạo Payment mới. Còn phụ thuộc Việt xác nhận W4/bản ghép, không sửa module của Việt/Phong ở đợt này.
 
 **Đạt khi** server không chấp nhận hành động mới trên request đã hủy và không xuất hiện đồng thời request Cancelled với booking đã thanh toán thành công.
+
+**T16 — Partial, phần độc lập Pass ngày 18/12/2026:** Confirmation có RQ/loại dịch vụ, synchronous ref chống double click; API giữ request lock/transaction và kiểm tra Pending/Succeeded. Sau lỗi/mất response, GET xác minh trước retry; unknown chỉ Check request status, Cancelled đồng bộ UI, Hired dẫn booking. Pending đọc amount/currency và checkout link từ DTO booking sẵn có, không tạo payment contract. Đã kiểm thử 10 ca T16 gồm sai quyền/state, Keep/history, repeat/concurrent/two-tab, lỗi mạng trước/sau commit, pending xuất hiện muộn, đối soát Failed/Succeeded không đổi quote, race quote/payment và paid-data fault fixture. **Full regression cuối 136/136 unit, 92/92 E2E Pass (6,4 phút), 0 Fail/skip; đủ 78 E2E baseline + 14 ca mới.** Build/typecheck/lint/diff-check Pass. Lượt focused đầu 14/14; lượt mở rộng có lỗi kỳ vọng 404/409 trong test mới, một regression đã nạp test cũ 91/92; đã giữ log và chạy lại toàn bộ bản test chốt Pass. Không sửa W2/W3/W4 hoặc bỏ assertion. DB demo và DB test cũ khớp 28 bảng/DB trước–sau; chỉ ghi `petbacker_w1_t14_t16_test`. **Blocked INT-01** vẫn giữ đúng phần version/snapshot khi đổi quote trong lúc pending; T16 không Done toàn bộ. Báo cáo `docs/W1_T14_T16_RESULTS.md`; bằng chứng `.local/w1-t14-t16/`.
 
 ## 6. Điểm phối hợp và giới hạn sửa code
 

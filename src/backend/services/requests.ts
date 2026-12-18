@@ -206,8 +206,9 @@ export async function cancelRequest(user: SessionUser, id: string) {
     if (r.status === "Draft") throw new DomainError("INVALID_STATE", "This request was never submitted. Discard the draft instead.");
     const status = transition("request", r.status, "cancel");
     if (r.booking) {
-      const unresolved = await t.payment.count({ where: { booking_id: r.booking.booking_id, status: "Pending" } });
-      if (unresolved) throw new DomainError("RULE", "A payment for this request is still unresolved. Check the payment result before cancelling.");
+      const payments = await t.payment.findMany({ where: { booking_id: r.booking.booking_id }, select: { status: true } });
+      if (payments.some((p) => p.status === "Succeeded")) throw new DomainError("INVALID_STATE", "This request already has a paid booking. Cancel the booking instead.");
+      if (payments.some((p) => p.status === "Pending")) throw new DomainError("RULE", "A payment for this request is still unresolved. Check the payment result before cancelling.");
       await t.booking.update({
         where: { booking_id: r.booking.booking_id },
         data: {
