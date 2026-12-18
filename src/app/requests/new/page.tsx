@@ -39,7 +39,7 @@ export default async function NewRequestPage({ searchParams }: { searchParams: Q
   return (
     <div className="shell py-6 md:py-10">
       <RequestWizard
-        key={draft?.id ?? "new"}
+        key={draft?.id ?? `new:${listing?.id ?? "general"}:${listing?.category ?? preset ?? "choose"}`}
         initialDraft={draft}
         category={listing?.category ?? preset}
         target={listing && { listingId: listing.id, title: listing.title, backerName: listing.backerName, capacity: listing.capacity, petPolicies: listing.petPolicies }}

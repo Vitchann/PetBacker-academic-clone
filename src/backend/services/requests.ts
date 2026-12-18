@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { DomainError } from "@/shared/errors";
 import { quotationTotal } from "@/shared/money";
-import { dateProblems, requestProblems } from "@/shared/request-rules";
+import { draftDateProblems, requestProblems } from "@/shared/request-rules";
 import { requestMilestone, transition } from "@/shared/state";
 import type { SessionUser } from "../auth";
 import { db, lockListing, lockRequest, tx, type Tx } from "../db";
@@ -116,9 +116,9 @@ async function assertOwnPets(t: Tx, user: SessionUser, petIds: string[]) {
   }
 }
 
-async function applyDraft(t: Tx, user: SessionUser, id: string, input: RequestDraftInput) {
+async function applyDraft(t: Tx, user: SessionUser, id: string, input: RequestDraftInput, stored?: { starts_at: Date | null; ends_at: Date | null }) {
   if (input.startsAt || input.endsAt) {
-    const problems = dateProblems(input.startsAt ?? null, input.endsAt ?? null);
+    const problems = draftDateProblems(input.startsAt ?? stored?.starts_at ?? null, input.endsAt ?? stored?.ends_at ?? null);
     if (Object.keys(problems).length) throw new DomainError("VALIDATION", Object.values(problems)[0], problems);
   }
   if (input.petIds) {
@@ -153,7 +153,9 @@ export async function updateDraft(user: SessionUser, id: string, input: RequestD
     const r = await ownRequest(t, user, id);
     if (r.status !== "Draft") throw new DomainError("INVALID_STATE", "A submitted request can no longer be edited.");
     if (r.target_listing_id) await assertTarget(t, user, r.target_listing_id, r.category.name);
-    await applyDraft(t, user, id, input);
+    if (input.category !== undefined && input.category !== r.category.name) throw new DomainError("VALIDATION", "Start a new request to change the service.", { category: "Start a new request to change the service." });
+    if (input.targetListingId !== undefined && input.targetListingId !== r.target_listing_id) throw new DomainError("VALIDATION", "Start a new request to change the recipient.", { targetListingId: "Start a new request to change the recipient." });
+    await applyDraft(t, user, id, input, r);
   });
   return getRequest(user, id);
 }

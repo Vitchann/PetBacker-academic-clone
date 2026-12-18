@@ -14,6 +14,14 @@ export function dateProblems(startsAt: Date | null, endsAt: Date | null, now = n
   return fields;
 }
 
+/** Drafts may be incomplete; validate supplied dates against the stored counterpart. */
+export function draftDateProblems(startsAt: Date | null, endsAt: Date | null, now = new Date()): Record<string, string> {
+  const fields = dateProblems(startsAt, endsAt, now);
+  if (!startsAt) delete fields.startsAt;
+  if (!endsAt) delete fields.endsAt;
+  return fields;
+}
+
 /** Everything the Request Summary needs before it can be shown or submitted (R-01, BR-02). Notes stay optional. */
 export function requestProblems(d: Draft, now = new Date()): { step: WizardStep; fields: Record<string, string> } | null {
   const fields = dateProblems(d.startsAt, d.endsAt, now);
