@@ -5,30 +5,15 @@ import { requirePageUser } from "@/backend/auth";
 import { listRequests, type RequestDto } from "@/backend/services/requests";
 import { Card, EmptyState, LinkButton, PageHeader, PetPhoto, StatusBadge } from "@/frontend/components/ui";
 import { durationLabel, formatDate } from "@/shared/dates";
-import { bookingMilestone } from "@/shared/state";
+import { isPastOwnerRequest, ownerRequestDisplay } from "@/frontend/lib/request-display";
 
 export const metadata: Metadata = { title: "Requests" };
-
-function summary(r: RequestDto) {
-  // An unpaid booking is not shown as a booking: the owner is still choosing.
-  const booking = r.status === "Hired" ? r.booking : null;
-  const label = booking ? bookingMilestone({ status: booking.status, starts_at: booking.startsAt }, booking.hasReview) : r.milestone;
-  const href = booking ? `/bookings/${booking.id}` : r.status === "Draft" ? `/requests/new?draft=${r.id}` : `/requests/${r.id}`;
-  let next = "";
-  if (r.status === "Draft") next = "Continue your request";
-  else if (r.status === "Submitted") next = r.quotationCount ? `Compare ${r.quotationCount} ${r.quotationCount === 1 ? "quote" : "quotes"}` : "Waiting for quotes";
-  else if (label === "Completed") next = "Close the booking and review your Backer";
-  else if (label === "In service") next = "See job updates";
-  return { label, href, next };
-}
-
-const past = (r: RequestDto) => r.status === "Cancelled" || (r.status === "Hired" && ["Closed", "Cancelled"].includes(r.booking?.status ?? ""));
 
 export default async function RequestsPage() {
   const requests = await listRequests(await requirePageUser("/requests"));
   const groups: [string, RequestDto[]][] = [
-    ["Current", requests.filter((r) => !past(r))],
-    ["Past", requests.filter(past)],
+    ["Current", requests.filter((r) => !isPastOwnerRequest(r))],
+    ["Past", requests.filter(isPastOwnerRequest)],
   ];
   return (
     <div className="shell py-7 md:py-10">
@@ -58,9 +43,9 @@ export default async function RequestsPage() {
 }
 
 function RequestCard({ r }: { r: RequestDto }) {
-  const s = summary(r);
+  const s = ownerRequestDisplay(r);
   return (
-    <Card className="relative h-full p-5 transition hover:shadow-raised">
+    <Card data-testid={`request-card-${r.id}`} className="relative h-full p-5 transition hover:shadow-raised">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-[17px]">
           <Link href={s.href} className="after:absolute after:inset-0">
@@ -69,6 +54,9 @@ function RequestCard({ r }: { r: RequestDto }) {
         </h3>
         <StatusBadge status={s.label} />
       </div>
+      <p className="mt-2 text-sm text-muted">Sent to: {r.target ? r.target.backerName : "All matching Backers"}</p>
+      {s.bookingLabel && <p className="mt-1 text-sm text-muted">Booking: <span>{s.bookingLabel}</span></p>}
+      {r.quotationCount > 0 && r.status !== "Submitted" && <p className="mt-1 text-sm text-muted">{r.quotationCount} {r.quotationCount === 1 ? "quote received" : "quotes received"}</p>}
       <p className="mt-2 font-semibold">
         {r.startsAt && r.endsAt ? (
           <>

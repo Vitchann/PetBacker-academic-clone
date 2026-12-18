@@ -132,7 +132,7 @@ function QuoteCard({ q, open }: { q: OwnerQuotation; open: boolean }) {
         )}
         {q.conversationId && (
           <LinkButton href={`/messages/${q.conversationId}`} variant="outline" className="flex-1 sm:flex-none">
-            Message
+            {open ? "Message" : "View messages"}
           </LinkButton>
         )}
         {q.status === "Accepted" && <StatusBadge status="Accepted" className="self-center" />}
