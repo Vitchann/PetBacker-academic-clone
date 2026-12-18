@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { DomainError } from "@/shared/errors";
-import { fitsCapacity, sameCity, supports } from "@/shared/matching";
+import { fitsCapacity, listingProblem } from "@/shared/matching";
 import { quotationTotal } from "@/shared/money";
 import { bookingMilestone } from "@/shared/state";
 import type { SessionUser } from "../auth";
@@ -43,9 +43,7 @@ export async function occupancy(t: Tx, listingIds: string[], withHolds = false):
 /** UC-11 step 3: skills, location and availability. */
 function listingMatches(l: ListingRow, r: JobRow, busy: Occupancy[]): boolean {
   return (
-    l.category_id === r.category_id &&
-    sameCity(l.public_location, r.service_location ?? "") &&
-    r.pets.every((p) => supports(l.pet_policies, p.pet)) &&
+    !listingProblem(l, r) &&
     fitsCapacity(l.capacity, r.pets.length, { starts_at: r.starts_at!, ends_at: r.ends_at! }, busy.filter((b) => b.listing_id === l.listing_id))
   );
 }
@@ -56,8 +54,7 @@ const hasDeclined = (r: JobRow, backerId: string) => r.declines.some((d) => d.ba
 /** A general request is visible to matched Backers; a directed one only to the selected Backer. */
 function usableListings(r: JobRow, backerId: string, listings: ListingRow[], busy: Occupancy[]): ListingRow[] {
   if (r.owner_id === backerId || r.status !== "Submitted" || hasDeclined(r, backerId)) return [];
-  if (r.target_listing_id) return listings.filter((l) => l.listing_id === r.target_listing_id);
-  return listings.filter((l) => listingMatches(l, r, busy));
+  return listings.filter((l) => (!r.target_listing_id || r.target_listing_id === l.listing_id) && listingMatches(l, r, busy));
 }
 
 export async function matchingBackerCount(requestId: string) {
@@ -71,6 +68,7 @@ export type JobStage = "available" | "negotiating" | "upcoming" | "hired" | "pas
 
 function jobDto(r: JobRow, backerId: string) {
   const quotation = r.quotations.find((q) => q.listing.backer_id === backerId) ?? null;
+  const items = quotation?.items.filter((i) => i.version === quotation.version) ?? [];
   const ownBooking = r.booking?.confirmed_at && r.booking.quotation.listing.backer_id === backerId ? r.booking : null;
 
   let stage: JobStage = quotation ? "negotiating" : "available";
@@ -104,10 +102,10 @@ function jobDto(r: JobRow, backerId: string) {
       listingTitle: quotation.listing.title,
       status: quotation.status,
       currency: quotation.currency,
-      total: quotationTotal(quotation.items, quotation.currency),
-      items: quotation.items.map((i) => ({ itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
-      // Section 3.6: items are fixed once a booking references the quotation.
-      editable: r.status === "Submitted" && r.booking?.quotation_id !== quotation.quotation_id,
+      version: quotation.version,
+      total: quotationTotal(items, quotation.currency),
+      items: items.map((i) => ({ itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
+      editable: r.status === "Submitted" && quotation.status === "Sent",
     },
     bookingId: ownBooking?.booking_id ?? null,
     conversationId: r.conversations.find((c) => c.backer_id === backerId)?.conversation_id ?? null,
@@ -158,10 +156,6 @@ export async function getJob(user: SessionUser, requestId: string) {
     title: l.title,
     currency: l.rates[0]?.currency ?? "VND",
     rates: l.rates.map((x) => ({ label: x.rate_label, amount: x.amount.toFixed(2), unit: x.unit })),
-    concerns: [
-      ...r.pets.filter((p) => !supports(l.pet_policies, p.pet)).map((p) => `${p.pet.name} is outside the pets this listing accepts.`),
-      ...(l.capacity !== null && r.pets.length > l.capacity ? [`This listing takes up to ${l.capacity} pet${l.capacity > 1 ? "s" : ""}.`] : []),
-    ],
   }));
   return { ...jobDto(r, user.id), declined, canRespond: r.status === "Submitted" && !declined && usable.length > 0, listings };
 }
@@ -169,7 +163,7 @@ export type JobDetail = Awaited<ReturnType<typeof getJob>>;
 
 // ── UC-30 Send and manage quotation (SEQ-02) ──
 
-const itemRows = (items: QuotationItemInput[]) => items.map((i) => ({ item_type: i.itemType, unit: i.unit, quantity: i.quantity, unit_amount: i.unitAmount }));
+const itemRows = (items: QuotationItemInput[], version = 1) => items.map((i) => ({ version, item_type: i.itemType, unit: i.unit, quantity: i.quantity, unit_amount: i.unitAmount }));
 
 async function respondable(t: Tx, user: SessionUser, requestId: string, listingId?: string) {
   await lockRequest(t, requestId);
@@ -207,24 +201,26 @@ export async function sendQuotation(user: SessionUser, requestId: string, input:
       : await t.quotation.create({ data: { request_id: requestId, ...data, items: { create: itemRows(input.items) } } });
     const key = { request_id: requestId, backer_id: user.id };
     const c = await t.conversation.upsert({ where: { request_id_backer_id: key }, create: key, update: {} });
-    return { quotationId: q.quotation_id, conversationId: c.conversation_id };
+    return { quotationId: q.quotation_id, version: q.version, conversationId: c.conversation_id };
   });
 }
 
-/** BR-05 and R-02: only before hiring, and not while a booking references the quotation. */
+/** BR-05: append a revision while Submitted. An earlier payment keeps its own lines. */
 export async function editQuotation(user: SessionUser, quotationId: string, items: QuotationItemInput[]) {
   const found = await db.quotation.findFirst({ where: { quotation_id: quotationId, listing: { backer_id: user.id } } });
   if (!found) throw new DomainError("NOT_FOUND", "This quotation was not found.");
   return tx(async (t) => {
     await lockRequest(t, found.request_id);
-    const q = await t.quotation.findUniqueOrThrow({ where: { quotation_id: quotationId }, include: { request: { include: { booking: true } } } });
+    const q = await t.quotation.findUniqueOrThrow({ where: { quotation_id: quotationId }, include: { request: true } });
     if (q.request.status === "Cancelled") throw new DomainError("INVALID_STATE", "The request was cancelled, so this quotation can no longer be edited.");
     if (q.request.status !== "Submitted") throw new DomainError("INVALID_STATE", "The owner has hired a Backer, so this quotation can no longer be edited.");
-    if (q.request.booking?.quotation_id === quotationId) throw new DomainError("INVALID_STATE", "The owner has started paying for this quotation, so its items are fixed.");
     if (q.status !== "Sent") throw new DomainError("INVALID_STATE", "Send the quotation before editing it.");
-    await t.quotationItem.deleteMany({ where: { quotation_id: quotationId } });
-    await t.quotation.update({ where: { quotation_id: quotationId }, data: { sent_at: new Date(), items: { create: itemRows(items) } } });
-    return { quotationId };
+    const version = q.version + 1;
+    await t.quotation.update({
+      where: { quotation_id: quotationId },
+      data: { version, sent_at: new Date(), items: { create: itemRows(items, version) } },
+    });
+    return { quotationId, version };
   });
 }
 

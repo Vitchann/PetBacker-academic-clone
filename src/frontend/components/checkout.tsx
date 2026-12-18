@@ -44,7 +44,10 @@ export function PaymentForm({ checkout }: { checkout: Checkout }) {
     return (
       <Card className="p-5 sm:p-6">
         <Notice tone="warn" title="Payment result not confirmed yet">
-          Your booking is not confirmed. Check the result before paying again, so you are never charged twice.
+          Check the pending payment of {formatMoney(unresolved.amount, unresolved.currency)} before trying again.
+          {unresolved.quotationId !== checkout.quotationId
+            ? " It is for a different quote. If successful, that quote will be booked."
+            : unresolved.version !== checkout.version && " If successful, the earlier version you confirmed will be booked."}
         </Notice>
         {error && <Notice tone="error" className="mt-4">{error}</Notice>}
         <p className="mt-5 mb-3 text-sm text-muted">Simulated gateway: choose what the check finds.</p>
@@ -71,7 +74,7 @@ export function PaymentForm({ checkout }: { checkout: Checkout }) {
         const key = attemptKey ?? crypto.randomUUID();
         setAttemptKey(key);
         run(
-          () => api<Result>("POST", `/quotations/${checkout.quotationId}/pay`, { attemptKey: key, method, outcome, expectedAmount: checkout.total, agreeTerms: agreed }),
+          () => api<Result>("POST", `/quotations/${checkout.quotationId}/pay`, { attemptKey: key, method, outcome, expectedAmount: checkout.total, expectedVersion: checkout.version, agreeTerms: agreed }),
           (r) => {
             setAttemptKey(null);
             finish(r);
@@ -85,7 +88,12 @@ export function PaymentForm({ checkout }: { checkout: Checkout }) {
             You were not charged and the booking is not confirmed. Choose a method and try again.
           </Notice>
         )}
-        {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
+        {error && !Object.keys(fields).length && (
+          <Notice tone="error">
+            {error}{" "}
+            <button type="button" className="font-semibold underline" onClick={() => router.refresh()}>Review latest charges</button>
+          </Notice>
+        )}
 
         <fieldset>
           <legend className="mb-3 text-lg font-bold">Payment method</legend>
@@ -137,7 +145,7 @@ export function PaymentHistory({ payments }: { payments: PaymentDto[] }) {
             <p className="font-semibold">
               Attempt {n + 1}: {formatMoney(p.amount, p.currency)}
             </p>
-            <p className="text-sm text-muted">{formatDateTime(p.createdAt)}</p>
+            <p className="text-sm text-muted">{formatDateTime(p.createdAt)}{p.version && " · Quote v" + p.version}</p>
             {p.reference && <p className="text-xs break-all text-muted">{p.reference}</p>}
           </div>
           <StatusBadge status={p.status} />

@@ -20,7 +20,10 @@ test("owner and Backer complete a booking from discovery to review", async ({ pa
   await page.getByRole("link", { name: "Contact Now" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByRole("link", { name: "Create an account" }).click();
+  // Both login and registration have an Email field. Wait for the new form first.
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await page.getByLabel("Email").fill(email);
+  await expect(page.getByLabel("Email")).toHaveValue(email);
   await page.getByLabel("User name").fill("Flow Tester");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill("different-password");
@@ -176,5 +179,6 @@ test("owner and Backer complete a booking from discovery to review", async ({ pa
   await page.getByRole("link", { name: "Message Linh Pham" }).waitFor();
   await page.goto("/services?location=District+1%2C+Ho+Chi+Minh+City&category=Pet+Boarding");
   await page.getByRole("link", { name: "Happy Paws Boarding" }).click();
+  await expect(page.getByRole("heading", { name: "Reviews", exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(review)).toBeVisible();
 });

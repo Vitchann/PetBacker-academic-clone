@@ -242,8 +242,8 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 | GET | `/jobs/{requestId}` | 🧰 | | Job Summary, kèm các bài đăng dùng để báo giá được |
 | POST | `/jobs/{requestId}/interest` | 🧰 | | `{ quotationId }` |
 | POST | `/jobs/{requestId}/decline` | 🧰 | | `{ declined }` |
-| POST | `/jobs/{requestId}/quotation` | 🧰 | `listingId`, `items` | `{ quotationId, conversationId }` |
-| PUT | `/quotations/{quotationId}` | 🧰 | `items` | `{ quotationId }` |
+| POST | `/jobs/{requestId}/quotation` | 🧰 | `listingId`, `items` | `{ quotationId, version, conversationId }` |
+| PUT | `/quotations/{quotationId}` | 🧰 | `items` | `{ quotationId, version }` |
 
 ```json
 {
@@ -257,7 +257,9 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 
 - `interest` chỉ ghi nhận quan tâm. Chủ nuôi **chưa** thấy gì và yêu cầu **không** chuyển sang *Hired* (BR-04).
 - Mỗi báo giá có 1 đến 20 dòng. Server tự tính tổng.
-- Không sửa được báo giá khi yêu cầu đã *Hired*, đã hủy, hoặc chủ nuôi đã bắt đầu thanh toán báo giá đó.
+- Mỗi lần sửa báo giá tạo một `version` mới. Backer được sửa khi yêu cầu còn *Submitted*, kể cả sau khi thanh toán thất bại hoặc trong lúc chờ đối soát. *Hired* và *Cancelled* chặn sửa.
+- `quantity` và `unitAmount` nhận số hoặc chuỗi thập phân, tối đa hai chữ số sau dấu chấm. Số lượng phải dương, đơn giá có thể bằng 0. Không nhận `null`, boolean hoặc mảng.
+- Yêu cầu gửi đích cũng phải khớp dịch vụ, thành phố, loài, cân nặng và sức chứa của listing. Máy chủ kiểm tra lại trước khi tạo lượt thanh toán.
 - Đã gửi báo giá thì không từ chối việc được nữa.
 
 > Hiện chưa có endpoint riêng để chủ nuôi lấy danh sách báo giá. Trang `/requests/[id]` đọc trực tiếp từ server. Nếu làm ứng dụng di động thì cần bổ sung `GET /requests/{requestId}/quotations`.
@@ -268,7 +270,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
 
 | Method | Đường dẫn | Quyền | Body | Trả về `data` |
 |---|---|---|---|---|
-| GET | `/quotations/{quotationId}` | 👤 | | Các khoản phí và tổng tiền trước khi đặt |
+| GET | `/quotations/{quotationId}` | 👤 | | Các khoản phí, `version`, `currency`, `total` và các lượt thanh toán trước khi đặt |
 | POST | `/quotations/{quotationId}/pay` | 👤 | Bên dưới | Kết quả thanh toán |
 | POST | `/payments/{paymentId}/reconcile` | 👤 | `outcome`: `success`, `failure` | Kết quả thanh toán |
 
@@ -278,6 +280,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
   "method": "Demo card",
   "outcome": "success",
   "expectedAmount": "680000.00",
+  "expectedVersion": 1,
   "agreeTerms": true
 }
 ```
@@ -288,6 +291,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
 | `method` | `Demo card`, `Demo e-wallet`, `Demo bank transfer` |
 | `outcome` | Kết quả muốn mô phỏng: `success`, `failure`, `unresolved` |
 | `expectedAmount` | Tổng tiền người dùng đang thấy. Khác tổng hiện tại thì trả 409 |
+| `expectedVersion` | Bắt buộc. Số nguyên dương từ `GET /quotations/{quotationId}`. Nếu phiên bản đã đổi, trả 409 kể cả khi tổng tiền bằng nhau. Tải lại và yêu cầu xác nhận trước khi thử lại. |
 
 Kết quả khi thành công:
 

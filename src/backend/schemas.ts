@@ -11,9 +11,11 @@ const optionalText = (max: number, label: string) =>
 export const uuid = z.uuid("Invalid identifier.");
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address."));
 const newPassword = z.string().min(8, "Use at least 8 characters.").max(72, "Use at most 72 characters.");
-// A blank input would otherwise be coerced to 0.
-const filled = (v: unknown) => (typeof v === "string" && !v.trim() ? undefined : v);
-const number = (message: string) => z.preprocess(filled, z.coerce.number({ error: message }));
+// Accept JSON numbers and decimal form fields. Never coerce null, booleans or arrays.
+const number = (message: string) => z.preprocess(
+  (v) => typeof v === "string" && /^-?(?:\d+\.?\d*|\.\d+)$/.test(v.trim()) ? Number(v) : v,
+  z.number({ error: message }),
+);
 const amount = number("Enter an amount.")
   .pipe(z.number()
   .min(0, "The amount cannot be negative.")
@@ -74,6 +76,7 @@ export const paySchema = z.object({
   method: z.enum(PAYMENT_METHODS, { error: "Choose a payment method." }),
   outcome: z.enum(MOCK_OUTCOMES),
   expectedAmount: z.string(),
+  expectedVersion: z.number().int().positive(),
   agreeTerms: z.literal(true, { error: "Agree to the terms before paying." }),
 });
 export const reconcileSchema = z.object({ outcome: z.enum(["success", "failure"]) });
