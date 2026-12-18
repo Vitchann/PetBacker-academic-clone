@@ -79,10 +79,10 @@ export async function quoteFor(backer: Client, requestId: string, unitAmount = "
   await ok(backer("POST", `/jobs/${requestId}/interest`));
   const job = await ok(backer("GET", `/jobs/${requestId}`));
   await ok(backer("POST", `/jobs/${requestId}/quotation`, { listingId: job.listings[0].id, items: [{ itemType: "Pet Boarding", unit: "night", quantity: "2", unitAmount }] }));
-  return (await ok(backer("GET", `/jobs/${requestId}`))).quotation as { id: string; total: string };
+  return (await ok(backer("GET", `/jobs/${requestId}`))).quotation as { id: string; total: string; version: number };
 }
 
-export const payment = (q: { total: string }, outcome = "success", attemptKey: string = crypto.randomUUID()) => ({ attemptKey, method: "Demo card", outcome, expectedAmount: q.total, agreeTerms: true });
+export const payment = (q: { total: string; version: number }, outcome = "success", attemptKey: string = crypto.randomUUID()) => ({ attemptKey, method: "Demo card", outcome, expectedAmount: q.total, expectedVersion: q.version, agreeTerms: true });
 
 export async function paidBooking(owner: Client, backer: Client, o: Parameters<typeof submittedRequest>[1] = {}) {
   const requestId = await submittedRequest(owner, o);

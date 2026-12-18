@@ -64,8 +64,9 @@ test("choosing a Backer: several quotes, pending booking, one Hired result", asy
   expect(await status()).toBe("Submitted");
 
   expect((await ok(owner("POST", `/quotations/${a.id}/pay`, payment(a, "failure")))).requestStatus).toBe("Submitted");
-  // Items are fixed once the booking references the quotation, and the total must match what the owner reviewed.
-  expect((await linh("PUT", `/quotations/${a.id}`, { items: [{ itemType: "Pet Boarding", unit: "night", quantity: "1", unitAmount: "1" }] })).status).toBeGreaterThanOrEqual(400);
+  // BR-05 handoff: a failed attempt permits revisions; stale version/amount still cannot pay.
+  expect((await linh("PUT", `/quotations/${a.id}`, { items: [{ itemType: "Pet Boarding", unit: "night", quantity: "1", unitAmount: "1" }] })).status).toBe(200);
+  expect((await owner("POST", `/quotations/${a.id}/pay`, payment(a))).status).toBe(409);
   expect((await owner("POST", `/quotations/${b.id}/pay`, { ...payment(b), expectedAmount: "1.00" })).status).toBe(409);
 
   // Switching to the other Backer keeps a single booking. A double click pays once.

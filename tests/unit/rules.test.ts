@@ -129,6 +129,12 @@ describe("input schemas", () => {
     expect(quotationSchema.safeParse({ items: [{ ...item, quantity: " " }] }).success).toBe(false);
     expect(quotationSchema.safeParse({ items: [] }).success).toBe(false);
   });
+  it.each([null, true, false, [], ["1"], {}, "0x10", "1e2"])("rejects non-decimal quote values %j", (value) => {
+    const item = { itemType: "Boarding", unit: "night", quantity: "2", unitAmount: 0 };
+    expect(quotationSchema.safeParse({ items: [item] }).success).toBe(true);
+    expect(quotationSchema.safeParse({ items: [{ ...item, quantity: value }] }).success).toBe(false);
+    expect(quotationSchema.safeParse({ items: [{ ...item, unitAmount: value }] }).success).toBe(false);
+  });
   it("names the missing part of a listing", () => {
     const result = listingSchema.safeParse({ petPolicies: [] });
     expect(result.error?.issues.map((i) => i.path[0])).toContain("petPolicies");

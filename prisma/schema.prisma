@@ -236,6 +236,9 @@ model RequestPet {
 }
 
 model Quotation {
+  // Points to the current offer, or to the accepted revision once paid.
+  version      Int       @default(1)
+  attempts     Payment[]
   quotation_id String    @id @default(uuid()) @db.Uuid
   request_id   String    @db.Uuid
   listing_id   String    @db.Uuid
@@ -254,6 +257,7 @@ model Quotation {
 }
 
 model QuotationItem {
+  version       Int     @default(1)
   quote_item_id String  @id @default(uuid()) @db.Uuid
   quotation_id  String  @db.Uuid
   item_type     String  @db.VarChar(80)
@@ -267,6 +271,7 @@ model QuotationItem {
 }
 
 model Booking {
+  quotation_version   Int      @default(1)
   booking_id          String    @id @default(uuid()) @db.Uuid
   request_id          String    @unique @db.Uuid
   quotation_id        String    @unique @db.Uuid
@@ -290,6 +295,10 @@ model Booking {
 }
 
 model Payment {
+  // Legacy failures can predate tracking the selected quotation.
+  quotation_id      String?    @db.Uuid
+  quotation_version Int?
+  quotation         Quotation? @relation(fields: [quotation_id], references: [quotation_id], onDelete: Restrict)
   payment_id   String    @id @default(uuid()) @db.Uuid
   booking_id   String    @db.Uuid
   attempt_key  String    @unique @db.VarChar(128)

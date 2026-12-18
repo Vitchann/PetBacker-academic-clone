@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { canClose, canComplete, canPostUpdate, canReportDispute, cancellationOutcome, hasStarted, type CancelReason } from "@/shared/booking-policy";
 import { ENQUIRY } from "@/shared/constants";
 import { DomainError } from "@/shared/errors";
-import { fitsCapacity } from "@/shared/matching";
+import { fitsCapacity, listingProblem } from "@/shared/matching";
 import { quotationTotal } from "@/shared/money";
 import { bookingMilestone, transition } from "@/shared/state";
 import type { SessionUser } from "../auth";
@@ -21,9 +21,11 @@ const itemDto = (i: { quote_item_id: string; item_type: string; unit: string | n
   unitAmount: i.unit_amount.toFixed(2),
 });
 
-type PaymentRow = { payment_id: string; amount: Prisma.Decimal; currency: string; status: string; created_at: Date; resolved_at: Date | null; external_ref: string | null };
+type PaymentRow = { quotation_id: string | null; quotation_version: number | null; payment_id: string; amount: Prisma.Decimal; currency: string; status: string; created_at: Date; resolved_at: Date | null; external_ref: string | null };
 const paymentDto = (p: PaymentRow) => ({
   id: p.payment_id,
+  quotationId: p.quotation_id,
+  version: p.quotation_version,
   amount: p.amount.toFixed(2),
   currency: p.currency,
   status: p.status,
@@ -37,7 +39,7 @@ export type PaymentDto = ReturnType<typeof paymentDto>;
 
 const quoteInclude = {
   items: true,
-  listing: { include: { backer: { include: { user: true } } } },
+  listing: { include: { pet_policies: true, backer: { include: { user: true } } } },
   request: {
     include: {
       category: true,
@@ -53,7 +55,7 @@ async function ownQuotation(t: Tx, user: SessionUser, quotationId: string) {
     include: quoteInclude,
   });
   if (!q) throw new DomainError("NOT_FOUND", "This quotation was not found.");
-  return q;
+  return { ...q, items: q.items.filter((i) => i.version === q.version) };
 }
 
 /** Book It: the charge review shown before any booking record exists. */
@@ -62,6 +64,7 @@ export async function getCheckout(user: SessionUser, quotationId: string) {
   const r = q.request;
   return {
     quotationId,
+    version: q.version,
     requestId: r.request_id,
     requestStatus: r.status,
     category: r.category.name,
@@ -81,7 +84,7 @@ export async function getCheckout(user: SessionUser, quotationId: string) {
 }
 export type Checkout = Awaited<ReturnType<typeof getCheckout>>;
 
-type PayInput = { attemptKey: string; method: string; outcome: GatewayOutcome; expectedAmount: string };
+type PayInput = { attemptKey: string; method: string; outcome: GatewayOutcome; expectedAmount: string; expectedVersion: number };
 
 export async function payForQuotation(user: SessionUser, quotationId: string, input: PayInput) {
   const first = await ownQuotation(db, user, quotationId);
@@ -92,36 +95,42 @@ export async function payForQuotation(user: SessionUser, quotationId: string, in
     const repeated = await t.payment.findUnique({ where: { attempt_key: input.attemptKey }, include: { booking: true } });
     if (repeated) {
       if (repeated.booking.request_id !== first.request_id) throw new DomainError("CONFLICT", "This payment attempt belongs to another booking.");
+      if (repeated.quotation_id !== quotationId || repeated.quotation_version !== input.expectedVersion || repeated.amount.toFixed(2) !== input.expectedAmount) {
+        throw new DomainError("CONFLICT", "This attempt key is already in use for different charges.");
+      }
       return { id: repeated.payment_id, repeated: true };
     }
 
+    await lockListing(t, first.listing_id);
     const q = await ownQuotation(t, user, quotationId);
     const r = q.request;
     if (r.status === "Hired") throw new DomainError("INVALID_STATE", "This request is already booked and paid.");
     if (r.status !== "Submitted") throw new DomainError("INVALID_STATE", "This request was cancelled and can no longer be booked.");
     if (r.ends_at! <= new Date()) throw new DomainError("RULE", "The requested dates have passed. Create a new request.");
-    if (q.listing.category_id !== r.category_id) throw new DomainError("RULE", "This quotation does not match the requested service.");
+    const reason = listingProblem(q.listing, r);
+    if (reason) throw new DomainError("RULE", reason);
+    if (r.target_listing_id && q.listing_id !== r.target_listing_id) throw new DomainError("RULE", "This quotation is for a different listing.");
     const total = quotationTotal(q.items, q.currency);
-    if (total !== input.expectedAmount) {
+    if (q.version !== input.expectedVersion || total !== input.expectedAmount) {
       throw new DomainError("CONFLICT", "The Backer changed this quotation while you were reviewing it. Check the new charges before paying.");
     }
     if (r.booking?.payments.some((p) => p.status === "Pending")) {
       throw new DomainError("RULE", "An earlier payment is still unresolved. Check its result before paying again.");
     }
 
-    await lockListing(t, q.listing_id);
     const busy = await occupancy(t, [q.listing_id], true);
     if (!fitsCapacity(q.listing.capacity, r.pets.length, { starts_at: r.starts_at!, ends_at: r.ends_at! }, busy)) {
       throw new DomainError("RULE", "This Backer is fully booked for these dates. Choose another quotation.");
     }
 
     // R-03: one booking per request. Choosing another Backer before paying moves the same pending booking.
-    const snapshot = { quotation_id: quotationId, starts_at: r.starts_at!, ends_at: r.ends_at!, agreed_amount: total, currency: q.currency };
+    const selected = { quotation_id: quotationId, quotation_version: q.version };
+    const snapshot = { ...selected, starts_at: r.starts_at!, ends_at: r.ends_at!, agreed_amount: total, currency: q.currency };
     const booking = r.booking
       ? await t.booking.update({ where: { booking_id: r.booking.booking_id }, data: snapshot })
       : await t.booking.create({ data: { request_id: r.request_id, status: "PendingPayment", ...snapshot } });
     const payment = await t.payment.create({
-      data: { booking_id: booking.booking_id, attempt_key: input.attemptKey, amount: total, currency: q.currency, status: "Pending" },
+      data: { ...selected, booking_id: booking.booking_id, attempt_key: input.attemptKey, amount: total, currency: q.currency, status: "Pending" },
     });
     return { id: payment.payment_id, repeated: false };
   });
@@ -153,10 +162,11 @@ async function recordOutcome(paymentId: string, outcome: "success" | "failure", 
     if (outcome === "failure") return;
 
     const b = p.booking;
-    if (!p.amount.equals(b.agreed_amount) || p.currency !== b.currency) throw new DomainError("CONFLICT", "The payment does not match the booking.");
+    if (p.quotation_id !== b.quotation_id || p.quotation_version !== b.quotation_version || !p.amount.equals(b.agreed_amount) || p.currency !== b.currency) throw new DomainError("CONFLICT", "The payment does not match the booking.");
     await t.booking.update({ where: { booking_id: b.booking_id }, data: { status: transition("booking", b.status, "paymentSucceeds"), confirmed_at: now } });
     await t.serviceRequest.update({ where: { request_id: b.request_id }, data: { status: transition("request", b.request.status, "paymentSucceeds") } });
-    await t.quotation.update({ where: { quotation_id: b.quotation_id }, data: { status: "Accepted" } });
+    // Reconciliation can succeed after a revision. Both parties must see the paid lines.
+    await t.quotation.update({ where: { quotation_id: b.quotation_id }, data: { status: "Accepted", version: b.quotation_version } });
     const key = { request_id: b.request_id, backer_id: b.quotation.listing.backer_id };
     await t.conversation.upsert({ where: { request_id_backer_id: key }, create: key, update: {} });
   });
@@ -239,7 +249,8 @@ export async function getBooking(user: SessionUser, id: string) {
     owner: { id: b.request.owner_id, name: b.request.owner.display_name },
     backer: { id: backer.user_id, name: backer.user.display_name },
     listing: { id: b.quotation.listing_id, title: b.quotation.listing.title },
-    items: b.quotation.items.map(itemDto),
+    quotationVersion: b.quotation_version,
+    items: b.quotation.items.filter((i) => i.version === b.quotation_version).map(itemDto),
     payments: isOwner ? b.payments.map(paymentDto) : [],
     paid,
     review: b.review && { rating: b.review.rating, comment: b.review.comment, createdAt: b.review.created_at },

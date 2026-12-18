@@ -279,6 +279,7 @@ export function JobResponse({ job }: { job: JobDetail }) {
       <Card className="p-5 sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg">Your quote</h2>
+          <span className="text-sm text-muted">v{q.version}</span>
           <StatusBadge status={job.label} />
         </div>
         {formError(error, fields)}
@@ -322,7 +323,6 @@ export function JobResponse({ job }: { job: JobDetail }) {
                 </Button>
               )}
             </div>
-            {!q.editable && job.requestStatus === "Submitted" && <p className="mt-3 text-sm text-muted">The owner has started paying for this quote, so its items are fixed.</p>}
             {job.label === "Hired another Backer" && <p className="mt-3 text-sm text-muted">The owner chose another Backer for this request.</p>}
           </>
         )}

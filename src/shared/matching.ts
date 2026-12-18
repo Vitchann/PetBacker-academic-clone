@@ -48,6 +48,18 @@ export function supports(policies: Policy[], pet: PetLike): boolean {
   return policies.some((p) => p.species === pet.species && (!p.weight_band || !pet.weight_band || p.weight_band === pet.weight_band));
 }
 
+/** Directed requests restrict the recipient, never the listing's acceptance rules. */
+export function listingProblem(
+  listing: { category_id: string; public_location: string; pet_policies: Policy[]; capacity: number | null },
+  request: { category_id: string; service_location: string | null; pets: { pet: PetLike }[] },
+): string | null {
+  if (listing.category_id !== request.category_id) return "This listing does not offer the requested service.";
+  if (!sameCity(listing.public_location, request.service_location ?? "")) return "Choose a listing in the requested city.";
+  if (!request.pets.every(({ pet }) => supports(listing.pet_policies, pet))) return "This listing does not accept all selected pet types and weights.";
+  if (listing.capacity !== null && request.pets.length > listing.capacity) return "The selected pets exceed this listing's capacity.";
+  return null;
+}
+
 /** R-05: pets already booked over the period, plus the new ones, must fit the declared capacity. */
 export function fitsCapacity(
   capacity: number | null,
