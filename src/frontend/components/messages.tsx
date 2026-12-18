@@ -53,6 +53,7 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
   const { run, pending, error } = useAction();
   const scroller = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
+  const draftRevision = useRef(0);
   const id = initial.conversation.id;
 
   const count = entries.length;
@@ -63,10 +64,11 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
   function send() {
     if (!body.trim() || sending.current) return;
     sending.current = true;
+    const sentRevision = draftRevision.current;
     void run(
       () => api("POST", `/conversations/${id}/messages`, { body }),
       () => {
-        setBody("");
+        if (draftRevision.current === sentRevision) setBody("");
         void refresh();
       },
     ).finally(() => { sending.current = false; });
@@ -144,7 +146,7 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
               rows={1}
               maxLength={4000}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={(e) => { draftRevision.current++; setBody(e.target.value); }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();

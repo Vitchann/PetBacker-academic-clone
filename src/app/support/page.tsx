@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Help Center" };
 const KINDS = [
   { kind: "general", title: "Contact support", text: "Questions about your account, a booking or a listing.", icon: CircleHelp },
   { kind: "refund", title: "Request a refund", text: "For a booking you have paid for.", icon: HandCoins },
-  { kind: "dispute", title: "Report a dispute", text: "BR-10: Owner dispute opening within 2 days after job completion.", icon: ShieldAlert },
+  { kind: "dispute", title: "Report a dispute", text: "Owner dispute opening within 2 days after job completion.", icon: ShieldAlert },
 ];
 
 export default async function SupportPage() {

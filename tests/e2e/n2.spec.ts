@@ -22,6 +22,10 @@ async function fixture(options: Options = {}) {
   const startsAt = options.startsAt ?? new Date(now - 7200000);
   const endsAt = options.endsAt ?? new Date(now - 3600000);
   const status = options.status ?? "Confirmed";
+  // Main has the legacy model; Phong adds versioned quotes. Use the actual booked revision when present.
+  const revision = "quotation_version" in source && typeof source.quotation_version === "number" ? source.quotation_version : undefined;
+  const items = source.quotation.items.filter((item) => revision === undefined || ("version" in item && item.version === revision));
+  if (!items.length) throw new Error("The source booking has no quotation items for its booked revision.");
   return db.$transaction(async (tx) => {
     const request = await tx.serviceRequest.create({ data: {
       owner_id: source.request.owner_id, category_id: source.request.category_id, status: "Hired",
@@ -32,10 +36,13 @@ async function fixture(options: Options = {}) {
     const quote = await tx.quotation.create({ data: {
       request_id: request.request_id, listing_id: source.quotation.listing_id, currency: source.currency,
       status: "Accepted", sent_at: new Date(now - 86400000),
-      items: { create: source.quotation.items.map((item) => ({ item_type: item.item_type, unit: item.unit, quantity: item.quantity, unit_amount: item.unit_amount })) },
+      ...(revision === undefined ? {} : { version: revision }),
+      items: { create: items.map((item) => ({ item_type: item.item_type, unit: item.unit, quantity: item.quantity, unit_amount: item.unit_amount, ...(revision === undefined ? {} : { version: revision }) })) },
     } });
+    const quoteVersion = "version" in quote && typeof quote.version === "number" ? quote.version : undefined;
     const booking = await tx.booking.create({ data: {
       request_id: request.request_id, quotation_id: quote.quotation_id, starts_at: startsAt, ends_at: endsAt,
+      ...(quoteVersion === undefined ? {} : { quotation_version: quoteVersion }),
       status, agreed_amount: source.agreed_amount, currency: source.currency,
       confirmed_at: status === "PendingPayment" ? null : new Date(now - 86400000),
       completed_at: ["Completed", "Closed"].includes(status) ? new Date(now - 1000) : null,
@@ -43,6 +50,7 @@ async function fixture(options: Options = {}) {
     } });
     await tx.conversation.create({ data: { request_id: request.request_id, backer_id: source.quotation.listing.backer_id } });
     if (status !== "PendingPayment") await tx.payment.create({ data: {
+      ...(quoteVersion === undefined ? {} : { quotation_id: quote.quotation_id, quotation_version: quoteVersion }),
       booking_id: booking.booking_id, attempt_key: crypto.randomUUID(), amount: source.agreed_amount,
       currency: source.currency, status: "Succeeded", resolved_at: new Date(now - 86400000),
     } });
@@ -334,4 +342,86 @@ test("UC-33: a stale Complete dialog after Owner closure cannot show the review 
   await expect(backer.page.getByRole("dialog", { name: "Review Pet Owner (demo)", exact: true })).toHaveCount(0);
   expect(await booking(f.id)).toEqual(snapshot);
   await screenshot(backer.page, info, "uc33-late-complete-denied.png");
+});
+
+async function draftReview(owner: Actor, id: string, comment: string) {
+  await openReview(owner.page, id);
+  await owner.page.getByRole("radio", { name: "5 stars", exact: true }).check({ force: true });
+  await owner.page.getByLabel("Your review").fill(comment);
+}
+
+test("F03: committed closure with lost response recovers the saved review without reposting", async ({ actors }, info) => {
+  const { owner } = actors;
+  const f = await fixture();
+  const comment = marker("F03 committed lost response");
+  await draftReview(owner, f.id, comment);
+  let posts = 0;
+  await owner.page.route(`**/api/bookings/${f.id}/close`, async (route) => {
+    posts++;
+    const committed = await route.fetch();
+    expect(committed.status()).toBe(200);
+    await route.abort("failed"); // The transaction committed; only its response is lost.
+  });
+  await owner.page.getByRole("button", { name: "Submit review and close booking", exact: true }).click();
+  await expect.poll(async () => (await booking(f.id)).status).toBe("Closed");
+  expect((await booking(f.id)).review?.comment).toBe(comment);
+  expect(await db.review.count({ where: { booking_id: f.id } })).toBe(1);
+  await expect(owner.page.getByRole("dialog")).toHaveCount(0);
+  await expect(owner.page.getByText("Booking is closed. Saved review confirmed from the server.", { exact: true })).toBeVisible();
+  expect(posts).toBe(1);
+  await owner.page.reload();
+  await expect(owner.page.getByText(comment, { exact: true })).toHaveCount(1);
+  expect(await db.review.count({ where: { booking_id: f.id } })).toBe(1);
+  await screenshot(owner.page, info, "f03-recovered-committed-review.png");
+});
+
+test("F03: an uncommitted failed closure keeps the draft and allows an explicit retry", async ({ actors }) => {
+  const { owner } = actors;
+  const f = await fixture();
+  const comment = marker("F03 not committed");
+  await draftReview(owner, f.id, comment);
+  const endpoint = `**/api/bookings/${f.id}/close`;
+  let posts = 0;
+  await owner.page.route(endpoint, (route) => { posts++; return route.abort("failed"); });
+  await owner.page.getByRole("button", { name: "Submit review and close booking", exact: true }).click();
+  await expect(owner.page.getByRole("dialog").getByRole("alert")).toContainText("The booking is not closed. Your draft is kept.");
+  await expect(owner.page.getByLabel("Your review")).toHaveValue(comment);
+  expect((await booking(f.id)).status).toBe("Confirmed");
+  expect((await booking(f.id)).review).toBeNull();
+  expect(posts).toBe(1);
+  await owner.page.unroute(endpoint);
+  await owner.page.getByRole("button", { name: "Submit review and close booking", exact: true }).click();
+  await expect(owner.page.getByRole("dialog")).toHaveCount(0);
+  expect((await booking(f.id)).review?.comment).toBe(comment);
+  expect(await db.review.count({ where: { booking_id: f.id } })).toBe(1);
+});
+
+test("F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery", async ({ actors }, info) => {
+  const { owner } = actors;
+  const f = await fixture();
+  const comment = marker("F03 unknown until check");
+  await draftReview(owner, f.id, comment);
+  const endpoint = `**/api/bookings/${f.id}`;
+  let posts = 0;
+  await owner.page.route(`${endpoint}/close`, async (route) => {
+    posts++; const committed = await route.fetch(); expect(committed.status()).toBe(200); await route.abort("failed");
+  });
+  await owner.page.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { message: "F03 read unavailable" } } }));
+  const submit = owner.page.getByRole("button", { name: "Submit review and close booking", exact: true });
+  await submit.click();
+  await expect(owner.page.getByRole("dialog").getByRole("alert")).toContainText("We could not confirm whether this booking was closed");
+  await expect(owner.page.getByLabel("Your review")).toHaveValue(comment);
+  await expect(submit).toBeDisabled();
+  await owner.page.getByRole("dialog").locator("form").evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
+  expect(posts).toBe(1);
+  await screenshot(owner.page, info, "f03-unconfirmed-keeps-draft.png");
+  await owner.page.unroute(endpoint);
+  await owner.page.getByRole("button", { name: "Check saved result", exact: true }).click();
+  await expect(owner.page.getByRole("dialog")).toHaveCount(0);
+  expect(posts).toBe(1);
+  expect((await booking(f.id)).status).toBe("Closed");
+  expect((await booking(f.id)).review?.comment).toBe(comment);
+  expect(await db.review.count({ where: { booking_id: f.id } })).toBe(1);
+  await owner.page.reload();
+  await expect(owner.page.getByText(comment, { exact: true })).toHaveCount(1);
 });

@@ -23,6 +23,10 @@ async function fixture(options: Options = {}) {
   const startsAt = options.startsAt ?? new Date(now - 7200000);
   const endsAt = options.endsAt ?? new Date(startsAt.getTime() + 3600000);
   const status = options.status ?? "Confirmed";
+  // Retain main's fixture while respecting Phong's actual snapshot revision and Payment_version_pair.
+  const revision = "quotation_version" in source && typeof source.quotation_version === "number" ? source.quotation_version : undefined;
+  const items = source.quotation.items.filter((item) => revision === undefined || ("version" in item && item.version === revision));
+  if (!items.length) throw new Error("The source booking has no quotation items for its booked revision.");
   return db.$transaction(async (tx) => {
     const request = await tx.serviceRequest.create({ data: {
       owner_id: source.request.owner_id, category_id: source.request.category_id, status: "Hired",
@@ -33,10 +37,13 @@ async function fixture(options: Options = {}) {
     const quote = await tx.quotation.create({ data: {
       request_id: request.request_id, listing_id: source.quotation.listing_id, currency: source.currency,
       status: "Accepted", sent_at: new Date(now - 86400000),
-      items: { create: source.quotation.items.map((item) => ({ item_type: item.item_type, unit: item.unit, quantity: item.quantity, unit_amount: item.unit_amount })) },
+      ...(revision === undefined ? {} : { version: revision }),
+      items: { create: items.map((item) => ({ item_type: item.item_type, unit: item.unit, quantity: item.quantity, unit_amount: item.unit_amount, ...(revision === undefined ? {} : { version: revision }) })) },
     } });
+    const quoteVersion = "version" in quote && typeof quote.version === "number" ? quote.version : undefined;
     const booking = await tx.booking.create({ data: {
       request_id: request.request_id, quotation_id: quote.quotation_id, starts_at: startsAt, ends_at: endsAt,
+      ...(quoteVersion === undefined ? {} : { quotation_version: quoteVersion }),
       status, agreed_amount: source.agreed_amount, currency: source.currency,
       confirmed_at: status === "PendingPayment" ? null : new Date(now - 86400000),
       completed_at: ["Completed", "Closed"].includes(status) ? new Date(now - 1000) : null,
@@ -44,6 +51,7 @@ async function fixture(options: Options = {}) {
     } });
     await tx.conversation.create({ data: { request_id: request.request_id, backer_id: source.quotation.listing.backer_id } });
     if (status !== "PendingPayment") await tx.payment.create({ data: {
+      ...(quoteVersion === undefined ? {} : { quotation_id: quote.quotation_id, quotation_version: quoteVersion }),
       booking_id: booking.booking_id, attempt_key: crypto.randomUUID(), amount: source.agreed_amount,
       currency: source.currency, status: "Succeeded", resolved_at: new Date(now - 86400000),
     } });
@@ -156,7 +164,8 @@ test("BR-07/UC-19/18: notice then cancellation then refund intake are three sepa
   await expect(dialog.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
   await dialog.getByRole("link", { name: "Report a dispute", exact: true }).click();
   await expect(actors.owner.page.getByLabel("Booking", { exact: true })).toHaveValue(f.id);
-  await expect(actors.owner.page.getByText(/BR-10: A Pet Owner may open a dispute within 2 days after job completion/)).toBeVisible();
+  await expect(actors.owner.page.getByText(/A Pet Owner may open a dispute within 2 days after job completion/)).toBeVisible();
+  await expect(actors.owner.page.getByText("BR-10:", { exact: false })).toHaveCount(0);
   const noticeTitle = marker("notice only");
   await actors.owner.page.getByLabel("Title", { exact: true }).fill(noticeTitle);
   await actors.owner.page.getByLabel("Reason and description").fill("Missing agreed care. Please consider this issue.");

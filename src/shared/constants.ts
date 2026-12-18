@@ -58,8 +58,5 @@ export const ENQUIRY = {
 } as const;
 export const GENERAL_ENQUIRY_TYPES = [ENQUIRY.General, ENQUIRY.Account, ENQUIRY.Booking, ENQUIRY.Listing] as const;
 
-/** UC-19 business rule: reporting period after job completion. */
-export const DISPUTE_WINDOW_DAYS = 2;
-
 export const PLATFORM_TIME_ZONE = "Asia/Ho_Chi_Minh";
 export const PLATFORM_UTC_OFFSET = "+07:00";

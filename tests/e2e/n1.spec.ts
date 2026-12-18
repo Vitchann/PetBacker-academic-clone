@@ -370,3 +370,108 @@ test("UC-32: private image is not served from a previous participant's browser c
   // Normal browser fetch, cache enabled: authorization must be checked again after the session ends.
   expect(await backer.page.evaluate(async (url) => (await fetch(url)).status, ref)).toBe(404);
 });
+
+test("F01: two synchronous Care Update submits persist one request and record", async ({ n1 }, info) => {
+  const { backer, bookingId } = n1;
+  await backer.page.goto(`/bookings/${bookingId}`);
+  await backer.page.getByRole("button", { name: "Post job update", exact: true }).click();
+  const body = marker("F01 one interaction");
+  await backer.page.getByLabel("How is the pet doing?").fill(body);
+  let release!: () => void;
+  const gate = new Promise<void>((done) => { release = done; });
+  let posts = 0;
+  await backer.page.route(`**/api${updatesPath(bookingId)}`, async (route) => { posts++; await gate; await route.continue(); });
+  try {
+    await backer.page.getByRole("dialog").locator("form").evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
+    await expect(backer.page.getByRole("button", { name: "Post update", exact: true })).toBeDisabled();
+    await backer.page.waitForTimeout(300);
+    release();
+    await expect(backer.page.getByRole("dialog")).toHaveCount(0);
+    await expect.poll(() => db.careUpdate.count({ where: { booking_id: bookingId, body } })).toBe(1);
+    expect(posts).toBe(1);
+    await shot(backer.page, info, "f01-single-care-update.png");
+  } finally { release(); }
+});
+
+test("F01: Care Update failure releases the synchronous lock and a retry can save", async ({ n1 }) => {
+  const { backer, bookingId } = n1;
+  await backer.page.goto(`/bookings/${bookingId}`);
+  await backer.page.getByRole("button", { name: "Post job update", exact: true }).click();
+  const body = marker("F01 retry");
+  await backer.page.getByLabel("How is the pet doing?").fill(body);
+  const endpoint = `**/api${updatesPath(bookingId)}`;
+  await backer.page.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { message: "F01 unavailable" } } }));
+  await backer.page.getByRole("button", { name: "Post update", exact: true }).click();
+  await expect(backer.page.getByRole("dialog").getByRole("alert")).toContainText("F01 unavailable");
+  await expect(backer.page.getByLabel("How is the pet doing?")).toHaveValue(body);
+  expect(await db.careUpdate.count({ where: { booking_id: bookingId, body } })).toBe(0);
+  await backer.page.unroute(endpoint);
+  await backer.page.getByRole("button", { name: "Post update", exact: true }).click();
+  await expect(backer.page.getByRole("dialog")).toHaveCount(0);
+  expect(await db.careUpdate.count({ where: { booking_id: bookingId, body } })).toBe(1);
+});
+
+for (const outcome of ["success", "failure"] as const) {
+  test(`F02: A ${outcome} response preserves a newer draft B`, async ({ n1 }, info) => {
+    const { owner, conversationId } = n1;
+    await owner.page.goto(`/messages/${conversationId}`);
+    const a = marker("F02 message A"), b = marker("F02 draft B");
+    const input = owner.page.getByRole("textbox", { name: "Message", exact: true });
+    let release!: () => void, captured!: () => void;
+    const gate = new Promise<void>((done) => { release = done; });
+    const ready = new Promise<void>((done) => { captured = done; });
+    const endpoint = `**/api${threadPath(conversationId)}`;
+    await owner.page.route(endpoint, async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      const response = outcome === "success" ? await route.fetch() : null;
+      captured(); await gate;
+      if (response) await route.fulfill({ response });
+      else await route.abort("failed");
+    });
+    try {
+      await input.fill(a);
+      await owner.page.getByRole("button", { name: "Send", exact: true }).click();
+      await ready;
+      await input.fill(b);
+      release();
+      await expect(owner.page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
+      await expect(input).toHaveValue(b);
+      expect(await db.message.count({ where: { conversation_id: conversationId, body: a } })).toBe(outcome === "success" ? 1 : 0);
+      if (outcome === "success") await expect(log(owner.page).getByText(a, { exact: true })).toHaveCount(1);
+      else await expect(owner.page.getByRole("region", { name: "Conversation with Linh Pham" }).getByRole("alert")).toContainText("could not reach the server");
+      await shot(owner.page, info, `f02-${outcome}-preserves-draft.png`);
+      await owner.page.unroute(endpoint);
+      await owner.page.getByRole("button", { name: "Send", exact: true }).click();
+      await expect(log(owner.page).getByText(b, { exact: true })).toHaveCount(1);
+      expect(await db.message.count({ where: { conversation_id: conversationId, body: b } })).toBe(1);
+    } finally { release(); }
+  });
+}
+
+test("F02: editing back to the same text is still a new draft", async ({ n1 }) => {
+  const { owner, conversationId } = n1;
+  await owner.page.goto(`/messages/${conversationId}`);
+  const input = owner.page.getByRole("textbox", { name: "Message", exact: true });
+  const text = marker("F02 same text new edit");
+  let release!: () => void, captured!: () => void;
+  const gate = new Promise<void>((done) => { release = done; });
+  const ready = new Promise<void>((done) => { captured = done; });
+  const endpoint = `**/api${threadPath(conversationId)}`;
+  await owner.page.route(endpoint, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const response = await route.fetch(); captured(); await gate; await route.fulfill({ response });
+  });
+  try {
+    await input.fill(text);
+    await owner.page.getByRole("button", { name: "Send", exact: true }).click();
+    await ready;
+    await input.fill("Another draft"); await input.fill(text);
+    release();
+    await expect(owner.page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
+    await expect(input).toHaveValue(text);
+    await owner.page.unroute(endpoint);
+    await owner.page.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(log(owner.page).getByText(text, { exact: true })).toHaveCount(2);
+    expect(await db.message.count({ where: { conversation_id: conversationId, body: text } })).toBe(2);
+  } finally { release(); }
+});

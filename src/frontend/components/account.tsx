@@ -92,7 +92,7 @@ export type EnquiryKind = "general" | "refund" | "dispute";
 const INTRO: Record<EnquiryKind, string> = {
   general: "Tell us what you need help with.",
   refund: "Give the reason for your refund request. This prototype records the request. It does not decide refunds or move money.",
-  dispute: "BR-10: A Pet Owner may open a dispute within 2 days after job completion. This is not a deadline for investigation or receiving a refund. Reporting a dispute does not cancel the booking or decide a refund.",
+  dispute: "A Pet Owner may open a dispute within 2 days after job completion. This is not a deadline for investigation or receiving a refund. Reporting a dispute does not cancel the booking or decide a refund.",
 };
 
 /** UC-18, UC-19 and UC-21 */
@@ -111,7 +111,7 @@ export function EnquiryForm({ kind, bookings, bookingId: preset }: { kind: Enqui
   const [photoBusy, setPhotoBusy] = useState(false);
 
   if (kind !== "general" && !options.length) {
-    return <Notice>{kind === "dispute" ? "No booking is available for this intake. BR-10: A Pet Owner may open a dispute within 2 days after job completion." : "You have no paid bookings to request a refund for."}</Notice>;
+    return <Notice>{kind === "dispute" ? "No booking is available for this intake. A Pet Owner may open a dispute within 2 days after job completion." : "You have no paid bookings to request a refund for."}</Notice>;
   }
   return (
     <Card className="p-5 sm:p-6">

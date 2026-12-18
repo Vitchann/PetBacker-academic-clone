@@ -1,0 +1,175 @@
+{
+  "recordedAt": "2026-12-18T16:39:55.072Z",
+  "runtimeBase": "c23a6bd1d4436ea671af839dfa30875793937c3e",
+  "verification": "W2 source hashes match the isolated integration snapshot and are rechecked before commit. Test reports are separate invocations, never one aggregated run.",
+  "reproductionBeforeFix": {
+    "runtime": "c23a6bd1d4436ea671af839dfa30875793937c3e",
+    "n1Failed": 2,
+    "n2Failed": 1,
+    "observations": {
+      "F01": "Two CareUpdate records persisted for one synchronous double submit.",
+      "F02": "A successful response cleared the newer draft B.",
+      "F03": "The database was Closed with one Review while the old dialog remained open after losing the response."
+    }
+  },
+  "standalone": {
+    "database": "localhost:55432/petbacker_w2_review_test",
+    "n1": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:21:19.064Z",
+      "durationMs": 108496
+    },
+    "n2": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:23:08.862Z",
+      "durationMs": 76132
+    },
+    "n3": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:24:26.932Z",
+      "durationMs": 77957
+    },
+    "unit": {
+      "passed": 71,
+      "failed": 0
+    },
+    "build": 0,
+    "typecheck": 0,
+    "lint": 0
+  },
+  "integration": {
+    "commit": "7f4777f1d0514e5d24bbc836b92a697c8eb86e35",
+    "buildSnapshot": "7f4777f1d0514e5d24bbc836b92a697c8eb86e35",
+    "buildToTestDiff": "none",
+    "latestMainVerified": "f7fda25718623cecae447cdcfe448a793051ac02",
+    "mergeOrder": [
+      "6d2b24cf143c006b16bf8e8eaba5670e776fe26f",
+      "27b769d71824a4080d62b22c1933a2dd0d7f8f9c",
+      "156d5c6d18a6cf76f3e7ed4551fe678835f3ff80",
+      "c23a6bd1d4436ea671af839dfa30875793937c3e",
+      "b1d82b3f13a17fbdaeffcf9e3b49e229473b1e7d",
+      "075baf60a0d47c64a8c4e20cb836554ba50193d2",
+      "f7fda25718623cecae447cdcfe448a793051ac02"
+    ],
+    "database": "localhost:55432/petbacker_w2_contract_test",
+    "n1": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:35:36.188Z",
+      "durationMs": 94835
+    },
+    "n2": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:37:12.930Z",
+      "durationMs": 65698
+    },
+    "n3": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:38:19.874Z",
+      "durationMs": 58390
+    },
+    "paymentVersion": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "startedAt": "2026-12-18T16:39:19.517Z",
+      "durationMs": 15275
+    },
+    "unit": {
+      "passed": 79,
+      "failed": 0
+    },
+    "build": 0,
+    "typecheck": 0,
+    "lint": 0
+  },
+  "migrations": [
+    {
+      "migration_name": "20261216000000_init",
+      "checksum": "876a61c3494600c59bcb7fcf86de58211cfa55b72937aa5f23e577a1f1b5dd59"
+    },
+    {
+      "migration_name": "20261218000000_quotation_versions",
+      "checksum": "d8e7dfefc0252ae49b6ea8f53d78895495d5330e70530eccdea8742cca1706e4"
+    },
+    {
+      "migration_name": "20261218010000_pet_profile",
+      "checksum": "46102b691956d0eaad9cf45bd30bdcda5ae84c4b48d62b3747ed7e87febc867d"
+    }
+  ],
+  "fixtureContract": {
+    "n2SnapshotsVerified": 21,
+    "n3SnapshotsVerified": 23,
+    "snapshotPairsMatch": true,
+    "missingPairRejectedBy": "Payment_version_pair",
+    "negativeProbeRolledBack": true,
+    "petProfileNullableColumnsVerified": [
+      "behavior",
+      "birthdate",
+      "clinic",
+      "health",
+      "sex"
+    ],
+    "payHelperUsesViewedQuotationVersion": true,
+    "directPayCallsInW2Suites": 0
+  },
+  "configGuard": [
+    {
+      "target": "non-local _test",
+      "rejected": true,
+      "exitCode": 1
+    },
+    {
+      "target": "local without _test suffix",
+      "rejected": true,
+      "exitCode": 1
+    }
+  ],
+  "demoUnchanged": {
+    "base": {
+      "tables": 28,
+      "unchanged": true,
+      "measurementSha256": "909fd03f8ffd1836f0b0fd5b79ae46733b2c335322dcfc91186e3565ab9d8e46"
+    },
+    "integration": {
+      "tables": 28,
+      "unchanged": true,
+      "measurementSha256": "909fd03f8ffd1836f0b0fd5b79ae46733b2c335322dcfc91186e3565ab9d8e46"
+    }
+  },
+  "w2TextSha256": {
+    "src/frontend/components/booking-actions.tsx": "505550fb698e739634a24136bbc1ad1f3f878b1fe3c89fd04b22aa84cca78ef2",
+    "src/frontend/components/messages.tsx": "010e6e7d26cd11eeeda908e75140ca11704cce8b339f953df54339d268af5c49",
+    "src/frontend/components/booking-completion.tsx": "25dc2701b4473188bf8c0d1c02b0e62d36a8c77ea4fdd93f7db4850109d09f92",
+    "src/frontend/components/account.tsx": "cf610aba101c2793e28ee546edae3af2270159b1bc064717b866e26a9220c406",
+    "src/app/support/page.tsx": "b35c902190fbada2895eb1fa14451fc31241090719a77cb063f31173dcf6bff9",
+    "src/shared/constants.ts": "6e2d7f87af017a88c2582d2ec0367df6d17a052d56aa18cd0575765ebb8fbd80",
+    "tests/e2e/n1.spec.ts": "8e80963ee5a5cdae8c594c641ec3b8b4bf242ea83b406423eefd296a79385eff",
+    "tests/e2e/n2.spec.ts": "d31c1babf458b79af964323c79d61c2350e58a207ef8ad7cdf7b2de0e444f89a",
+    "tests/e2e/n3.spec.ts": "15448da0e56474fe5edcc2c56d5b4b1933a4989cfc399c02d0d3decb3d969faa",
+    "playwright.w2.config.ts": "2dd4ce68f5f69f634b7ae653cd9ddaaf6fed61ceba5fca6ced1cf93be992193a"
+  },
+  "unchangedDecisions": [
+    "BR-10 display only, no deadline enforcement",
+    "Care Update starts_at <= now < ends_at",
+    "Quotation rollback/version behavior remains owned by Phong/W4"
+  ]
+}

@@ -154,6 +154,7 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const submitting = useRef(false);
   return (
     <Dialog open={open} onClose={onClose} title="Job update">
       <form
@@ -161,8 +162,9 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (uploading || pending) return;
-          run(
+          if (uploading || submitting.current) return;
+          submitting.current = true;
+          void run(
             () => api("POST", `/bookings/${bookingId}/updates`, { body, mediaRef: photos[0] ?? null }),
             () => {
               toast(`Update posted for ${ownerName}`);
@@ -172,7 +174,7 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
               onPosted?.();
               router.refresh();
             },
-          );
+          ).finally(() => { submitting.current = false; });
         }}
       >
         {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
