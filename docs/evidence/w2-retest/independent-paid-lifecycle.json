@@ -1,0 +1,13 @@
+{
+  "bookingId": "37e38bf3-51c7-4110-8c2d-9ca3076aef20",
+  "status": "Closed",
+  "review": {
+    "review_id": "1e038333-878e-4c31-b591-831b18dfd7da",
+    "booking_id": "37e38bf3-51c7-4110-8c2d-9ca3076aef20",
+    "rating": 1,
+    "comment": null,
+    "created_at": "2026-12-18T20:30:34.933Z"
+  },
+  "owner": "6cca88d6-48ec-4b8b-a327-1df27228566b",
+  "backer": "06ccf13f-27de-47b9-b3b4-5f9be620f0ec"
+}
