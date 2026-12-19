@@ -5,21 +5,22 @@ import { getCurrentUser } from "@/backend/auth";
 import { getListing } from "@/backend/services/listings";
 import { FavoriteButton, Gallery, ShareButton } from "@/frontend/components/discovery";
 import { ReviewList } from "@/frontend/components/reviews";
-import { Avatar, Card, LinkButton, Notice, Rating } from "@/frontend/components/ui";
+import { Avatar, Card, LinkButton, Notice, Rating, buttonClass } from "@/frontend/components/ui";
 import { formatMoney } from "@/shared/money";
 import { loadOr404 } from "../../_lib/page";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ preview?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   return { title: (await loadOr404(id, () => getListing(id, null)).catch(() => null))?.title ?? "Service" };
 }
 
-export default async function ServicePage({ params }: Props) {
+export default async function ServicePage({ params, searchParams }: Props) {
   const { id } = await params;
   const user = await getCurrentUser();
   const l = await loadOr404(id, () => getListing(id, user));
+  const preview = l.isOwn && l.status !== "Closed" && (await searchParams).preview === "1";
   const accepting = l.status === "Listed" || l.status === "Hidden";
   const rate = l.rates[0];
   const species = [...new Set(l.petPolicies.map((p) => p.species))];
@@ -32,7 +33,9 @@ export default async function ServicePage({ params }: Props) {
     ["Outdoor space", l.care.outdoorSpace],
     ["Emergency transport", l.care.emergencyTransport === null ? null : l.care.emergencyTransport ? "Available" : "Not available"],
   ].filter((c): c is [string, string] => Boolean(c[1]));
-  const contact = l.isOwn ? (
+  const contact = preview && accepting ? (
+    <button type="button" disabled className={buttonClass({ size: "lg" }, "w-full")}>Contact Now</button>
+  ) : l.isOwn && !preview ? (
     <LinkButton href={l.status === "Closed" ? "/listings" : `/listings/${id}/edit`} size="lg" className="w-full">
       Manage your listing
     </LinkButton>
@@ -52,6 +55,7 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <div className="shell py-6 md:py-9">
+      {preview && <Notice className="mb-5">Public preview. Saving and contacting are disabled for your own listing.</Notice>}
       {l.status !== "Listed" && (
         <Notice tone="warn" className="mb-5">
           This listing is {l.status.toLowerCase()} and does not appear in search results.
@@ -71,6 +75,7 @@ export default async function ServicePage({ params }: Props) {
               <Rating {...l.rating} className="mt-2" />
             </div>
             <div className="flex gap-2">
+              {preview && <button type="button" disabled className={buttonClass({ variant: "outline", size: "sm" })}>Save</button>}
               {!l.isOwn && <FavoriteButton listingId={id} initial={l.favorite} signedIn={Boolean(user)} />}
               <ShareButton listingId={id} title={l.title} />
             </div>
@@ -153,7 +158,7 @@ export default async function ServicePage({ params }: Props) {
           <Card className="sticky top-24 space-y-4 p-6">
             {price}
             {contact}
-            {!l.isOwn && accepting && <p className="text-sm text-muted">Tell {l.backerName} about your dates and pets. Sending a request is free, and you pay only when you book.</p>}
+            {(!l.isOwn || preview) && accepting && <p className="text-sm text-muted">Tell {l.backerName} about your dates and pets. Sending a request is free, and you pay only when you book.</p>}
           </Card>
         </aside>
       </div>

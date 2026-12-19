@@ -226,7 +226,7 @@ Phần này ghi lại những chỗ báo cáo không nói, nói khác nhau, ho�
 | UC-33 cho Backer đánh giá chủ nuôi, nhưng Bảng 3.6-6 nói đánh giá này nằm ngoài mô hình lưu trữ | Không làm phần đánh giá chủ nuôi |
 | STD-02 vẽ "Report issue" dẫn thẳng đến Cancelled, trong khi BR-07 yêu cầu báo tranh chấp trước rồi mới hủy | Báo tranh chấp **không** đổi trạng thái booking; hủy là thao tác riêng sau đó |
 | UC-24 nói đóng bài đăng sẽ xóa vĩnh viễn, R-08 yêu cầu giữ lịch sử giao dịch | Bài đăng biến mất khỏi trang công khai, lịch sử vẫn còn |
-| BR-05 cho sửa báo giá trước khi thuê, mục 3.6 nói các dòng báo giá cố định khi booking đã tham chiếu | Khóa báo giá từ lúc chủ nuôi bắt đầu thanh toán |
+| BR-05 cho sửa báo giá trước khi thuê, mục 3.6 nói các dòng báo giá cố định khi booking đã tham chiếu | Theo W5, Backer được sửa đến khi Hired nếu request còn hiệu lực. Mỗi lần trả giữ phiên bản báo giá, số tiền và tiền tệ đã xác nhận. Xem [hướng dẫn nâng cấp W3](docs/W3.md). |
 | Danh mục hình đánh số 3.2-1 đến 3.2-3, nội dung có 3.2-1 đến 3.2-7 | README dùng số trong nội dung |
 | Đoạn kết Bảng 4.1 nói 11 tác vụ đã xác minh, bảng chỉ có 9 dòng Passed và 4 dòng Not executed | Dùng số liệu trong bảng |
 
@@ -410,7 +410,7 @@ Số trang là số trang của [file PDF báo cáo](docs/report.pdf.pdf). Nếu
 | **3.2-3** UC-14 Book Service and Pay | 68 | Owner: mở request có 2 báo giá, **Book it**, thử lần lượt Payment fails, Result stays unresolved, Payment succeeds | Chỉ thanh toán thành công mới chuyển sang Hired |
 | **3.2-4** UC-15 Close Booking and Review | 70 | Owner: mở booking *Completed* với Bao Do, **Review sitter and close booking**, **Confirm closure**, chấm sao | Đóng và đánh giá được lưu cùng lúc |
 | **3.2-5** UC-17 Cancel Booking | 74 | Owner: booking *Scheduled* thì hủy ngay; booking *In service* thì chọn lý do tranh chấp | Nhánh tranh chấp bị chặn cho tới khi báo tranh chấp |
-| **3.2-6** UC-30 Send and Manage Quotation | 95 | Backer: **Jobs**, mở việc *Available*, **I am interested**, nhập giá, **Send quote**, sau đó **Edit quote** | Quan tâm chưa phải là báo giá; báo giá sửa được trước khi bị thanh toán |
+| **3.2-6** UC-30 Send and Manage Quotation | 95 | Backer: **Jobs**, mở việc *Available*, **I am interested**, nhập giá, **Send quote**, sau đó **Edit quote** | Quan tâm chưa phải là báo giá; báo giá sửa được khi request còn Submitted, kể cả trong lúc chờ đối soát |
 | **3.2-7** UC-33 Complete Job | 99 | Backer: mở booking *In service*, **Complete job**, **The service is finished** | Chưa tới giờ bắt đầu thì không hoàn thành được |
 
 ### Sequence diagram

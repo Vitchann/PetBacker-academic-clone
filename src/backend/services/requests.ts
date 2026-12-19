@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { DomainError } from "@/shared/errors";
+import { listingProblem } from "@/shared/matching";
 import { quotationTotal } from "@/shared/money";
 import { dateProblems, requestProblems } from "@/shared/request-rules";
 import { requestMilestone, transition } from "@/shared/state";
@@ -74,6 +75,7 @@ export async function getQuotations(user: SessionUser, requestId: string) {
   const conversations = await db.conversation.findMany({ where: { request_id: requestId } });
   return Promise.all(
     rows.map(async (q) => {
+      const items = q.items.filter((i) => i.version === q.version);
       const rating = await db.review.aggregate({
         where: { booking: { quotation: { listing: { backer_id: q.listing.backer_id, display_status: { not: "Closed" } } } } },
         _avg: { rating: true },
@@ -84,8 +86,9 @@ export async function getQuotations(user: SessionUser, requestId: string) {
         status: q.status,
         currency: q.currency,
         sentAt: q.sent_at,
-        total: quotationTotal(q.items, q.currency),
-        items: q.items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
+        version: q.version,
+        total: quotationTotal(items, q.currency),
+        items: items.map((i) => ({ id: i.quote_item_id, itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
         listing: { id: q.listing_id, title: q.listing.title, photo: q.listing.media[0]?.object_ref ?? null, status: q.listing.display_status },
         backer: { id: q.listing.backer_id, name: q.listing.backer.user.display_name },
         rating: { average: rating._avg.rating ?? 0, count: rating._count },
@@ -99,10 +102,11 @@ export type OwnerQuotation = Awaited<ReturnType<typeof getQuotations>>[number];
 // ── UC-10 Prepare ──
 
 async function assertTarget(t: Tx, user: SessionUser, listingId: string, category: string) {
-  const listing = await t.serviceListing.findUnique({ where: { listing_id: listingId }, include: { category: true } });
+  const listing = await t.serviceListing.findUnique({ where: { listing_id: listingId }, include: { category: true, pet_policies: true } });
   if (!listing || !["Listed", "Hidden"].includes(listing.display_status)) throw new DomainError("RULE", "This listing is not accepting requests right now.");
   if (listing.backer_id === user.id) throw new DomainError("RULE", "You cannot send a request to your own listing.");
   if (listing.category.name !== category) throw new DomainError("RULE", "The selected listing does not offer this service type.");
+  return listing;
 }
 
 async function assertOwnPets(t: Tx, user: SessionUser, petIds: string[]) {
@@ -175,7 +179,9 @@ export async function submitRequest(user: SessionUser, id: string) {
     if (problem) throw new DomainError("VALIDATION", Object.values(problem.fields)[0], problem.fields);
     await assertOwnPets(t, user, petIds);
     if (r.target_listing) {
-      await assertTarget(t, user, r.target_listing.listing_id, r.category.name);
+      const listing = await assertTarget(t, user, r.target_listing.listing_id, r.category.name);
+      const reason = listingProblem(listing, r);
+      if (reason) throw new DomainError("RULE", reason);
       // Directed to the selected Backer: both can talk about it straight away.
       await t.conversation.create({ data: { request_id: id, backer_id: r.target_listing.backer_id } });
     }

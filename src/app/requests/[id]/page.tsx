@@ -114,6 +114,7 @@ function QuoteCard({ q, open }: { q: OwnerQuotation; open: boolean }) {
               )}
             </p>
             <Rating {...q.rating} />
+            <span className="text-sm text-muted">Quote v{q.version}</span>
           </div>
         </div>
         <p className="text-2xl font-extrabold whitespace-nowrap">{formatMoney(q.total, q.currency)}</p>
@@ -126,7 +127,7 @@ function QuoteCard({ q, open }: { q: OwnerQuotation; open: boolean }) {
       </details>
       <div className="mt-4 flex flex-wrap gap-3">
         {open && (
-          <LinkButton href={`/quotations/${q.id}/book`} className="flex-1 sm:flex-none">
+          <LinkButton href={`/quotations/${q.id}/book?version=${q.version}`} className="flex-1 sm:flex-none">
             Book it
           </LinkButton>
         )}

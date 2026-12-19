@@ -399,7 +399,7 @@ export function OwnListingCard({ listing: l }: { listing: ListingDto }) {
         <div className="grid gap-2.5">
           <ShareButton listingId={l.id} title={l.title} className="w-full !min-h-11" />
           <ShareButton listingId={l.id} title={l.title} recommend className="w-full !min-h-11" />
-          <Link href={`/services/${l.id}`} target="_blank" className={buttonClass({ variant: "outline" })}>
+          <Link href={`/services/${l.id}?preview=1`} target="_blank" className={buttonClass({ variant: "outline" })}>
             Preview web listing
           </Link>
           {AVAILABLE[l.status].map((a) => (

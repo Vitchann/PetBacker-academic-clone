@@ -21,7 +21,8 @@ export default defineConfig({
   webServer: {
     command: `npx tsx tests/e2e/prepare-db.ts && npx next start -p ${PORT}`,
     url: `${baseURL}/login`,
-    timeout: 120_000,
+    // Includes migration, seeding and the cold Next.js start on Windows.
+    timeout: 300_000,
     reuseExistingServer: false,
     env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? "", APP_URL: baseURL },
   },

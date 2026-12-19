@@ -211,7 +211,7 @@ async function main() {
       status: "Hired", submitted: new Date(o.paid.getTime() - 5 * 3_600_000), notes: o.notes, pickup: o.pickup,
     });
     const q = await quote(r.request_id, o.listing, o.items, new Date(o.paid.getTime() - 3 * 3_600_000), "Accepted");
-    const money = { amount: q.total, currency: "VND" };
+    const money = { amount: q.total, currency: "VND", quotation_id: q.id, quotation_version: 1 };
     const key = () => `seed-attempt-${String(++attempt).padStart(4, "0")}`;
     const before = new Date(o.paid.getTime() - 4 * 60_000);
     const b = await db.booking.create({

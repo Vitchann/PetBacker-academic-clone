@@ -118,13 +118,13 @@ test("UC-22 to UC-27: a new Backer creates, edits, pauses and closes a listing",
   await expect(page.getByText("Enter an amount.")).toBeVisible();
   await page.getByLabel("Price").fill("120000");
   await next.click();
-  await page.locator("#petPhotos").setInputFiles(["public/demo/kitten.jpg", "public/demo/cat-white.jpg"]);
+  await page.locator("#petPhotos").setInputFiles(["public/demo/kitten.jpg", "public/demo/cat-white.jpg"], { timeout: 30_000 });
   await expect(page.getByText("You have 2.")).toBeVisible();
   await next.click();
   await expect(page.getByText("Add at least 3 photos of yourself or pets.")).toBeVisible();
-  await page.locator("#petPhotos").setInputFiles("public/demo/cat-orange.jpg");
+  await page.locator("#petPhotos").setInputFiles("public/demo/cat-orange.jpg", { timeout: 30_000 });
   await expect(page.getByText("You have 3.")).toBeVisible();
-  await page.locator("#placePhotos").setInputFiles("public/demo/room-chair.jpg");
+  await page.locator("#placePhotos").setInputFiles("public/demo/room-chair.jpg", { timeout: 30_000 });
   await expect(page.getByText("You have 1.")).toBeVisible();
   await next.click();
   await page.getByLabel("Public location").fill("District 7, Ho Chi Minh City");

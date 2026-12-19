@@ -52,35 +52,31 @@ export function JobsBoard({ jobs, hasListing }: { jobs: JobDto[]; hasListing: bo
         </Button>
       </div>
 
+      <div role="tablist" aria-label="Job status" className="mb-5 flex overflow-x-auto border-b border-line">
+        {TABS.map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx("min-h-11 shrink-0 border-b-3 px-3 font-semibold sm:px-4", tab === t ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink")}>
+            {t} <span className="text-sm font-normal">{jobs.filter((j) => inTab(j, t)).length}</span>
+          </button>
+        ))}
+      </div>
       {calendar ? (
-        <JobCalendar jobs={jobs.filter((j) => j.bookingId && j.stage !== "past")} />
+        <JobCalendar jobs={shown} />
+      ) : shown.length ? (
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {shown.map((j) => (
+            <li key={j.requestId}>
+              <JobCard job={j} />
+            </li>
+          ))}
+        </ul>
       ) : (
-        <>
-          <div role="tablist" aria-label="Job status" className="mb-5 flex overflow-x-auto border-b border-line">
-            {TABS.map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx("min-h-11 shrink-0 border-b-3 px-3 font-semibold sm:px-4", tab === t ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink")}>
-                {t} <span className="text-sm font-normal">{jobs.filter((j) => inTab(j, t)).length}</span>
-              </button>
-            ))}
-          </div>
-          {shown.length ? (
-            <ul className="grid gap-4 lg:grid-cols-2">
-              {shown.map((j) => (
-                <li key={j.requestId}>
-                  <JobCard job={j} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              icon={BriefcaseBusiness}
-              title={q ? "No jobs match your search" : hasListing ? "Nothing here yet" : "Create a listing to receive jobs"}
-              action={!hasListing && <LinkButton href="/listings/new">Create a listing</LinkButton>}
-            >
-              {q ? "Try another name, service or place." : hasListing ? EMPTY[tab] : "Requests are matched to your listing's service, location and accepted pets."}
-            </EmptyState>
-          )}
-        </>
+        <EmptyState
+          icon={BriefcaseBusiness}
+          title={q ? "No jobs match your search" : hasListing ? "Nothing here yet" : "Create a listing to receive jobs"}
+          action={!hasListing && <LinkButton href="/listings/new">Create a listing</LinkButton>}
+        >
+          {q ? "Try another name, service or place." : hasListing ? EMPTY[tab] : "Requests are matched to your listing's service, location and accepted pets."}
+        </EmptyState>
       )}
     </>
   );
@@ -132,7 +128,11 @@ function JobCalendar({ jobs }: { jobs: JobDto[] }) {
   const lead = (first.getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const onDay = (k: string) => jobs.filter((j) => dayKey(j.startsAt) <= k && dayKey(j.endsAt) >= k);
-  const shift = (n: number) => setMonth(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7));
+  const shift = (n: number) => {
+    const firstDay = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10);
+    setMonth(firstDay.slice(0, 7));
+    setSelected(firstDay);
+  };
   const chosen = onDay(selected);
 
   return (
@@ -191,7 +191,7 @@ function JobCalendar({ jobs }: { jobs: JobDto[] }) {
             ))}
           </ul>
         ) : (
-          <p className="text-muted">No hired jobs on this day.</p>
+          <p className="text-muted">No matching jobs on this day.</p>
         )}
       </section>
     </div>
@@ -279,6 +279,7 @@ export function JobResponse({ job }: { job: JobDetail }) {
       <Card className="p-5 sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg">Your quote</h2>
+          <span className="text-sm text-muted">v{q.version}</span>
           <StatusBadge status={job.label} />
         </div>
         {formError(error, fields)}
@@ -322,7 +323,6 @@ export function JobResponse({ job }: { job: JobDetail }) {
                 </Button>
               )}
             </div>
-            {!q.editable && job.requestStatus === "Submitted" && <p className="mt-3 text-sm text-muted">The owner has started paying for this quote, so its items are fixed.</p>}
             {job.label === "Hired another Backer" && <p className="mt-3 text-sm text-muted">The owner chose another Backer for this request.</p>}
           </>
         )}
@@ -335,11 +335,6 @@ export function JobResponse({ job }: { job: JobDetail }) {
   return (
     <>
       {formError(error, fields)}
-      {job.listings[0]?.concerns.map((c) => (
-        <Notice key={c} tone="warn" className="mb-4">
-          {c}
-        </Notice>
-      ))}
       <div className="sticky bottom-20 grid grid-cols-[1fr_2fr] gap-3 rounded-2xl border border-line bg-white p-3 shadow-raised md:bottom-4">
         <Button variant="danger" size="lg" className="!px-3 uppercase" disabled={pending} onClick={() => setDeclining(true)}>
           Decline
