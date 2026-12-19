@@ -121,7 +121,10 @@ UC-08
 }
 ```
 
-- Bắt buộc: `name`, `species`. Tối đa 6 ảnh, mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
+- Bắt buộc: `name`, `species`. POST cần 1–6 ảnh; PUT vẫn cho hồ sơ cũ thiếu ảnh sửa được (0–6 ảnh). Mỗi ảnh là `ref` lấy từ [`POST /media`](#ảnh).
+- `name` trim, 1–80 ký tự; `breed` trim, tối đa 80, bỏ qua/rỗng thành null. `weightBand` phải thuộc danh sách bên dưới hoặc null. Các ref ảnh không được rỗng hoặc lặp.
+- Body nhận thêm `sex` (Male/Female/null), `birthdate` (ngày thật YYYY-MM-DD không sau hôm nay giờ Việt Nam), `clinic` (≤160), `health` và `behavior` (mỗi trường ≤1.000), đều nullable. Text trim, chuỗi trắng thành null. POST bỏ khóa mới lưu null; PUT **bỏ khóa giữ cũ, null xóa**. GET list/detail Owner trả cùng tên, birthdate date-only. Xem [Pet contract](W1_PET_PROFILE_CONTRACT.md); migration Phong `20261218010000_pet_profile` đã tích hợp từ `156d5c6`.
+- Field không biết hoặc do server quản lý trả 400, không silently bỏ qua. Clinic/health/behavior chỉ có trong DTO Owner, không xuất qua petDto dùng chung Jobs/Request/Booking. Quyền owner và lỗi `400 VALIDATION` cùng `error.fields` giữ nguyên.
 - `archived: true` nghĩa là thú cưng từng có trong yêu cầu đã gửi, nên được ẩn đi thay vì xóa hẳn.
 
 ## Bài đăng dịch vụ
@@ -200,6 +203,8 @@ UC-09
 | PUT | `/favorites/{listingId}` | 🔒 | `{ favorite: true }` |
 | DELETE | `/favorites/{listingId}` | 🔒 | `{ favorite: false }` |
 
+PUT/DELETE idempotent theo cặp user từ phiên và listing: PUT lặp không tạo thêm bản ghi, DELETE khi chưa lưu vẫn thành công. Trạng thái Saved/My Favorites lấy từ DB sau khi refresh; UI không xác nhận lưu khi API lỗi. Hidden vẫn xem được qua link/Favorites, hiện không nhận request mới và cho gỡ lưu. Không có Contact Now; không tạo/PATCH/Submit request đích mới. Hidden vẫn nhận job chung phù hợp theo module Jobs hiện có.
+
 ## Yêu cầu dịch vụ
 
 UC-10, UC-11, UC-16 · SEQ-01, SEQ-05 · STD-01
@@ -230,7 +235,13 @@ UC-10, UC-11, UC-16 · SEQ-01, SEQ-05 · STD-01
 - Bản nháp được phép thiếu dữ liệu. Khi gửi thì cần đủ ngày, địa điểm, ít nhất một thú cưng và lựa chọn đưa đón. Ghi chú không bắt buộc (BR-02).
 - Có `targetListingId` thì chỉ Backer đó nhận được. Không có thì mọi Backer phù hợp đều thấy.
 - `category` và `targetListingId` cố định sau khi tạo nháp.
+- PATCH khác category/recipient trả 400; không đổi luồng ngầm. Ngày giờ dùng ISO 8601 có múi giờ; omitted giữ giá trị cũ, null xóa mốc trong Draft. PATCH một mốc ghép với mốc đang lưu dưới khóa request để kiểm tra thứ tự. Location trống và pickupRequired null được phép ở Draft; null pickup khác false (đã chọn Không). Submit vẫn bắt buộc đủ ngày, nơi, pet và câu trả lời pickup.
+- Wizard tự lưu sau 600 ms ngừng nhập và khi chuyển bước/Save and exit; chỉ hiện Saved sau xác nhận API. Các lần lưu chạy tuần tự, bản nhập mới chờ lần lưu kế tiếp, lỗi giữ input và cho Retry. Không lưu dữ liệu request trong localStorage hoặc URL; URL chỉ chứa draft ID để mở lại theo Owner.
+- Submit của wizard gửi `{ expectedReview }`, chuỗi snapshot nghiệp vụ theo `requestReview` (không phải quotation/payment version). Server so sánh lại sau khóa request trong transaction; lệch trả 409 CONFLICT, giữ Draft, không tạo hội thoại/booking. Body trống vẫn được hỗ trợ cho client API hiện có; dữ liệu và quyền luôn được kiểm tra lại phía server. Submit lặp/concurrent chỉ một lần thành công, các lần sau trả 409. Khi mất phản hồi, UI GET đúng request ID để xác minh; nếu chưa đọc được trạng thái thì khóa chỉnh sửa và cho Check submission, không tạo draft thay thế.
+- Theo bàn giao Phong mục 2: chỉ Listed nhận request đích mới. POST có target, PATCH nháp đích và Submit khóa listing rồi đọc lại trạng thái trong transaction; request hiện có khóa request trước listing. Hidden/Paused/Closed/đích mất trả 422 RULE, `error.fields.targetListingId`; giữ Draft, không tạo hội thoại, không tự chuyển sang general. PATCH đọc đích đã lưu, không dùng đích client gửi để vượt kiểm tra. Request đã Submitted trước Hide giữ nguyên.
 - Đã *Hired* thì không hủy yêu cầu được nữa, phải hủy booking.
+
+W1 T16: cancel kiểm tra Owner, request state và payment Pending/Succeeded dưới cùng request-row lock/transaction. Pending trả 422 RULE; Hired/đã có Succeeded trả 409; Draft/repeat Cancelled không được hủy lại. Không đổi lịch sử quote/pet/conversation/payment. UI confirmation có request reference và khóa submit đồng bộ. Nếu POST lỗi/mất phản hồi, GET đúng request để xác minh; chỉ retry khi xác nhận Submitted còn đủ điều kiện. Nếu chưa đọc được kết quả, chỉ Check request status; nếu có booking thì đọc API booking hiện có để xác minh paid/pending. Trang request hiển thị amount/currency đang Pending và dẫn Check payment result vào checkout hiện có, không tự reconcile/hoàn tiền. Ngày 19/12 đã tích hợp source version/payment snapshot Phong 27b769d theo contract Việt xác nhận: quote đổi trong lúc Pending vẫn chặn hủy; reconcile success dẫn booking/Hired và giữ snapshot đã trả, failure kiểm tra lại điều kiện hủy. Cancel/reconcile concurrent được kiểm thử trên DB test thật, không xuất hiện Cancelled + Succeeded. Chưa nghiệm thu toàn bộ W1–W4.
 
 ## Việc và báo giá
 
@@ -263,6 +274,10 @@ UC-12, UC-29, UC-30, UC-31 · SEQ-02
 - Đã gửi báo giá thì không từ chối việc được nữa.
 
 > Hiện chưa có endpoint riêng để chủ nuôi lấy danh sách báo giá. Trang `/requests/[id]` đọc trực tiếp từ server. Nếu làm ứng dụng di động thì cần bổ sung `GET /requests/{requestId}/quotations`.
+
+W1 T14: `getQuotations` chỉ đọc báo giá khác Draft của request thuộc Owner, kèm đúng listing/Backer/rating/conversation. DTO trả `version` thật và chỉ các items có cùng version hiện hành; `items[].lineTotal` và `total` tính tại server bằng money helpers cùng currency. Status Sent/Accepted và Quote vN hiển thị riêng; Book it dùng `/quotations/{id}/book?version={version}`, không dùng vị trí thẻ. Chỉ mở checkout không tạo Booking hoặc ghi Hired.
+
+W1 T15: trang request đọc lại dữ liệu khi quay về/hiện lại tab hoặc Refresh quotes. Checkout đọc quotationId/version/items/total/currency từ server. Query version cũ hiện cảnh báo; payment version hoặc amount cũ trả 409 kể cả tổng không đổi, Review latest charges tải bản mới và bỏ consent bằng key version. Phải chọn phương thức và đồng ý bản mới trước trả tiếp. Hành vi được kiểm chứng trên bản ghép W1 với source quotation/payment trong Phong 27b769d; không suy ra nghiệm thu toàn bộ W1–W4.
 
 ## Thanh toán mô phỏng
 
@@ -314,7 +329,9 @@ Kết quả khi thành công:
 | `unresolved` | Pending | PendingPayment | Submitted |
 
 - Thanh toán thất bại vẫn trả **HTTP 200**, vì request đã được xử lý đúng. Cần đọc `paymentStatus` để biết kết quả.
-- Còn một lượt *Pending* thì không tạo lượt mới được. Gọi `reconcile` để chốt kết quả trước.
+- Còn một lượt *Pending* thì không tạo lượt mới trên toàn request, kể cả khác quotation/Backer; 422 RULE. Gọi `reconcile` để chốt trước. Pending cũng chặn UC16 với 422.
+- Payment giữ quotationId/version/amount/currency/attemptKey của chính lượt đó; Booking giữ quotationId/quotationVersion/amount/currency/lịch. Success dùng đúng snapshot, trả Hired/Confirmed/Accepted atomically, quote Accepted trỏ phiên bản đã trả; Failed giữ lịch sử và Submitted. API booking chỉ trả items thuộc quotationVersion đã chụp.
+- Retry do mất response dùng lại attemptKey và cùng quotation/version/amount; đổi các charges này với key cũ trả 409. Chỉ tạo key mới cho lượt thử mới chủ động sau Failed và xem/xác nhận bản giá hiện hành. Legacy Failed trước migration có thể có quotation/version null, không suy đoán từ booking đã đổi Backer.
 - Trả 422 nếu Backer đã hết chỗ trong khoảng ngày đó.
 
 ## Booking

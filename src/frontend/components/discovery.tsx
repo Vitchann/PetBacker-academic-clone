@@ -1,17 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, Copy, Heart, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
+import { Check, Copy, Heart, ImageOff, MapPin, Search, Share2, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { ListingDto } from "@/backend/services/listings";
 import { api, useAction } from "@/frontend/lib/api";
 import { CATEGORIES, SPECIES, WEIGHT_BANDS } from "@/shared/constants";
 import { CITIES } from "@/shared/matching";
 import { formatMoney } from "@/shared/money";
 import { Dialog, useToast } from "./overlays";
-import { Button, Field, Input, Rating, Select, buttonClass } from "./ui";
+import { Button, Field, Input, Notice, Rating, Select, buttonClass } from "./ui";
 
 export function CityOptions({ id }: { id: string }) {
   return (
@@ -57,7 +57,7 @@ export function HeroSearch() {
 
 type Filters = { category?: string; location?: string; species?: string; weight?: string; sort?: string };
 
-function FilterFields({ filters, prefix }: { filters: Filters; prefix: string }) {
+function FilterFields({ filters, prefix, pending }: { filters: Filters; prefix: string; pending: boolean }) {
   const id = (n: string) => `${prefix}-${n}`;
   return (
     <div className="space-y-4">
@@ -99,6 +99,7 @@ function FilterFields({ filters, prefix }: { filters: Filters; prefix: string })
       <Button type="submit" className="w-full">
         Show results
       </Button>
+      {pending && <p role="status" className="text-sm text-muted">Loading services…</p>}
       <Link href="/services" className={buttonClass({ variant: "quiet" }, "w-full")}>
         Clear filters
       </Link>
@@ -109,6 +110,7 @@ function FilterFields({ filters, prefix }: { filters: Filters; prefix: string })
 export function SearchFilters({ filters }: { filters: Filters }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
   const active = [filters.category, filters.location, filters.species, filters.weight].filter(Boolean).length;
   const key = JSON.stringify(filters);
 
@@ -117,14 +119,14 @@ export function SearchFilters({ filters }: { filters: Filters }) {
     const q = new URLSearchParams();
     for (const [k, v] of new FormData(e.currentTarget)) if (v) q.set(k, String(v));
     setOpen(false);
-    router.push(`/services?${q}`);
+    startTransition(() => router.push(`/services?${q}`));
   }
 
   return (
     <>
       <aside className="hidden lg:block">
         <form key={key} onSubmit={submit} className="sticky top-24 rounded-2xl border border-line bg-white p-5 shadow-card" aria-label="Search filters">
-          <FilterFields filters={filters} prefix="side" />
+          <FilterFields filters={filters} prefix="side" pending={pending} />
         </form>
       </aside>
       <div className="lg:hidden">
@@ -132,9 +134,10 @@ export function SearchFilters({ filters }: { filters: Filters }) {
           <SlidersHorizontal className="size-5" aria-hidden />
           Filters{active ? ` (${active})` : ""}
         </Button>
+        {pending && <p role="status" className="mt-2 text-sm text-muted">Loading services…</p>}
         <Dialog open={open} onClose={() => setOpen(false)} title="Filters">
           <form onSubmit={submit}>
-            <FilterFields filters={filters} prefix="sheet" />
+            <FilterFields filters={filters} prefix="sheet" pending={pending} />
           </form>
         </Dialog>
       </div>
@@ -144,18 +147,32 @@ export function SearchFilters({ filters }: { filters: Filters }) {
 
 // ── Listing card ──
 
-export function ListingCard({ listing: l }: { listing: ListingDto }) {
+function ListingPhoto({ src, alt, className, lazy = false }: { src?: string; alt: string; className?: string; lazy?: boolean }) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) return (
+    <span role="img" aria-label="Service photo unavailable" className="grid size-full place-content-center gap-2 bg-lavender text-center text-sm text-muted">
+      <ImageOff className="mx-auto size-7" aria-hidden />
+      <span>Photo unavailable</span>
+    </span>
+  );
+  return <img src={src} alt={alt} loading={lazy ? "lazy" : undefined} ref={(image) => {
+    // A cached failure can finish before hydration attaches onError.
+    if (image?.complete && !image.naturalWidth) setFailed(src);
+  }} onError={() => setFailed(src)} className={className} />;
+}
+
+export function ListingCard({ listing: l, returnTo }: { listing: ListingDto; returnTo?: string }) {
   const rate = l.rates[0];
   const accepts = [...new Set(l.petPolicies.map((p) => p.species))].join(", ");
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:shadow-raised">
       <div className="aspect-[4/3] overflow-hidden bg-lavender">
-        {l.photos[0] && <img src={l.photos[0]} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" />}
+        <ListingPhoto src={l.photos[0]} alt="" lazy className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[17px] leading-snug">
-            <Link href={`/services/${l.id}`} className="after:absolute after:inset-0">
+            <Link href={`/services/${l.id}${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`} className="after:absolute after:inset-0">
               {l.title}
             </Link>
           </h3>
@@ -184,17 +201,16 @@ export function ListingCard({ listing: l }: { listing: ListingDto }) {
 
 export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const [current, setCurrent] = useState(0);
-  if (!photos.length) return <div className="aspect-[16/9] rounded-2xl bg-lavender" />;
   return (
     <div>
       <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-lavender md:aspect-[16/9]">
-        <img src={photos[current]} alt={`${title}, photo ${current + 1} of ${photos.length}`} className="size-full object-cover" />
+        <ListingPhoto src={photos[current] ?? photos[0]} alt={`${title}, photo ${current + 1} of ${photos.length}`} className="size-full object-cover" />
       </div>
       {photos.length > 1 && (
         <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto p-1">
           {photos.map((p, n) => (
             <button key={p} type="button" onClick={() => setCurrent(n)} aria-label={`Show photo ${n + 1}`} aria-current={n === current} className={clsx("size-[72px] shrink-0 overflow-hidden rounded-xl border-2", n === current ? "border-brand" : "border-transparent opacity-80 hover:opacity-100")}>
-              <img src={p} alt="" className="size-full object-cover" />
+              <ListingPhoto src={p} alt="" className="size-full object-cover" />
             </button>
           ))}
         </div>
@@ -205,32 +221,61 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
 
 // ── UC-09 ──
 
-export function FavoriteButton({ listingId, initial, signedIn }: { listingId: string; initial: boolean; signedIn: boolean }) {
+export function FavoriteButton({ listingId, initial, signedIn, removeOnly = false }: { listingId: string; initial: boolean; signedIn: boolean; removeOnly?: boolean }) {
   const router = useRouter();
   const toast = useToast();
-  const { run, pending } = useAction();
-  const [on, setOn] = useState(initial);
+  const { run, pending, error } = useAction();
+  // Always render the server value, including refreshes whose value equals the previous prop.
+  const on = initial;
+  const [refreshing, startRefresh] = useTransition();
+  const busy = useRef(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (!signedIn) return;
+    const refresh = () => { if (!busy.current && document.visibilityState === "visible") router.refresh(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    if (typeof BroadcastChannel !== "undefined") {
+      channel.current = new BroadcastChannel("petbacker-favorites");
+      channel.current.onmessage = refresh;
+    }
+    // A different tab can save before this page finishes hydration and subscribes.
+    refresh();
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      channel.current?.close();
+      channel.current = null;
+    };
+  }, [router, signedIn]);
   return (
-    <button
-      type="button"
-      disabled={pending}
-      aria-pressed={on}
-      onClick={() => {
-        if (!signedIn) return router.push(`/login?next=/services/${listingId}`);
-        run(
-          () => api(on ? "DELETE" : "PUT", `/favorites/${listingId}`),
-          () => {
-            toast(on ? "Removed from My Favorites" : "Added to My Favorites");
-            setOn(!on);
-            router.refresh();
-          },
-        );
-      }}
-      className={buttonClass({ variant: "outline", size: "sm" })}
-    >
-      <Heart className={clsx("size-5", on && "fill-[#e0245e] text-[#e0245e]")} aria-hidden />
-      {on ? "Saved" : "Save"}
-    </button>
+    <div className={removeOnly ? "space-y-2" : "max-w-48 space-y-2"}>
+      <Button
+        variant="outline"
+        size="sm"
+        pending={pending || refreshing}
+        aria-pressed={on}
+        onClick={() => {
+          if (!signedIn) return router.push(`/login?next=/services/${listingId}`);
+          if (busy.current) return;
+          busy.current = true;
+          const desired = removeOnly ? false : !on;
+          run(
+            () => api<{ favorite: boolean }>(desired ? "PUT" : "DELETE", `/favorites/${listingId}`),
+            (result) => {
+              toast(result.favorite ? "Added to My Favorites" : "Removed from My Favorites");
+              channel.current?.postMessage("changed");
+              startRefresh(() => router.refresh());
+            },
+          ).finally(() => { busy.current = false; });
+        }}
+        className={removeOnly ? "w-full" : undefined}
+      >
+        <Heart className={clsx("size-5", on && "fill-[#e0245e] text-[#e0245e]")} aria-hidden />
+        {removeOnly ? "Remove from favorites" : on ? "Saved" : "Save"}
+      </Button>
+      {error && <Notice tone="error" className="text-sm">{error}</Notice>}
+    </div>
   );
 }
 

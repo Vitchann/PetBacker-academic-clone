@@ -1,0 +1,12 @@
+{
+  "requestIds": [
+    "d14fce58-ac34-4aba-a2ae-d370c7e03568",
+    "0e52fb9a-6437-4a1c-93e7-b097641fbe73"
+  ],
+  "http": [
+    422,
+    200
+  ],
+  "successfulPayments": 1,
+  "confirmedBookings": 1
+}

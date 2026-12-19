@@ -1,0 +1,17 @@
+{
+  "requestId": "c7941ed9-e811-495c-ad45-197b1a2cf99e",
+  "bookingId": "550230d4-4ea3-4c7a-9945-84fd57670d6e",
+  "status": "Closed",
+  "requestStatus": "Hired",
+  "paidVersion": 1,
+  "amount": "300000",
+  "currency": "VND",
+  "paymentVersions": [
+    {
+      "version": 1,
+      "status": "Succeeded"
+    }
+  ],
+  "careUpdates": 1,
+  "reviewCount": 1
+}

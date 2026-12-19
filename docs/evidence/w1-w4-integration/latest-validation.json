@@ -1,0 +1,1140 @@
+{
+  "date": "2026-12-19",
+  "remoteIntegration": "2dd67a37fe4d445193c697d41ec1550e8c400b37",
+  "remoteIncludesW1": false,
+  "remoteExecution": "Not executed; remote source lacks W1. Results below are local full assembly only.",
+  "local": {
+    "head": "bf83197a38ceda31554a809cfb7d0ae3dc414dde",
+    "branch": "integration/chau-stage3-updated",
+    "runtimeDiff": "",
+    "gitStatus": "",
+    "ancestry": {
+      "360fb06": true,
+      "1d294b3": true,
+      "5486ed3": true,
+      "f7fda25": true,
+      "2dd67a3": true,
+      "c503aae": true
+    },
+    "sourceHashes": {
+      "package-lock.json": "19d8f162203445f062df73f80e54838035189befba51d0aac0e7c8194b02ddad",
+      "package.json": "fed8b69a67d461e8a42f049b917bf5f277e01a7ddea1d96454beffce4fc95af6",
+      "playwright.config.ts": "de4ef70ed6618051e231cbcd544097a9098d11f34595026e2fd1dbb3c26c74ee",
+      "playwright.w2.config.ts": "2dd4ce68f5f69f634b7ae653cd9ddaaf6fed61ceba5fca6ced1cf93be992193a",
+      "prisma/migrations/20261216000000_init/migration.sql": "93db6aade40e20e63bbbe3920842d0bd0a3f0ca20986971589c372e883825ff8",
+      "prisma/migrations/20261218000000_quotation_versions/migration.sql": "06719444c247f6ba05f1e38bbc57d3e4e3560950def2a98c1880359f6c3f7cc7",
+      "prisma/migrations/20261218010000_pet_profile/migration.sql": "cec95654d4bd39d12fa0ff227f35f94d49b516b276e632fd2288b033c78087b1",
+      "prisma/migrations/migration_lock.toml": "1db17a8d051aa136110736752c5e1f8b7ed92b6ea8e803112fbbe2497047c210",
+      "prisma/schema.prisma": "8f62e33e974dcb0b3c2847de241ec3ad857d5ac4c64b4648d0bc79532bff86c0",
+      "prisma/seed.ts": "f2f60a841038d50ee740765006a9b47d58a7c2deba013adf79e8f7d1cabf79f7",
+      "src/app/_lib/page.ts": "14fa5496d10539beef612868162e277c42444633a950cb9e7bbdce98bb98cfbf",
+      "src/app/api-docs/page.tsx": "dc30764aa237a31c5413a583f8670e96ae08444e6015e5feaa429ab661942fdd",
+      "src/app/api/account/password/route.ts": "2a00410fcee45abc081c80f08d228914bd3be53d268cb5be29c1b29ae658651c",
+      "src/app/api/account/route.ts": "39f6bdbebbcce7c0a56fa769351cf5ab7f34cb077b85911cc8dbdc185412934d",
+      "src/app/api/auth/login/route.ts": "144c2ff4fa5efac33c958c0f5744df195d71843d82bee48fd0b6c3b0734cd600",
+      "src/app/api/auth/logout/route.ts": "3e4497d4646e55c8c35d9bbf89224830bf59062b85d6b3d0bd15397e274d2cb9",
+      "src/app/api/auth/register/route.ts": "8029760bed5ca0e005fa55f205f2135f86f3ab1aeb243d4c4b18823f4e02a23f",
+      "src/app/api/auth/reset-request/route.ts": "2faf95e6751aac41378a176c15acc1a51299199a1c744f62205618ead513220b",
+      "src/app/api/auth/reset/route.ts": "6bd9f1556c497c3a4663bd2ded963f4bb8043738ab4d60447af959e67864cc10",
+      "src/app/api/bookings/[bookingId]/cancel/route.ts": "deda8af122ab21981464b7f97900b22a926d3628557d3e28f55288a3f4cc3b2c",
+      "src/app/api/bookings/[bookingId]/close/route.ts": "a59ed00c244cfad8faf0244dbb54431371a0b98045eff475a6ac090d4d4177f6",
+      "src/app/api/bookings/[bookingId]/complete/route.ts": "e253f84309ddcce6fec5924dba6fce43e4f56dd361d3c9e32ef98e1c258892e7",
+      "src/app/api/bookings/[bookingId]/route.ts": "6dacdd029683be823ff57584ad77c3244dcc42918f9e1c63712f3f496cff861e",
+      "src/app/api/bookings/[bookingId]/updates/route.ts": "086ea721bd04d7944b1ef7a450d5714f7c57f2ac3202dde7d4bd4a28527af9a8",
+      "src/app/api/conversations/[conversationId]/messages/route.ts": "54c80a3fc9573dd365890fbb03e1d7cf79671e0e44138d973211aa56c085dea2",
+      "src/app/api/conversations/route.ts": "10ff69c070c3b51de2b7e497a2c7f21689ed6c1234e83b595974a79d5e4cdf11",
+      "src/app/api/enquiries/route.ts": "d1eda8db74341219ebd07255c55cadb78f35b253402a1c98d1773804dd8665a4",
+      "src/app/api/favorites/[listingId]/route.ts": "10604d38fa8469138e63644bc484c7a89c3bbe52e215eef9b7cff5d63362bacf",
+      "src/app/api/jobs/[requestId]/decline/route.ts": "36b27e6f39660efcfca4b13bd730a7a985be4b8784d361d8809a20678a485a14",
+      "src/app/api/jobs/[requestId]/interest/route.ts": "6502670c38897a64410ae23483b10d1f1e3c6071fa595a5aa681077512e61688",
+      "src/app/api/jobs/[requestId]/quotation/route.ts": "f375fc223a9747cb15a5bbfe44c854ffc913a9953a5bc0906d0a0ad5a6c42b01",
+      "src/app/api/jobs/[requestId]/route.ts": "0ab46741cc5857524b26e2c551e858a6b9a0d364cd9649a317086702360ff050",
+      "src/app/api/jobs/route.ts": "2bf9969eb68a3769118e5b3c14cda7f79153215306087f77a71568477ca90e63",
+      "src/app/api/listings/[listingId]/instant-booking/route.ts": "496a39925c8a2f690890e179304879d03badc3777b2bc27015b607f7fdc6dac9",
+      "src/app/api/listings/[listingId]/route.ts": "07842b7ae6bfb8f7020bd73428e435171060a6e5d1d415df7038b91a55496bcb",
+      "src/app/api/listings/[listingId]/status/route.ts": "ce3ef4038b9cef04b7a75e04fdfe5ec829ff249b8207b5cca162bf6f748a5463",
+      "src/app/api/listings/route.ts": "1694ae86719b0ffba6c87eb13afee931c50d129e09da20d0013d15ac6b9735b7",
+      "src/app/api/media/[mediaId]/route.ts": "9bc4bdb3e1a31fcf55b580a7206252167a7d805fb059c796c1079ecd03489924",
+      "src/app/api/media/route.ts": "7017a68b63b758c0645e0082eff3bb41d888cc8b9db7fe714a4afb99310d952d",
+      "src/app/api/payments/[paymentId]/reconcile/route.ts": "b0c5eed1293baf77ea14543dce49dd0954bd27f91549bbb9f24dc1f431270a36",
+      "src/app/api/pets/[petId]/route.ts": "e3173f64742616c57b77d6b9868331decf998c0ca4ea09811421bc7cfb6d6f40",
+      "src/app/api/pets/route.ts": "4edcdc8b3f94d84c834187a7c78f6c71c683824c11cbe6f20025630a0c79700b",
+      "src/app/api/quotations/[quotationId]/pay/route.ts": "39b9ebf22298acca425adb1e73b1773ab4c5b93cbf46afb9a0c0afa9699999e5",
+      "src/app/api/quotations/[quotationId]/route.ts": "86bab2d785f73510ee2edccff77ab0dad36646b9963bd25cd2c267d4c09c33f5",
+      "src/app/api/requests/[requestId]/cancel/route.ts": "0f325617897068ab2879a1e5033c840ff4189ef0dc75ccac59e255baaa382311",
+      "src/app/api/requests/[requestId]/route.ts": "87df6ee2fa41b72c702d592f6699ea4ce0ecb957a3a7745adda386c02288ec96",
+      "src/app/api/requests/[requestId]/submit/route.ts": "0ec75c11285bcd896e9a569a35b51810dd20b33225077f8b87e5575b998afc94",
+      "src/app/api/requests/route.ts": "3c8a36ee73fba572c7fb19178dea8d16e73421b184a457c8f208b1ed2acc0db8",
+      "src/app/backers/[id]/page.tsx": "2875067beb587675715cf0b5655ecf6c2567ff6f1f6bcf6d73ac9ccd3d481200",
+      "src/app/bookings/[id]/page.tsx": "67acacdef1c5e11db4cc0389fb096f7314802edabb0f384df89fc54e16072651",
+      "src/app/error.tsx": "491364cc7c332578a998577a09b6c54cf4e076241f182d6dbc49148b044ca665",
+      "src/app/favorites/page.tsx": "bb77363036f8b8825799d38de19680cb84c0e7f00470f80f2ca3eebafb399994",
+      "src/app/forgot-password/page.tsx": "d6fb6ace268157b410c26656c2d11c4864bdf2b7ca8629333c050a2667b3e2d8",
+      "src/app/globals.css": "abd54a998fbe3bd214b258caa02d619f17ffcd2f51e9ff6d0f2871f7f5f33ede",
+      "src/app/icon.svg": "afd67ea579239f829ef4a66312e7b1f069c96cb3227cef13a9e2b73c04733bfa",
+      "src/app/jobs/[id]/page.tsx": "586a881ab811e83002f9884eb1bcbdf8cde948825adfd67d4992faa7d6f97a1c",
+      "src/app/jobs/page.tsx": "ffe61ffa39c9adb3a79a72dd5a0967c41b8964fcb728fc1dd5611485f164fffe",
+      "src/app/layout.tsx": "738ec0f89f5b0f9b553dd358479e17a9d8a24118f039e13893a33fa22b895291",
+      "src/app/listings/[id]/edit/page.tsx": "f8906e49ae082f8786a433ed87d465a3de0a902f55c07bdd46f0ffe830f57abd",
+      "src/app/listings/new/page.tsx": "4381f570279c75fda358461a486793d41ddfa7f21cd49a103ec3c796816d0018",
+      "src/app/listings/page.tsx": "c4046c483d3a60653f5261c41ed6e369f42460ce0ca67a00cccdc8a399582272",
+      "src/app/loading.tsx": "38d389e021f13d2f7f8951084161f71ceaa6b31c5a92e782134584aaa7504ad5",
+      "src/app/login/page.tsx": "417858125dabb37fcfdb48f98aec0545f44828e4a9e4a6176f7f9a89daf24fc8",
+      "src/app/messages/[id]/page.tsx": "c4c434f18882e5477b618e67245684cb3734785cd853ba2d84e9a37be89d9bcd",
+      "src/app/messages/page.tsx": "f8e664b1694516c0a666265cf1ef3c5fc4cd6d405bd37d77b9339427af4b5c1c",
+      "src/app/not-found.tsx": "b22b00678e03e77469539875c83b1ea48045322d736f48551cd3f392e277dc91",
+      "src/app/page.tsx": "69c5bb6d9418b0379f88b3cb344119d8dd66bed66564f550436e3d503e99e3f7",
+      "src/app/pets/[id]/page.tsx": "fdb7e1777c48853faa2187b2c68c3c2f12ab4ed3780f51c075682c1eafb7c1c1",
+      "src/app/pets/new/page.tsx": "86ac796d7a1f6c5a082bcfd72ccdbeb428d74f5c8e4db0d517b0320528c32a14",
+      "src/app/pets/page.tsx": "cbfbb41764963b98d5e8193d1a9d46d0b38d2853284b906a572a398e9e8ce121",
+      "src/app/profile/page.tsx": "b9819cdb8f1c96b4dd44364ca31fefa9c951871b1dbaaaadaf386bd8a7f7d346",
+      "src/app/profile/settings/page.tsx": "484e56f4133e2f75c626a4c0b407b649a919f781ccccb33b9405c9c708f2a304",
+      "src/app/quotations/[id]/book/page.tsx": "05f982d83341a8393ef008af5a482553765b5a92505428abb6127a0a4b174a06",
+      "src/app/register/page.tsx": "ff1aa139c065df2b255f127958264b07ee1d98dbf6d5147bd1c265ef229e0aca",
+      "src/app/requests/[id]/page.tsx": "81eb5c6a0e4598694d54d9ee811a5615041996ec6a2705a91702c53d1e59b096",
+      "src/app/requests/error.tsx": "7b7706f770c320827a88a360396f9333f8df4f3ab0c47651ac3c1b6137f0e9e5",
+      "src/app/requests/loading.tsx": "ca824de4163c2e77553773192039a979cd465b69b18256dff9e16412495a5635",
+      "src/app/requests/new/page.tsx": "92a7d3b39ad9a8a31c151679be1460771ed3e2c67323340062a48a13e35f61dd",
+      "src/app/requests/page.tsx": "0470bcf219827ceff202e6c035f9f82eb86fef9cb9c9b6ea81589d185c6f6b0d",
+      "src/app/reset-password/page.tsx": "98771a917a115942e2507e2ac8f5d9c69439aeb1e953529fb26585cba900a1ad",
+      "src/app/services/[id]/page.tsx": "c54d56e8c4f12804e85de9c80b22730fd195f5846a0c034c7091d9f09d4a9a56",
+      "src/app/services/error.tsx": "ffe2dc9796dd5a731350307ae099c6336e2b4dc2eb6114936c771b0fb6570c68",
+      "src/app/services/page.tsx": "f15582da1672d9dbc58da8a144ae4f71b452ba8ce2438512f1aedd72a05b8f82",
+      "src/app/support/new/page.tsx": "6da384b910e8707907627a022e7e423cac9e226b5484d79d790261e9fb0f2efe",
+      "src/app/support/page.tsx": "b35c902190fbada2895eb1fa14451fc31241090719a77cb063f31173dcf6bff9",
+      "src/backend/auth.ts": "50e3bc7359b9c0a1aaa5c1a1244c82a49757dcebcd8af2528d52dbf5f968e191",
+      "src/backend/db.ts": "c08d0d948abc236c0c90fd07c1ae505ff595abb8a496aa2a8fc9f208a5bbec23",
+      "src/backend/http.ts": "51b90a9d8717a070a214db8261ef72f07430ffc18b06fd4eb6dd0d342c0e05a0",
+      "src/backend/media.ts": "bb1dc30ed04ecc2de28af8a50c0e5ac5df36ca3994f9bf7e35485586b58071ba",
+      "src/backend/payment-gateway.ts": "84ae43a99c2834d0601559be15ed2ed045cb299a51d34c3893ad48f3f5595560",
+      "src/backend/schemas.ts": "ca42d89afc14238961922165b66e21cfe67d31e6eca49159d62f7817f18fd23a",
+      "src/backend/services/account.ts": "8289429dccdd60e9269978942c7950b56392df716c97c9585f2b62073c45c496",
+      "src/backend/services/bookings.ts": "fafaa70ecf7491fd26f4b5245e611974c4e86456bec332a412993b5c46790359",
+      "src/backend/services/jobs.ts": "c2b0f388f76111d48cfd513963264ed703b60b9401d98cda125bac95c4176ef9",
+      "src/backend/services/listings.ts": "7472b19e83e3f1b6bdb785c88287553de2a60be2951415d176a8897c9095b63a",
+      "src/backend/services/messages.ts": "1516f5296e4ca0802f370f20d4acd5c16e97395ef695a69d87fda58068b301a2",
+      "src/backend/services/pets.ts": "b7d80c8da99f79bdfb6c10c57f9286d8b018309e2544800ed462ff015bd30fae",
+      "src/backend/services/requests.ts": "5304c7286bdce45a594d6738bcd2b629ea9fc661c7228dc01e794e20386b335f",
+      "src/backend/services/support.ts": "2954ba9002c460ff7d1be695187680044709ad1352f535ee356ac5e9eb35b20b",
+      "src/backend/url.ts": "76acdf0b2d3b631eca785f298068b677293a83fa1251d09c7d330164144bb5ed",
+      "src/frontend/components/account.tsx": "cf610aba101c2793e28ee546edae3af2270159b1bc064717b866e26a9220c406",
+      "src/frontend/components/auth-forms.tsx": "63a09401c2d3fca07a8f3e6b6b2e84667a7e9f103277f01c1149ec28688b03f0",
+      "src/frontend/components/booking-actions.tsx": "505550fb698e739634a24136bbc1ad1f3f878b1fe3c89fd04b22aa84cca78ef2",
+      "src/frontend/components/booking-completion.tsx": "25dc2701b4473188bf8c0d1c02b0e62d36a8c77ea4fdd93f7db4850109d09f92",
+      "src/frontend/components/checkout.tsx": "2c61bb0dd17e1c6c54bc494e2453dbf82da2b522af809b16d5cf24f302a2e219",
+      "src/frontend/components/discovery.tsx": "fdb0dcb7aef2dc9fb7e816d5a05cfe5edfca16573fb73b489c51921d867aebb9",
+      "src/frontend/components/home-discovery.tsx": "3bb15c24c7c1b6f5c18a5b97698d9f17cc26bde5e8c60f1032819011022036aa",
+      "src/frontend/components/jobs.tsx": "810c7cce7413fbf0e288814c5701fca5e512a811c4613a992d44ec4fad73d93a",
+      "src/frontend/components/listing-manage.tsx": "c768dc90945b27d20a4f47a66e5b99129be4ba9361fd45b5d77f8bc941ad16c6",
+      "src/frontend/components/logout-button.tsx": "9c311f26110501fb6af38cf5c208618d6fa65be8ede5ba020523f1e75a254cae",
+      "src/frontend/components/messages.tsx": "010e6e7d26cd11eeeda908e75140ca11704cce8b339f953df54339d268af5c49",
+      "src/frontend/components/overlays.tsx": "b63d3009300aeac8511e4938b7f6e31f6f04e4c831fa64a748734d46c11d32db",
+      "src/frontend/components/owner-quotation.tsx": "053551e78fab7110158aef081620dac06df02e7dcc7518437c3b5f1d086d692c",
+      "src/frontend/components/pet-form.tsx": "3cd0c0f39e0586e0bda0415f3ca56a750e26b279880956d6d8c77e8c7cd39553",
+      "src/frontend/components/pet-profile-photo.tsx": "555f224e3fff36c3cf5c0c5e7164741f3a37a94046d66b048d67e85d8285fa40",
+      "src/frontend/components/photo-uploader.tsx": "9de825ba72f75aadc4aa252abda57e0c6c217b4350edbafb76f3b1eb7cb053e8",
+      "src/frontend/components/quotation.tsx": "f855155f50183f70996f15898b05e912b3cadf0b248ccfa76a9d98dc8890be42",
+      "src/frontend/components/request-actions.tsx": "ce4050cc5d4515d2c3a1d483418af045ead4a92a8f0cb7a1f4def7837a684ebc",
+      "src/frontend/components/request-refresh.tsx": "81185eada955b0fa1b97e0f301c0fc5105f252bdaddeedec5193302241da5aa8",
+      "src/frontend/components/request-wizard.tsx": "38b48ed1570ec1d75aecb51d7c691ed0f09396510c92960348b128900489512d",
+      "src/frontend/components/reviews.tsx": "a62cfb790e18fe802ee17cc9fe24a2636afccc0d15ef117ffc31357cef737124",
+      "src/frontend/components/shell.tsx": "97941b462f7034851e4ab532c82e09521b703e434df6f5f264d985e8c49a5af5",
+      "src/frontend/components/swagger-view.tsx": "60dfbfa38fd04b7178ac9c24d940cde37125d9236f4c737d7148b539913ca159",
+      "src/frontend/components/ui.tsx": "87768d8671167d5da9599288a1a75bab167add4554b9e8ad83d1700ad2e02509",
+      "src/frontend/lib/api.ts": "385ba0c37ee10c1d6a94be6b2cb4d48da8b65f83841ccb51b42aa07b34f224dc",
+      "src/frontend/lib/category-icons.ts": "38e0b8a10d9480942c836fc5c15b432256b2d2b9b82d65c85d765fe372adc8aa",
+      "src/frontend/lib/request-display.ts": "96875a12eaec0ca639d0ef90cbf2f5c15dceecef20822ce8028d7cb9304b74d6",
+      "src/frontend/lib/service-search.ts": "53932223dac25130c0f0a8c6b7d0ff69d983a6e5a20cc2fbe2fd86dff9b017ad",
+      "src/frontend/lib/use-polled-data.ts": "63f1f0f69b59a39be4a09e7923e79c72bf4e75a1a59010e59525168d659ac419",
+      "src/shared/booking-policy.ts": "996f8a97bede905b1e231ded6ea4fb710f18757fd4a63e77c1c8a552d3548466",
+      "src/shared/constants.ts": "6e2d7f87af017a88c2582d2ec0367df6d17a052d56aa18cd0575765ebb8fbd80",
+      "src/shared/dates.ts": "a148febbe86fa323cc7a049f293611a973c515dacae176735916f0b1c865a226",
+      "src/shared/errors.ts": "880b55a0273cfba8c71b64881a8f0249d2f73af759e714e16b8653f3e8d93be2",
+      "src/shared/matching.ts": "307d6e67ff4114711b40d58a8fe6c56ff5b49cfb08d88ee97df6774a76f450f3",
+      "src/shared/money.ts": "39212b0afd29d1283f3444812a812a73be62901c20908ba9484aece3887aedf1",
+      "src/shared/request-review.ts": "009913c7fae063af11f489095675c71906f3afc77692a10c0a2770d49555ed43",
+      "src/shared/request-rules.ts": "fb3fca66ec21bef41d2cafbb7a21eb14c52347252b727b198cf3f03489ef0c76",
+      "src/shared/state.ts": "9f27230a9a878d7b4af42549b129c87a391e84af37f0ff0503aa37a162992540",
+      "tests/e2e/accounts.spec.ts": "32e1270b9c7f70aa799b7c5e5f81053dc6f1183e3e2ed90de000fa003d3165da",
+      "tests/e2e/contact.spec.ts": "405ad208cd5340bd9837d5125429b5cf4d4a3e16036160aeaa2c88888ce94d65",
+      "tests/e2e/discovery-fixtures.ts": "d3ba25736c0893273b96dc51df16d5eff6ad260626737a292213ebbf39bef375",
+      "tests/e2e/discovery-recovery.spec.ts": "cea647d9069379e5e7c526d7ee8eb3ac9312cb7a3ef9dfcd756f1a8dccdb3e2f",
+      "tests/e2e/favorites.spec.ts": "fc27677b08fbb652c22134907a13a8fefc89acb1c97dc3da81042052de1d29a4",
+      "tests/e2e/flow.spec.ts": "695bb7892da08dcbcc41bd38aab3a5b61977993bf94ba412c5969caebc0cf2f1",
+      "tests/e2e/helpers.ts": "25c6b3397fb02300ab8d7cc2595fa70851291413536d14b2015f43a594a37010",
+      "tests/e2e/home-discovery.spec.ts": "c77606563fb8f9637134fba7c97293c9fdd27237e5ff70f539ca72f39dcfb2f1",
+      "tests/e2e/layout.spec.ts": "3282812415c5db7c823b70ad649f8a97543e04f14908bb1475acd9229c3f8f2c",
+      "tests/e2e/n1.spec.ts": "b53616b9f7208eb500b1a4fc492ef01615b153517fb0f3909efa748bf26ab298",
+      "tests/e2e/n2.spec.ts": "df7eadd51cd5697ea255c56a4364b4ebff620792e2b6971e7b8e36c4fecb195f",
+      "tests/e2e/n3.spec.ts": "2de4d1530bf86d8ad048adaaceeb03516bf2156af09c38b216410b7d66321fac",
+      "tests/e2e/owner-fixtures.ts": "78ce6aaa3294a4afe83cd9974dcad335ba6124892509ce89bff2c605c6fe7db1",
+      "tests/e2e/owner-quotation-versions.spec.ts": "9bd6f42ef3e3deb350820a83b4c931a72acb6c1c2089f3725c38461edf644fa9",
+      "tests/e2e/owner-quotations.spec.ts": "29a046de64a5f501590d7f06426e56d3f460b66fd0297ed93178ac7e24c2131c",
+      "tests/e2e/owner-version-cancellation.spec.ts": "fd0aedb50cf6af9ffa6e0538326920cfb2314d4ffe8361f4b8531346bdbdd981",
+      "tests/e2e/pet-ownership.spec.ts": "f1b11de7721307c1b4f580a751bac461814820453a3e2068f184149b0c3343fd",
+      "tests/e2e/pet-profile.spec.ts": "7fad950f5afe97cefc1eb97134e32518ef3eb6171ac8f5a5343352d7ac9f0ee2",
+      "tests/e2e/prepare-db.ts": "87601d88ce017e1d6128589f6dce595305161ea7082ef7b1ffbcd9c0a32d9703",
+      "tests/e2e/public-listings.spec.ts": "7f56b66887a4c2c159e0f826fcde5f2becf91db7676efa797a64516ff757d95d",
+      "tests/e2e/quotation-versions.spec.ts": "b13af512132268e74662a7706fe167027f2c37bc07a252d51544e7cb5e55b2c6",
+      "tests/e2e/request-autosave.spec.ts": "f490f57e2572184f84ee26a113cb5ca0318f422fd5a3b1825e34816d70349b6e",
+      "tests/e2e/request-cancellation.spec.ts": "e5d8e4400c1392912eb25991d4924a421d32b02422c2438730fcd3085271a84e",
+      "tests/e2e/request-draft.spec.ts": "bff4398c5adccfc98a6dc9832c7075cd148467832c0188100f497f8bd6e3f308",
+      "tests/e2e/request-evidence.ts": "6681da2cc31fabfe9327f853c65f579fa562722b5386471ef8c4100b48475de3",
+      "tests/e2e/request-history.spec.ts": "c606a0148f77a1fcebde0c72a934578c4b5bdd8db99705302928e68897835a6c",
+      "tests/e2e/request-hydration.spec.ts": "4fc74aba16ad738c44f98b837f39e4dd15f40129e9b80527b3c964c85c604254",
+      "tests/e2e/request-recovery.spec.ts": "37eea3fa3629ea28d9ad41923437f94ac7ff4423d5b8c3a9a4c340043ef33ab3",
+      "tests/e2e/request-submit.spec.ts": "365e8847dddad4f125b5da9f520ec7d0f97862865436b8bb61c1b467c51b83e9",
+      "tests/e2e/request-summary.spec.ts": "429a4a98596a0f37ad1c701b94e70ea57b79ea64827d4adb1b60d5699fcf35bf",
+      "tests/e2e/rules.spec.ts": "10b67aaa1de6b70aabb7de07ae881783c6fa6562c3946e2eef1eaa42420d26ce",
+      "tests/e2e/service-search.spec.ts": "5022810fd0c7ce7792978c580b63d656acf3f8071f5052d4afc974e93523305c",
+      "tests/e2e/w2-fixtures.ts": "a5fcc9d86e3b00a25a784f257ad2ea05ad73fe7fa349ebe0a19b6d85558d9819",
+      "tests/e2e/w4.spec.ts": "a4bbe860dd01eebdb4241e0185f3cf248fb057bdd72b570ae1ff7ddc6ed37f95",
+      "tests/e2e/workflows.spec.ts": "c493b9ba9d425097d042685296381f045a1acc08bc47d4b3719a76afbfa6ef02",
+      "tests/unit/booking-cancellation-support.test.ts": "01f2c2690f2ea77b18960f9e4134cbb0a069d0291cd90097631b2907c53971c6",
+      "tests/unit/booking-completion.test.ts": "b74c0204e2f948ad93d31038e882f6c51795b3280d883706462ad512c96738ba",
+      "tests/unit/home-discovery.test.ts": "14b25f30e37bdd51d9178c96588dbe73c3948cd799807e4aa7079ec3c3089284",
+      "tests/unit/owner-api-errors.test.ts": "585f8b118ceaaecab924084dee2f74f2aecff8dc455ac400bb169a884d58b72b",
+      "tests/unit/pet-privacy.test.ts": "58e920a5b4853484b6cb421d77abdd634d1f449ccce884328a8e6d5ed51203eb",
+      "tests/unit/pet-validation.test.ts": "fdd56c8247f8867cced961f775e67d8b75d6e19b6584375207323333999925b9",
+      "tests/unit/request-display.test.ts": "e2dd5a1a306a2ac52120f1658053eb02c6cb14fb9fd57d329414ae2f3c04738f",
+      "tests/unit/request-draft.test.ts": "9029f9bafedaff4ca16eec1bcb2842328d394bc7a33571fb05930d7655382cc9",
+      "tests/unit/request-review.test.ts": "8cf3186efa06cb86b96f9bc7d2bbccca1a203223a60c8e9b3f9e471be52746d5",
+      "tests/unit/request-summary.test.ts": "77939bc74d2be68dd7226c134476334c1b3ec741c4c288d518312554d70a3a35",
+      "tests/unit/rules.test.ts": "44aa89d2a7592b13733308680b5eeb48ee1d0389222a24cec4180e86321e56cf",
+      "tests/unit/service-search.test.ts": "7e737754861a6fa08fdca99f4c7c552670a9d6bbf362ead076869de83cbf1cd5",
+      "tests/unit/targeted-request.test.ts": "c0c5509bc4719bf698fff9995a30123dca67a361a6f025256c550c921bfdfd61"
+    },
+    "migrationFiles": [
+      {
+        "name": "20261216000000_init",
+        "sha256": "93db6aade40e20e63bbbe3920842d0bd0a3f0ca20986971589c372e883825ff8",
+        "matchesAcceptedW1": true
+      },
+      {
+        "name": "20261218000000_quotation_versions",
+        "sha256": "06719444c247f6ba05f1e38bbc57d3e4e3560950def2a98c1880359f6c3f7cc7",
+        "matchesAcceptedW1": true
+      },
+      {
+        "name": "20261218010000_pet_profile",
+        "sha256": "cec95654d4bd39d12fa0ff227f35f94d49b516b276e632fd2288b033c78087b1",
+        "matchesAcceptedW1": true
+      }
+    ],
+    "fixtureAudits": {
+      "scopes": 50,
+      "isolatedAll": true,
+      "residualZeroAll": true,
+      "tests": [
+        "UC-32: the service expires while an update dialog is open; backend rejects it and both entry points close",
+        "W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching",
+        "F03: committed closure with lost response recovers the saved review without reposting",
+        "UC-17: concurrent participant cancellations have one winner and preserve the first result",
+        "UC-17: outsiders and non-hired Backers cannot cancel by changed ID or API",
+        "UC-15: actual Review unique-constraint failure rolls back booking state and the UI can retry",
+        "F03: an uncommitted failed closure keeps the draft and allows an explicit retry",
+        "UC-17: invalid status/unpaid/validation requests do not mutate bookings or payments",
+        "F02: A success response preserves a newer draft B",
+        "UC-15: validation failure leaves status/review untouched; valid input ignores forged reviewer and subject",
+        "UC-17: Owner personal/other and hired Backer before/after-start branches require no dispute notice",
+        "UC-13: conversation list receives new previews without a manual reload",
+        "UC-13/32: outsiders and a competing Backer cannot read or write the hired conversation or booking",
+        "BR-07: wrong booking, wrong author and general tickets cannot substitute for this Owner's dispute notice",
+        "UC-32: failed update keeps the dialog and draft without a success toast or saved record",
+        "UC-32: status, time and media ownership are enforced by the backend",
+        "UC-21: Owner and Backer submit support with optional screenshots; concurrent UI submit issues one POST",
+        "UC-32: Backer posts a real photo from booking and chat; Owner sees it after reload and polling",
+        "UC-33: complete job then illustrate reviewing the Owner without any saved review",
+        "F02: editing back to the same text is still a new draft",
+        "F01: Care Update failure releases the synchronous lock and a retry can save",
+        "UC-15: S17 confirmation then review closes a Confirmed booking and appears publicly on the right Backer",
+        "UC-13: two sessions exchange messages, preserve separate identical sends and reload without duplicates",
+        "UC-21: private screenshots and ticket lists remain restricted to their author after reload and ID tampering",
+        "UC-17: a cancellation racing Complete cannot overwrite a terminal or completed state",
+        "BR-07/UC-19/18: notice then cancellation then refund intake are three separate stored actions",
+        "UC-21: wait for screenshot upload; validation/server/network failures retain draft and attachment",
+        "UC-17/BR-08: Owner cancellation before service preserves paid history and differs from request cancellation",
+        "UC-18/19: only the booking Owner can create contextual intakes; client user/type fields are ignored",
+        "F02: A failure response preserves a newer draft B",
+        "BR-10: display the opening rule without enforcing 48h or treating Closed/end/review as job completion",
+        "N2: policy P rejects invalid states and early actions without adding an ends_at wait to Complete",
+        "UC-13: repeated submits during one in-flight send create only one message",
+        "UC-32: private image is not served from a previous participant's browser cache after logout",
+        "F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery",
+        "UC-15: repeated form submits during one pending request save one review",
+        "UC-21: backend validates type/title/message/booking/ref and never saves invalid submissions",
+        "UC-32: cannot submit while its photo is still uploading",
+        "UC-17: hired Backer cancels through the booking UI without a refund or account-review success claim",
+        "UC-33: a stale Complete dialog after Owner closure cannot show the review illustration as success",
+        "UC-33: simultaneous UI clicks issue only one pending Complete request",
+        "N2: concurrent and repeated API requests have one effect and cannot downgrade Closed",
+        "UC-17: failed send preserves reason/details; two simultaneous submits send one request",
+        "UC-13: a late polling snapshot cannot remove a newly sent message",
+        "F01: two synchronous Care Update submits persist one request and record",
+        "UC-13: HTTP and network send failures retain the draft, show an error and persist nothing",
+        "N2: backend rejects wrong roles, outsiders and anonymous callers for both actions",
+        "N2: close HTTP/network failure is not reported as success",
+        "N2: complete HTTP/network failure is not reported as success",
+        "W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching"
+      ]
+    },
+    "seedListing": {
+      "capacity": 4,
+      "display_status": "Listed"
+    },
+    "w2Residual": {
+      "users": 0,
+      "listings": 0,
+      "requests": 0
+    },
+    "cleanMigrations": [
+      {
+        "migration_name": "20261216000000_init",
+        "checksum": "876a61c3494600c59bcb7fcf86de58211cfa55b72937aa5f23e577a1f1b5dd59",
+        "finished_at": "2026-12-19T12:08:35.304Z"
+      },
+      {
+        "migration_name": "20261218000000_quotation_versions",
+        "checksum": "d8e7dfefc0252ae49b6ea8f53d78895495d5330e70530eccdea8742cca1706e4",
+        "finished_at": "2026-12-19T12:08:35.319Z"
+      },
+      {
+        "migration_name": "20261218010000_pet_profile",
+        "checksum": "46102b691956d0eaad9cf45bd30bdcda5ae84c4b48d62b3747ed7e87febc867d",
+        "finished_at": "2026-12-19T12:08:35.326Z"
+      }
+    ],
+    "invariants": {
+      "cancelled_paid": 0,
+      "duplicate_bookings": 0,
+      "duplicate_successes": 0,
+      "mismatched_successes": 0,
+      "duplicate_reviews": 0
+    }
+  },
+  "buildChecks": [
+    {
+      "name": "build",
+      "executable": "cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "npm run build"
+      ],
+      "start": "2026-12-19T12:06:35.381Z",
+      "end": "2026-12-19T12:07:17.855Z",
+      "exit": 0
+    },
+    {
+      "name": "typecheck",
+      "executable": "cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "npm run typecheck"
+      ],
+      "start": "2026-12-19T12:07:17.857Z",
+      "end": "2026-12-19T12:07:32.426Z",
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "executable": "cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "npm run lint"
+      ],
+      "start": "2026-12-19T12:07:32.427Z",
+      "end": "2026-12-19T12:07:56.071Z",
+      "exit": 0
+    },
+    {
+      "name": "unit",
+      "executable": "cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "npm test"
+      ],
+      "start": "2026-12-19T12:07:56.072Z",
+      "end": "2026-12-19T12:07:59.647Z",
+      "exit": 0
+    }
+  ],
+  "unit": {
+    "passed": 190,
+    "files": 13
+  },
+  "full": {
+    "checks": [
+      {
+        "name": "full-e2e",
+        "executable": "C:\\Program Files\\nodejs\\node.exe",
+        "args": [
+          "node_modules/@playwright/test/cli.js",
+          "test",
+          "--output",
+          "C:/Users/Windows/Documents/PetBacker-Stage3-final-evidence/integration/test-results"
+        ],
+        "start": "2026-12-19T12:08:27.737Z",
+        "end": "2026-12-19T12:20:49.188Z",
+        "exit": 0
+      }
+    ],
+    "total": 165,
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0,
+    "retriesChanged": false,
+    "assertionsChanged": false,
+    "capacitySeedChanged": false,
+    "projects": {
+      "desktop-1440": 163,
+      "tablet-768": 1,
+      "mobile-390": 1
+    },
+    "tests": [
+      {
+        "project": "desktop-1440",
+        "result": "ok   1 [desktop-1440] › tests\\e2e\\accounts.spec.ts:10:1 › UC-06: a signed-out visitor is sent to log in and comes back to the page they asked for (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   2 [desktop-1440] › tests\\e2e\\accounts.spec.ts:20:1 › UC-06: a next address that points off the site is ignored (1.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   3 [desktop-1440] › tests\\e2e\\accounts.spec.ts:26:1 › UC-20: one account works on the Owner screens and the Backer screens, then logging out closes both (4.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   4 [desktop-1440] › tests\\e2e\\contact.spec.ts:18:1 › W06: Contact Now keeps the exact listing/service/Backer for signed-in, login and registration (9.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   5 [desktop-1440] › tests\\e2e\\contact.spec.ts:55:1 › W06: paused/closed/invalid target on returning from login never falls back to a general request (5.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   6 [desktop-1440] › tests\\e2e\\contact.spec.ts:74:1 › W07: Hidden old links and auth return are read-only at 390/768/1440; own preview never contacts (5.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   7 [desktop-1440] › tests\\e2e\\contact.spec.ts:113:1 › W07: POST, stored-target PATCH and Submit reject Hidden without writes or conversations; general Jobs survive (2.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   8 [desktop-1440] › tests\\e2e\\contact.spec.ts:160:1 › W07: an already open wizard stops POST/PATCH/Submit after Hide and offers another Backer (3.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok   9 [desktop-1440] › tests\\e2e\\contact.spec.ts:190:1 › W07: concurrent Hide commits before POST/PATCH/Submit recheck the locked listing (895ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  10 [desktop-1440] › tests\\e2e\\discovery-recovery.spec.ts:6:1 › W01/W03: database failure is distinct from empty and Try again recovers with filters intact (9.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  11 [desktop-1440] › tests\\e2e\\favorites.spec.ts:8:1 › W13: guest Save preserves its login return path and private favorite writes require auth (1.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  12 [desktop-1440] › tests\\e2e\\favorites.spec.ts:19:1 › W13: favorites persist through reload/logout/login, stay account-scoped and can be removed from the list (8.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  13 [desktop-1440] › tests\\e2e\\favorites.spec.ts:60:1 › W14: concurrent PUT/DELETE are idempotent; two tabs refresh from the database (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  14 [desktop-1440] › tests\\e2e\\favorites.spec.ts:86:1 › W14: Save/remove failure displays a retryable error without changing confirmed state (4.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  15 [desktop-1440] › tests\\e2e\\favorites.spec.ts:124:1 › W14 independent: closed/invalid services cannot be newly saved; old closed favorites remain removable (1.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  16 [desktop-1440] › tests\\e2e\\favorites.spec.ts:143:1 › W14: a saved Hidden service persists read-only, stays account-scoped and remains removable (5.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  17 [desktop-1440] › tests\\e2e\\flow.spec.ts:7:1 › owner and Backer complete a booking from discovery to review (24.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  18 [desktop-1440] › tests\\e2e\\home-discovery.spec.ts:4:1 › W01: guest category cards and search preserve location and pet type (5.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  19 [desktop-1440] › tests\\e2e\\layout.spec.ts:39:1 › visitor screens (20.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  20 [desktop-1440] › tests\\e2e\\layout.spec.ts:49:1 › owner screens (43.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  21 [desktop-1440] › tests\\e2e\\layout.spec.ts:74:1 › backer screens (18.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  22 [desktop-1440] › tests\\e2e\\n1.spec.ts:43:1 › UC-13: two sessions exchange messages, preserve separate identical sends and reload without duplicates (11.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  23 [desktop-1440] › tests\\e2e\\n1.spec.ts:69:1 › UC-13: repeated submits during one in-flight send create only one message (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  24 [desktop-1440] › tests\\e2e\\n1.spec.ts:98:1 › UC-13: conversation list receives new previews without a manual reload (6.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  25 [desktop-1440] › tests\\e2e\\n1.spec.ts:109:1 › UC-13: a late polling snapshot cannot remove a newly sent message (6.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  26 [desktop-1440] › tests\\e2e\\n1.spec.ts:142:1 › UC-13: HTTP and network send failures retain the draft, show an error and persist nothing (3.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  27 [desktop-1440] › tests\\e2e\\n1.spec.ts:169:1 › UC-13/32: outsiders and a competing Backer cannot read or write the hired conversation or booking (4.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  28 [desktop-1440] › tests\\e2e\\n1.spec.ts:204:1 › UC-32: Backer posts a real photo from booking and chat; Owner sees it after reload and polling (9.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  29 [desktop-1440] › tests\\e2e\\n1.spec.ts:241:1 › UC-32: cannot submit while its photo is still uploading (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  30 [desktop-1440] › tests\\e2e\\n1.spec.ts:267:1 › UC-32: failed update keeps the dialog and draft without a success toast or saved record (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  31 [desktop-1440] › tests\\e2e\\n1.spec.ts:283:1 › UC-32: status, time and media ownership are enforced by the backend (2.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  32 [desktop-1440] › tests\\e2e\\n1.spec.ts:323:1 › UC-32: the service expires while an update dialog is open; backend rejects it and both entry points close (4.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  33 [desktop-1440] › tests\\e2e\\n1.spec.ts:353:1 › UC-32: private image is not served from a previous participant's browser cache after logout (2.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  34 [desktop-1440] › tests\\e2e\\n1.spec.ts:364:1 › F01: two synchronous Care Update submits persist one request and record (3.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  35 [desktop-1440] › tests\\e2e\\n1.spec.ts:386:1 › F01: Care Update failure releases the synchronous lock and a retry can save (3.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  36 [desktop-1440] › tests\\e2e\\n1.spec.ts:405:3 › F02: A success response preserves a newer draft B (2.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  37 [desktop-1440] › tests\\e2e\\n1.spec.ts:405:3 › F02: A failure response preserves a newer draft B (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  38 [desktop-1440] › tests\\e2e\\n1.spec.ts:441:1 › F02: editing back to the same text is still a new draft (2.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  39 [desktop-1440] › tests\\e2e\\n1.spec.ts:469:1 › W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching (4.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  40 [desktop-1440] › tests\\e2e\\n2.spec.ts:34:1 › UC-33: complete job then illustrate reviewing the Owner without any saved review (3.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  41 [desktop-1440] › tests\\e2e\\n2.spec.ts:60:1 › UC-33: simultaneous UI clicks issue only one pending Complete request (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  42 [desktop-1440] › tests\\e2e\\n2.spec.ts:80:1 › UC-15: S17 confirmation then review closes a Confirmed booking and appears publicly on the right Backer (5.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  43 [desktop-1440] › tests\\e2e\\n2.spec.ts:114:1 › UC-15: repeated form submits during one pending request save one review (3.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  44 [desktop-1440] › tests\\e2e\\n2.spec.ts:137:1 › N2: backend rejects wrong roles, outsiders and anonymous callers for both actions (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  45 [desktop-1440] › tests\\e2e\\n2.spec.ts:153:1 › N2: policy P rejects invalid states and early actions without adding an ends_at wait to Complete (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  46 [desktop-1440] › tests\\e2e\\n2.spec.ts:175:1 › UC-15: validation failure leaves status/review untouched; valid input ignores forged reviewer and subject (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  47 [desktop-1440] › tests\\e2e\\n2.spec.ts:200:1 › N2: concurrent and repeated API requests have one effect and cannot downgrade Closed (2.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  48 [desktop-1440] › tests\\e2e\\n2.spec.ts:232:1 › UC-15: actual Review unique-constraint failure rolls back booking state and the UI can retry (3.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  49 [desktop-1440] › tests\\e2e\\n2.spec.ts:256:3 › N2: complete HTTP/network failure is not reported as success (3.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  50 [desktop-1440] › tests\\e2e\\n2.spec.ts:256:3 › N2: close HTTP/network failure is not reported as success (3.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  51 [desktop-1440] › tests\\e2e\\n2.spec.ts:281:1 › UC-33: a stale Complete dialog after Owner closure cannot show the review illustration as success (3.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  52 [desktop-1440] › tests\\e2e\\n2.spec.ts:301:1 › F03: committed closure with lost response recovers the saved review without reposting (3.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  53 [desktop-1440] › tests\\e2e\\n2.spec.ts:326:1 › F03: an uncommitted failed closure keeps the draft and allows an explicit retry (3.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  54 [desktop-1440] › tests\\e2e\\n2.spec.ts:347:1 › F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery (3.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  55 [desktop-1440] › tests\\e2e\\n3.spec.ts:54:1 › UC-17/BR-08: Owner cancellation before service preserves paid history and differs from request cancellation (3.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  56 [desktop-1440] › tests\\e2e\\n3.spec.ts:74:1 › UC-17: Owner personal/other and hired Backer before/after-start branches require no dispute notice (1.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  57 [desktop-1440] › tests\\e2e\\n3.spec.ts:91:1 › UC-17: hired Backer cancels through the booking UI without a refund or account-review success claim (3.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  58 [desktop-1440] › tests\\e2e\\n3.spec.ts:106:1 › BR-07/UC-19/18: notice then cancellation then refund intake are three separate stored actions (6.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  59 [desktop-1440] › tests\\e2e\\n3.spec.ts:147:1 › BR-07: wrong booking, wrong author and general tickets cannot substitute for this Owner's dispute notice (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  60 [desktop-1440] › tests\\e2e\\n3.spec.ts:164:1 › UC-17: outsiders and non-hired Backers cannot cancel by changed ID or API (2.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  61 [desktop-1440] › tests\\e2e\\n3.spec.ts:176:1 › UC-17: invalid status/unpaid/validation requests do not mutate bookings or payments (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  62 [desktop-1440] › tests\\e2e\\n3.spec.ts:196:1 › UC-17: concurrent participant cancellations have one winner and preserve the first result (1.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  63 [desktop-1440] › tests\\e2e\\n3.spec.ts:207:1 › UC-17: a cancellation racing Complete cannot overwrite a terminal or completed state (1.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  64 [desktop-1440] › tests\\e2e\\n3.spec.ts:218:1 › UC-17: failed send preserves reason/details; two simultaneous submits send one request (3.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  65 [desktop-1440] › tests\\e2e\\n3.spec.ts:248:1 › UC-18/19: only the booking Owner can create contextual intakes; client user/type fields are ignored (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  66 [desktop-1440] › tests\\e2e\\n3.spec.ts:264:1 › BR-10: display the opening rule without enforcing 48h or treating Closed/end/review as job completion (2.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  67 [desktop-1440] › tests\\e2e\\n3.spec.ts:282:1 › UC-21: backend validates type/title/message/booking/ref and never saves invalid submissions (1.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  68 [desktop-1440] › tests\\e2e\\n3.spec.ts:294:1 › UC-21: private screenshots and ticket lists remain restricted to their author after reload and ID tampering (4.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  69 [desktop-1440] › tests\\e2e\\n3.spec.ts:323:1 › UC-21: Owner and Backer submit support with optional screenshots; concurrent UI submit issues one POST (4.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  70 [desktop-1440] › tests\\e2e\\n3.spec.ts:345:1 › UC-21: wait for screenshot upload; validation/server/network failures retain draft and attachment (3.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  71 [desktop-1440] › tests\\e2e\\owner-quotation-versions.spec.ts:10:1 › W27: current version only, same-total stale link and stale consent cannot create a payment (4.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  72 [desktop-1440] › tests\\e2e\\owner-quotation-versions.spec.ts:52:3 › W28/W29/W32: pending old version locks the whole request; reconcile success preserves real snapshots (4.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  73 [desktop-1440] › tests\\e2e\\owner-quotation-versions.spec.ts:52:3 › W28/W29/W32: pending old version locks the whole request; reconcile failure preserves real snapshots (4.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  74 [desktop-1440] › tests\\e2e\\owner-quotation-versions.spec.ts:124:1 › T15: response lost after pending commit resends the same attempt key without a second charge (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  75 [desktop-1440] › tests\\e2e\\owner-quotations.spec.ts:15:1 › T14: compare zero, one and two real sent quotes; exclude interest and protect Owner data (5.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  76 [desktop-1440] › tests\\e2e\\owner-quotations.spec.ts:61:1 › T14: decimal currency and missing unit keep server amounts and currency (1.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  77 [desktop-1440] › tests\\e2e\\owner-quotations.spec.ts:82:1 › T15: Book it selects B2 by ID after reorder; returning from profile refreshes the complete live quote (6.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  78 [desktop-1440] › tests\\e2e\\owner-quotations.spec.ts:122:1 › T15: only paid confirmation makes the selected quote Accepted and hides Book it (2.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  79 [desktop-1440] › tests\\e2e\\owner-version-cancellation.spec.ts:8:1 › W32/W34: failed old version permits concurrent cancellation; preserve all versions and reject new actions (2.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  80 [desktop-1440] › tests\\e2e\\owner-version-cancellation.spec.ts:36:3 › W32: cancellation races reconcile success after a real quotation revision (1.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  81 [desktop-1440] › tests\\e2e\\owner-version-cancellation.spec.ts:36:3 › W32: cancellation races reconcile failure after a real quotation revision (1.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  82 [desktop-1440] › tests\\e2e\\pet-ownership.spec.ts:7:1 › W11: pet read/update/delete, media and request selection are scoped to the authenticated owner (2.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  83 [desktop-1440] › tests\\e2e\\pet-ownership.spec.ts:40:1 › W12: unused pet deletion requires confirmation and permanently removes only that pet (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  84 [desktop-1440] › tests\\e2e\\pet-ownership.spec.ts:59:1 › W12: draft deletion/deselection changes only links and blocks Submit until an active pet is selected (1.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  85 [desktop-1440] › tests\\e2e\\pet-ownership.spec.ts:84:1 › W12: deleting a pet used by a submitted request/booking archives it and keeps history and media (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  86 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:8:1 › W09/W10: real photo create/edit survives failure, reload and request pet selection on desktop/mobile (22.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  87 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:81:1 › W09: upload failures and field errors keep valid inputs and allow real retry (2.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  88 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:116:1 › W09: server validates supported fields, rejects phantom fields/foreign photos and preserves the record (1.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  89 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:133:1 › W09: new pets require owner-owned photos while a legacy profile without photos remains editable (1.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  90 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:159:1 › W09/W10: official Pet fields create Meo, edit Miu and persist in My Pets at 390/768/1440 (7.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  91 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:208:1 › W09: PUT preserves omitted new fields, clears null/blank and reports invalid fields without losing stored values (745ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  92 [desktop-1440] › tests\\e2e\\pet-profile.spec.ts:234:1 › W09: birthdate stays date-only across UTC, Vietnam and a negative browser timezone (4.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  93 [desktop-1440] › tests\\e2e\\public-listings.spec.ts:9:1 › W05/W08: public details, real photos/fallback, policy, main rate, Share and correct Backer (5.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  94 [desktop-1440] › tests\\e2e\\public-listings.spec.ts:56:1 › W08: rating/count include reviews beyond the latest 50 without leaking booking/private data (2.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  95 [desktop-1440] › tests\\e2e\\public-listings.spec.ts:87:1 › W08: one valid W2 closure review appears once on listing and profile after reload (2.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  96 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:10:1 › R-04: equivalent decimal amounts reuse one payment, different charges conflict (1.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  97 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:31:1 › BR-05: same total still needs review, pending success accepts the original lines (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  98 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:66:1 › BR-05: failed reconciliation allows a fresh attempt at the revised price (1.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok  99 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:86:1 › BR-03: check directed pets on submit and after the policy changes (1.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 100 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:109:1 › UC-29: search and status stay active in the calendar (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 101 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:120:1 › UC-25/26: preview is read-only and both sharing options use the public URL (3.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 102 [desktop-1440] › tests\\e2e\\quotation-versions.spec.ts:138:1 › UC-31: declining a general request leaves the other Backer free to quote (1.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 103 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:23:3 › T10: autosave, multi-pet, inline creation, pickup No and reload at 390px (11.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 104 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:23:3 › T10: autosave, multi-pet, inline creation, pickup No and reload at 768px (11.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 105 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:23:3 › T10: autosave, multi-pet, inline creation, pickup No and reload at 1440px (12.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 106 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:87:1 › T10/AUD-03: serialize delayed saves, preserve newer input, offline retry and confirmed Save and exit (4.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 107 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:146:1 › T10: retry a failed follow-up read on the confirmed draft, clear fields and reject late saves after Submit (2.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 108 [desktop-1440] › tests\\e2e\\request-autosave.spec.ts:173:1 › T10/BR-03: targeted summary compares species, weight and listing capacity (1.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 109 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:14:1 › T16: confirmation identifies the request; Keep preserves it; duplicate UI cancellation has one effect (3.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 110 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:49:1 › T16: backend rejects other Owner, Backer, anonymous, draft and Hired cancellation (2.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 111 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:67:1 › T16: HTTP/network failures re-read state before retry and keep the confirmation context (2.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 112 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:93:1 › T16: lost response after commit is recovered as Cancelled without a second POST (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 113 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:108:1 › T16: unknown outcome blocks another cancel until status can be checked (1.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 114 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:131:1 › T16: stale Owner tab recovers a concurrent cancellation; API repeats have one winner (2.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 115 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:144:1 › T16: existing Pending payment blocks cancellation; failure permits it and success leads to booking (4.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 116 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:174:1 › T16: cancel racing a quote or payment leaves one consistent terminal outcome and stops new actions (2.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 117 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:213:1 › T16: payment started after confirmation opens must be checked again before retry (2.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 118 [desktop-1440] › tests\\e2e\\request-cancellation.spec.ts:234:1 › T16: successful payment blocks cancellation even if request/booking labels are inconsistent (1.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 119 [desktop-1440] › tests\\e2e\\request-draft.spec.ts:7:1 › T09: partial general/targeted drafts persist independently, derive recipient and enforce Owner (2.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 120 [desktop-1440] › tests\\e2e\\request-draft.spec.ts:35:1 › T09: Make a request starts fresh after Contact Now and never overwrites an earlier draft (4.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 121 [desktop-1440] › tests\\e2e\\request-draft.spec.ts:69:1 › T09/AUD-04: single-date PATCH uses stored counterpart and invalid edits roll back (948ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 122 [desktop-1440] › tests\\e2e\\request-history.spec.ts:8:1 › T13: empty/foreign requests, persisted milestones, real quote counts and paid booking links agree (9.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 123 [desktop-1440] › tests\\e2e\\request-history.spec.ts:72:1 › T13: Cancelled keeps quotes/history while stopping Submit, Book it and new responses (2.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 124 [desktop-1440] › tests\\e2e\\request-hydration.spec.ts:5:1 › T11 regression: streamed wizard waits for hydration and retains the first entered date (1.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 125 [desktop-1440] › tests\\e2e\\request-recovery.spec.ts:11:1 › T13: real request-read failure shows loading/error instead of empty, and retry restores list/detail (7.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 126 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:8:1 › T12: concurrent/repeated Submit is atomic, Owner-scoped and creates only one targeted conversation (1.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 127 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:28:1 › T12: double click, pending UI and a second tab converge on the same submitted request (2.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 128 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:56:3 › T12: lost Submit response recovers same ID; status read unavailable=false (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 129 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:56:3 › T12: lost Submit response recovers same ID; status read unavailable=true (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 130 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:88:1 › T12: a newer saved draft must be reviewed; missing fields return to the editable step (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 131 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:107:1 › T12: a write between review GET and locked Submit is rejected without sending unseen data (1.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 132 [desktop-1440] › tests\\e2e\\request-submit.spec.ts:125:1 › T12/W3: two matching Backers receive general Jobs and send real quotes; targeted access stays exclusive (4.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 133 [desktop-1440] › tests\\e2e\\request-summary.spec.ts:8:3 › T11: each Edit returns to valid persisted Summary and submitted detail at 390px (4.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 134 [desktop-1440] › tests\\e2e\\request-summary.spec.ts:8:3 › T11: each Edit returns to valid persisted Summary and submitted detail at 768px (3.6s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 135 [desktop-1440] › tests\\e2e\\request-summary.spec.ts:8:3 › T11: each Edit returns to valid persisted Summary and submitted detail at 1440px (3.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 136 [desktop-1440] › tests\\e2e\\request-summary.spec.ts:48:1 › T11: partial edits cannot bypass Summary validation through Back; failed save keeps edited input (2.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 137 [desktop-1440] › tests\\e2e\\request-summary.spec.ts:72:1 › T11: server rejects pet archived after Summary, routes to pets and allows correction on the same draft (1.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 138 [desktop-1440] › tests\\e2e\\rules.spec.ts:7:1 › visitors can browse but every private endpoint asks for a login (2.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 139 [desktop-1440] › tests\\e2e\\rules.spec.ts:28:1 › people cannot read or change each other's records (2.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 140 [desktop-1440] › tests\\e2e\\rules.spec.ts:56:1 › choosing a Backer: several quotes, pending booking, one Hired result (2.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 141 [desktop-1440] › tests\\e2e\\rules.spec.ts:84:1 › invalid transitions are rejected (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 142 [desktop-1440] › tests\\e2e\\rules.spec.ts:109:1 › a listing cannot be booked above its capacity (1.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 143 [desktop-1440] › tests\\e2e\\rules.spec.ts:120:1 › invalid input and cross-site writes are refused (618ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 144 [desktop-1440] › tests\\e2e\\rules.spec.ts:135:1 › one account can be both Pet Owner and Backer, but not for its own request (1.0s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 145 [desktop-1440] › tests\\e2e\\service-search.spec.ts:7:1 › W02–04: species/weight share one policy, prices are numeric, status filtering and empty state (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 146 [desktop-1440] › tests\\e2e\\service-search.spec.ts:26:1 › W03: desktop/mobile URL, app back, browser history, reload, new tab and pagination (8.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 147 [desktop-1440] › tests\\e2e\\service-search.spec.ts:67:1 › W03: a slow previous navigation cannot overwrite the latest search (2.2s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 148 [desktop-1440] › tests\\e2e\\w4.spec.ts:12:1 › UC-14 R-04: a repeated attempt key is processed once, and cannot be reused for other charges (962ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 149 [desktop-1440] › tests\\e2e\\w4.spec.ts:31:1 › UC-14 R-04: a key already used for other charges is refused (911ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 150 [desktop-1440] › tests\\e2e\\w4.spec.ts:42:1 › UC-14 R-04: failure keeps its own record, a retry gets a new attempt, and success books exactly once (987ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 151 [desktop-1440] › tests\\e2e\\w4.spec.ts:60:1 › UC-14 R-04: an unresolved attempt blocks a new charge until it is reconciled (1.8s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 152 [desktop-1440] › tests\\e2e\\w4.spec.ts:86:1 › UC-14: nobody can pay for a request that is not theirs, or without agreeing to the terms (1.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 153 [desktop-1440] › tests\\e2e\\w4.spec.ts:99:1 › UC-07: a reset link works once, and the old password and old sessions stop working (1.1s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 154 [desktop-1440] › tests\\e2e\\w4.spec.ts:133:1 › UC-05, UC-06: registration refuses a duplicate email and a login does not reveal which part was wrong (380ms)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 155 [desktop-1440] › tests\\e2e\\workflows.spec.ts:7:1 › UC-16: an owner cancels a request and Backers are cut off (5.4s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 156 [desktop-1440] › tests\\e2e\\workflows.spec.ts:30:1 › UC-31: a Backer declines a job (3.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 157 [desktop-1440] › tests\\e2e\\workflows.spec.ts:44:1 › UC-17: cancelling before the service and from the Backer side (4.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 158 [desktop-1440] › tests\\e2e\\workflows.spec.ts:68:1 › UC-17, UC-18, UC-19: dispute first, then cancel, then request a refund (6.7s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 159 [desktop-1440] › tests\\e2e\\workflows.spec.ts:104:1 › UC-22 to UC-27: a new Backer creates, edits, pauses and closes a listing (9.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 160 [desktop-1440] › tests\\e2e\\workflows.spec.ts:170:1 › UC-06, UC-07, UC-20: login, password change and log out (5.9s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 161 [desktop-1440] › tests\\e2e\\workflows.spec.ts:202:1 › UC-08, UC-09: pets and favorites (6.5s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 162 [desktop-1440] › tests\\e2e\\workflows.spec.ts:226:1 › a draft can be resumed and discarded (2.3s)"
+      },
+      {
+        "project": "desktop-1440",
+        "result": "ok 163 [desktop-1440] › tests\\e2e\\workflows.spec.ts:237:1 › search shows an empty state and the seeded owner sees every stage (1.7s)"
+      },
+      {
+        "project": "tablet-768",
+        "result": "ok 164 [tablet-768] › tests\\e2e\\flow.spec.ts:7:1 › owner and Backer complete a booking from discovery to review (25.1s)"
+      },
+      {
+        "project": "mobile-390",
+        "result": "ok 165 [mobile-390] › tests\\e2e\\flow.spec.ts:7:1 › owner and Backer complete a booking from discovery to review (22.9s)"
+      }
+    ]
+  },
+  "w1": {
+    "pushedCheckpoint": "360fb061b0cc05c87257f51ab38b775369a2af47",
+    "protection": {
+      "runtimeSourceMatchesRegression": true,
+      "runtimeFiles": 177,
+      "handedSourceUnmodified": {
+        "src/backend/services/bookings.ts": true,
+        "src/frontend/components/checkout.tsx": true,
+        "src/app/quotations/[id]/book/page.tsx": true,
+        "src/shared/matching.ts": true,
+        "prisma/seed.ts": true,
+        "prisma/migrations/20261218000000_quotation_versions/migration.sql": true
+      },
+      "protectedFilesUnchanged": true,
+      "originalUntrackedPreserved": true,
+      "w1BaselinePreserved": true,
+      "w2NotMerged": true,
+      "changedExistingTests": [
+        "tests/e2e/helpers.ts",
+        "tests/e2e/owner-quotation-versions.spec.ts",
+        "tests/e2e/owner-quotations.spec.ts",
+        "tests/e2e/owner-version-cancellation.spec.ts",
+        "tests/e2e/quotation-versions.spec.ts",
+        "tests/e2e/request-history.spec.ts",
+        "tests/e2e/rules.spec.ts",
+        "tests/unit/rules.test.ts"
+      ],
+      "databaseInvariants": {
+        "cancelled_paid": 0,
+        "duplicate_bookings": 0,
+        "duplicate_successes": 0,
+        "mismatched_successes": 0
+      },
+      "lastRun": {
+        "status": "passed",
+        "failedTests": []
+      }
+    },
+    "prepushHistoryAudit": {
+      "head": "360fb061b0cc05c87257f51ab38b775369a2af47",
+      "uniqueBlobsScanned": 243,
+      "findings": []
+    },
+    "protectionNote": "Root runtime/file guard only; databaseInvariants in this W1 guard are a read-only check of the prior petbacker_w1_final_test DB. Current full assembly DB invariants are under local.invariants."
+  },
+  "protectedDatabases": {
+    "unchanged": true,
+    "tables": {
+      "/petbacker": 28,
+      "/petbacker_test": 28
+    }
+  },
+  "rawEvidence": "C:/Users/Windows/Documents/PetBacker-Stage3-final-evidence/integration",
+  "INT_TEST_01": "Closed on this local source; prior 147/153 failure preserved as history",
+  "newPortableScreenshots": 0,
+  "scope": "No new T17 run, RTM, screenshots or clean clone; no root runtime changes, no module business fixes, no dependency or migration edits.",
+  "publicationAudit": {
+    "trackedFiles": 312,
+    "forbiddenTrackedArtifacts": [],
+    "privateSecretMatches": [],
+    "preexistingPublicDefaultFiles": [
+      ".env.example"
+    ],
+    "screenshotHashesMatch": true,
+    "docLinks": {
+      "files": [
+        "docs/W1_FINAL_HANDOFF.md",
+        "docs/W1_FINAL_TEST_MATRIX.md",
+        "docs/W1_PR_PREPARATION.md",
+        "docs/W1_CLEAN_CLONE_RUNBOOK.md",
+        "docs/W2_RETEST_CHAU.md",
+        "docs/W1_W4_LOCAL_INTEGRATION.md"
+      ],
+      "missing": []
+    }
+  }
+}

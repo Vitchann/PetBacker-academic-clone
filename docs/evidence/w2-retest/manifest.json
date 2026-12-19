@@ -1,0 +1,39 @@
+{
+  "source": "a4cf878a6108755744b6bc4d16855d99d2079a79",
+  "artifacts": [
+    {
+      "file": "f01-db.json",
+      "sha256": "2f95c8be4294fecbc548c6da09d5da7deefa4a589aeaf12f1abb6b840bc7a7d6"
+    },
+    {
+      "file": "f02-db-and-draft.json",
+      "sha256": "bad0eb1310870b2aca6956334a78b9d064c362447dedaf21bb7d0f649359a5a1"
+    },
+    {
+      "file": "f03-persisted-closure.json",
+      "sha256": "f948266b7bd69742056cde875690ce5a910faf1da4c86ef53756e45f8d7bd71b"
+    },
+    {
+      "file": "f01-one-update.png",
+      "sha256": "4ac70e889a96cb997028104a52e50285f41f2bf16fc2081ac378e0253372ad88"
+    },
+    {
+      "file": "f02-retained-draft.png",
+      "sha256": "e858e6898b04815c1c056b0fefef15102002de6ed4bf3cae2ba66551e3190466"
+    },
+    {
+      "file": "f03-recovered-closure.png",
+      "sha256": "f72c546dc069a1b1f07f9b18c122c6ee1ed7cfbcf612753fd510a3c6d9318922"
+    },
+    {
+      "file": "independent-paid-lifecycle.json",
+      "sha256": "3a16b595d922a91590e6a09988c70901e863e5b8cf30972ec68688d36430991e"
+    }
+  ],
+  "screenshotsVisuallyInspected": true,
+  "captions": {
+    "f01-one-update.png": "One care update persists after simultaneous form submissions.",
+    "f02-retained-draft.png": "A new message draft remains after the previous send completes.",
+    "f03-recovered-closure.png": "The booking displays its saved review after the closure response is lost."
+  }
+}

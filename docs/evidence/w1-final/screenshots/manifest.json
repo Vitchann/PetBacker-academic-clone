@@ -1,0 +1,206 @@
+{
+  "source": "4ccf4c8",
+  "database": "petbacker_w1_final_upgrade_test",
+  "capturedAt": "2026-12-18T20:04:38.070Z",
+  "browser": "159.0.8154.110",
+  "figures": [
+    {
+      "file": "01-home-desktop.png",
+      "uc": "UC-01",
+      "caption": "Explore service categories without signing in.",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "142924a1f95409676e83f65e6401784ad298fe5bb196a0c7adea50949007124a"
+    },
+    {
+      "file": "02-search-results-desktop.png",
+      "uc": "UC-02",
+      "caption": "Search results retain location, pet filters and price sorting.",
+      "route": "/services?category=Pet+Boarding&location=Ho+Chi+Minh+City&species=Cat&weight=1-5kg&sort=price-asc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "81b59b7fb7a7f6f320ee25a1e5dc90a47af52bd68881de6f0926ebec6fc971a1"
+    },
+    {
+      "file": "03-service-detail-desktop.png",
+      "uc": "UC-03",
+      "caption": "Service details show photos, rates, pet policies and the correct Contact Now destination.",
+      "route": "/services/1b87e9cb-3a73-4355-8921-c42ad0057ec9",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "fc728985d8389f9a0d2b0f73376f7d667d7037800c496cf4ab9914a4ba7d91e6"
+    },
+    {
+      "file": "04-backer-profile-desktop.png",
+      "uc": "UC-04",
+      "caption": "The public Backer profile displays public demo reviews and service listings.",
+      "route": "/backers/9e8cfd2b-983b-4fbe-a007-5b0050a08e9e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "97b2f63706bba04b16048cbd9c9c5d6a51b7a5e3dbbc8b24c7b491931ced2ae1"
+    },
+    {
+      "file": "05-my-pets-desktop.png",
+      "uc": "UC-08",
+      "caption": "Owner-managed Pet Profiles persist after creation and reload.",
+      "route": "/pets",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "05406b14903434920c1f9907b030039953a5bffe6224f6dca8750a304675b947"
+    },
+    {
+      "file": "06-favorites-desktop.png",
+      "uc": "UC-09",
+      "caption": "Favorites retain the selected service for the authenticated Owner.",
+      "route": "/favorites",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "a1aff1b8bd3311f163826b6b4ba38526ebbb550e36343fd8768d7f641962fd7c"
+    },
+    {
+      "file": "07-request-preparation-desktop.png",
+      "uc": "UC-10",
+      "caption": "A saved draft keeps service dates before the Owner completes the remaining steps.",
+      "route": "/requests/new?draft=ac53f9b9-1ca8-4afd-a0c1-e2b84171b28d",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "4bb7882762aee9ffe7f023e13f71d31af9f16acd613130158a6b57cc5e7a29cd"
+    },
+    {
+      "file": "08-request-summary-desktop.png",
+      "uc": "UC-10",
+      "caption": "Request Summary shows the saved dates, pets, location, pickup choice and optional notes.",
+      "route": "/requests/new?draft=8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "7060b6a4e519565c56fcc64403de49220a97b90b50cc92e9cf867774b5ae5798"
+    },
+    {
+      "file": "17-request-summary-tablet.png",
+      "uc": "UC-10",
+      "caption": "The same saved request summary remains readable on a tablet.",
+      "route": "/requests/new?draft=8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "4c9cda4636ac8fd58f285932f001880a5a31282e52cc52ee6efcc5a005a4adf6"
+    },
+    {
+      "file": "09-request-submitted-desktop.png",
+      "uc": "UC-11",
+      "caption": "Submitting a valid general request produces one confirmed Submitted request.",
+      "route": "/requests/new?draft=8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "9821a4e596137c112acf1a168de201d3f88dce1c827fdb35706501d28b4f163b"
+    },
+    {
+      "file": "10-quotation-comparison-desktop.png",
+      "uc": "UC-12",
+      "caption": "Compare two sent quotations with their current versions, line items and Backers.",
+      "route": "/requests/8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "b23e6bc7fd81c514557684eebd50c6035a486a2375917592dab9303fd7127a58"
+    },
+    {
+      "file": "16-quotation-comparison-mobile.png",
+      "uc": "UC-12",
+      "caption": "Quotation comparison adapts to mobile without horizontal overflow.",
+      "route": "/requests/8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "2122b73e60e3df2867375e8416458bf001407b9507a9d99b3ad6a8bd430a1d13"
+    },
+    {
+      "file": "11-stale-quotation-warning.png",
+      "uc": "UC-12 / dependency UC-14",
+      "caption": "A stale quotation link requires review and fresh consent even when the total is unchanged.",
+      "route": "/quotations/24d6b253-1292-4a1b-9dee-d4d205881034/book?version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "dd28ea2c6a5d3cd77fa670994d029d8e7c625c562390f92f95ac46e0ef1e4edf"
+    },
+    {
+      "file": "12-simulated-checkout.png",
+      "uc": "UC-12 / dependency UC-14",
+      "caption": "Simulated checkout presents the current quotation before payment consent.",
+      "route": "/quotations/24d6b253-1292-4a1b-9dee-d4d205881034/book?version=2",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "44d499cdc59bb24ef553b019d47b631856e8cc831a01c3167712a166b7722b36"
+    },
+    {
+      "file": "13-cancel-request-confirmation.png",
+      "uc": "UC-16",
+      "caption": "Cancellation asks the Owner to confirm the exact unpaid request.",
+      "route": "/requests/8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "c2c98ede23479491fe23801c6d5a970a36de082b22b02016c33d3febc167ab2f"
+    },
+    {
+      "file": "14-cancelled-request-history.png",
+      "uc": "UC-16",
+      "caption": "A cancelled request keeps quotation history while stopping new booking actions.",
+      "route": "/requests/8d74bed4-1fcd-454d-a338-a2c857b05a9f",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "9626ba898fd65a7b2092adaec4918c44975208e423ee8ceeac8dfe737fc7d788"
+    },
+    {
+      "file": "15-search-results-mobile.png",
+      "uc": "UC-02",
+      "caption": "Mobile search preserves the same filters and service results.",
+      "route": "/services?category=Pet+Boarding&location=Ho+Chi+Minh+City&species=Cat&weight=1-5kg&sort=price-asc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "870956c3999b9f8b6fbccdd04013908f6eb1edc4c9e977b051b32c381b228eac"
+    },
+    {
+      "file": "18-pet-profile-fields.png",
+      "uc": "UC-08",
+      "caption": "Pet Profile editing supports the agreed basic and optional health-care fields.",
+      "route": "/pets/806268b2-c573-42ca-a2bb-df0d70ac8577",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "52cc6d5ea0dc0a4cd6e39e3b3a5c06e7d2ed13068f022f39295efc8153bb29de"
+    }
+  ]
+}

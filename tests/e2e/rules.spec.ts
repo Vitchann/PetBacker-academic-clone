@@ -1,6 +1,8 @@
 // Server-side rules, called directly so the user interface cannot hide a missing check.
 import { expect, test } from "@playwright/test";
-import { BACKER, BOTH, OWNER, client, iso, ok, paidBooking, payment, quoteFor, session, submittedRequest } from "./helpers";
+import { BACKER, BOTH, OWNER, client, iso, ok, paidBooking, payment, quoteFor, session, submittedRequest, closeSessions } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 test("visitors can browse but every private endpoint asks for a login", async ({ page, request }) => {
   const visitor = client(request);
@@ -62,8 +64,9 @@ test("choosing a Backer: several quotes, pending booking, one Hired result", asy
   expect(await status()).toBe("Submitted");
 
   expect((await ok(owner("POST", `/quotations/${a.id}/pay`, payment(a, "failure")))).requestStatus).toBe("Submitted");
-  // A failed payment leaves the request open to revisions (BR-05).
+  // BR-05 handoff: a failed attempt permits revisions; stale version/amount still cannot pay.
   expect((await linh("PUT", `/quotations/${a.id}`, { items: [{ itemType: "Pet Boarding", unit: "night", quantity: "1", unitAmount: "1" }] })).status).toBe(200);
+  expect((await owner("POST", `/quotations/${a.id}/pay`, payment(a))).status).toBe(409);
   expect((await owner("POST", `/quotations/${b.id}/pay`, { ...payment(b), expectedAmount: "1.00" })).status).toBe(409);
 
   // Switching to the other Backer keeps a single booking. A double click pays once.

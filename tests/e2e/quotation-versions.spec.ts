@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { BACKER, iso, ok, payment, quoteFor, session, submittedRequest } from "./helpers";
+import { BACKER, closeSessions, iso, ok, payment, quoteFor, session, submittedRequest } from "./helpers";
+
+test.afterEach(async ({ browser }) => closeSessions(browser));
 
 const revised = (quantity: number, unitAmount: number) => ({
   items: [{ itemType: "Pet Boarding", unit: "night", quantity, unitAmount }],

@@ -3,10 +3,12 @@ import { Hourglass } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePageUser } from "@/backend/auth";
-import { getQuotations, getRequest, type OwnerQuotation } from "@/backend/services/requests";
-import { QuotationTable } from "@/frontend/components/quotation";
+import { getBooking } from "@/backend/services/bookings";
+import { getQuotations, getRequest } from "@/backend/services/requests";
+import { OwnerQuotationCard } from "@/frontend/components/owner-quotation";
 import { CancelRequestButton } from "@/frontend/components/request-actions";
-import { Avatar, Card, EmptyState, LinkButton, Notice, PageHeader, PetPhoto, Rating, StatusBadge, SummaryRow } from "@/frontend/components/ui";
+import { RequestRefresh } from "@/frontend/components/request-refresh";
+import { Card, EmptyState, Notice, PageHeader, PetPhoto, StatusBadge, SummaryRow } from "@/frontend/components/ui";
 import { durationLabel, formatDateTime, refCode } from "@/shared/dates";
 import { formatMoney } from "@/shared/money";
 import { loadOr404 } from "../../_lib/page";
@@ -20,6 +22,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   if (r.status === "Draft") redirect(`/requests/new?draft=${id}`);
   const quotes = await getQuotations(user, id);
   const open = r.status === "Submitted";
+  const unpaidBooking = open && r.booking ? await getBooking(user, r.booking.id) : null;
+  const pendingPayment = unpaidBooking?.payments.find((p) => p.status === "Pending");
   return (
     <div className="shell py-7 md:py-10">
       <PageHeader title={`${r.category} request`} back={{ href: "/requests", label: "Requests" }} action={<StatusBadge status={r.milestone} />}>
@@ -42,16 +46,24 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           )}
           {open && r.booking && (
             <Notice tone="warn" title="Payment not completed" className="mb-5">
-              Your booking is confirmed only after payment succeeds. Press Book it on a quote to continue.
+              {pendingPayment && unpaidBooking ? (
+                <>
+                  <p>{formatMoney(pendingPayment.amount, pendingPayment.currency)} is awaiting a payment result. Check it before cancelling or trying another payment.</p>
+                  <Link href={`/quotations/${unpaidBooking.quotationId}/book`} className="font-semibold underline">Check payment result</Link>
+                </>
+              ) : "Your booking is confirmed only after payment succeeds. Press Book it on a quote to continue."}
             </Notice>
           )}
 
-          <h2 className="mb-3 text-xl">Quotes{quotes.length > 0 && ` (${quotes.length})`}</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl">Quotes{quotes.length > 0 && ` (${quotes.length})`}</h2>
+            <RequestRefresh />
+          </div>
           {quotes.length ? (
             <ul className="grid gap-4">
               {quotes.map((q) => (
                 <li key={q.id}>
-                  <QuoteCard q={q} open={open} />
+                  <OwnerQuotationCard q={q} open={open} />
                 </li>
               ))}
             </ul>
@@ -87,57 +99,9 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <SummaryRow label="Sent to">{r.target ? r.target.backerName : "All matching Backers"}</SummaryRow>
             </dl>
           </Card>
-          {open && <CancelRequestButton requestId={id} className="w-full" />}
+          {open && <CancelRequestButton requestId={id} requestLabel={`${r.category} request`} disabled={Boolean(pendingPayment)} className="w-full" />}
         </aside>
       </div>
     </div>
-  );
-}
-
-function QuoteCard({ q, open }: { q: OwnerQuotation; open: boolean }) {
-  return (
-    <Card className="p-5" data-testid="quote-card">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          {q.listing.photo ? <img src={q.listing.photo} alt="" className="size-16 shrink-0 rounded-xl object-cover" /> : <Avatar name={q.backer.name} />}
-          <div className="min-w-0">
-            <Link href={`/backers/${q.backer.id}`} className="font-bold hover:underline">
-              {q.backer.name}
-            </Link>
-            <p className="truncate text-sm text-muted">
-              {q.listing.status === "Closed" ? (
-                q.listing.title
-              ) : (
-                <Link href={`/services/${q.listing.id}`} className="hover:underline">
-                  {q.listing.title}
-                </Link>
-              )}
-            </p>
-            <Rating {...q.rating} />
-            <span className="text-sm text-muted">Quote v{q.version}</span>
-          </div>
-        </div>
-        <p className="text-2xl font-extrabold whitespace-nowrap">{formatMoney(q.total, q.currency)}</p>
-      </div>
-      <details className="mt-3 border-t border-line pt-3" open>
-        <summary className="py-1 font-semibold text-brand">What is included</summary>
-        <div className="mt-2">
-          <QuotationTable items={q.items} currency={q.currency} />
-        </div>
-      </details>
-      <div className="mt-4 flex flex-wrap gap-3">
-        {open && (
-          <LinkButton href={`/quotations/${q.id}/book?version=${q.version}`} className="flex-1 sm:flex-none">
-            Book it
-          </LinkButton>
-        )}
-        {q.conversationId && (
-          <LinkButton href={`/messages/${q.conversationId}`} variant="outline" className="flex-1 sm:flex-none">
-            Message
-          </LinkButton>
-        )}
-        {q.status === "Accepted" && <StatusBadge status="Accepted" className="self-center" />}
-      </div>
-    </Card>
   );
 }

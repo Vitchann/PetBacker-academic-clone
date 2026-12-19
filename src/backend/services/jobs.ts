@@ -105,6 +105,7 @@ function jobDto(r: JobRow, backerId: string) {
       version: quotation.version,
       total: quotationTotal(items, quotation.currency),
       items: items.map((i) => ({ itemType: i.item_type, unit: i.unit, quantity: i.quantity.toString(), unitAmount: i.unit_amount.toFixed(2) })),
+      // BR-05: revisions remain possible before Hired.
       editable: r.status === "Submitted" && quotation.status === "Sent",
     },
     bookingId: ownBooking?.booking_id ?? null,

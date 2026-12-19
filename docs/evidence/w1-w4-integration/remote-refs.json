@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-18T20:38:44.298Z",
+  "refs": [
+    {
+      "ref": "refs/heads/phong",
+      "commit": "27b769d71824a4080d62b22c1933a2dd0d7f8f9c"
+    },
+    {
+      "ref": "refs/heads/web/nguyen-service",
+      "commit": "a4cf878a6108755744b6bc4d16855d99d2079a79"
+    },
+    {
+      "ref": "refs/heads/web/vitchann",
+      "commit": "b1d82b3f13a17fbdaeffcf9e3b49e229473b1e7d"
+    },
+    {
+      "ref": "refs/pull/1/head",
+      "commit": "a4cf878a6108755744b6bc4d16855d99d2079a79"
+    }
+  ]
+}

@@ -1,0 +1,687 @@
+{
+  "listing": {
+    "id": "d780b601-b813-42af-a415-a4391e693bca",
+    "title": "Happy Paws Boarding",
+    "status": "Listed",
+    "capacity": 4
+  },
+  "requests": [
+    {
+      "requestId": "2fa57d30-2520-4bb3-b8fe-3cdae3ec7233",
+      "owner": "History Pet Owner",
+      "start": "2027-06-07T02:00:00.000Z",
+      "end": "2027-06-09T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 0,
+      "capacity": 4,
+      "capacityWouldFit": true,
+      "overlapping": []
+    },
+    {
+      "requestId": "40624193-aa28-4be7-8b06-9e9b2643347b",
+      "owner": "History Pet Owner",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    },
+    {
+      "requestId": "4fd9d083-57a4-44e9-af20-de046b591c31",
+      "owner": "Discovery Review Owner",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    },
+    {
+      "requestId": "da1e189a-ce9b-4fc8-9ee8-a0f9f0d48138",
+      "owner": "Transitions",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    },
+    {
+      "requestId": "e9a65e9a-d179-4d5b-9478-e4a33e24ad8f",
+      "owner": "Dispute Owner",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    },
+    {
+      "requestId": "77ef0358-60d4-448d-92a1-3400a55556d3",
+      "owner": "Flow Tester",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    },
+    {
+      "requestId": "d69bba50-a5b8-4b47-9749-749eca750768",
+      "owner": "Flow Tester",
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z",
+      "pets": 1,
+      "peakConfirmedOccupancy": 9,
+      "capacity": 4,
+      "capacityWouldFit": false,
+      "overlapping": [
+        {
+          "bookingId": "0746cdbc-ed3d-430d-8efe-9d343b40f70e",
+          "status": "Confirmed",
+          "notes": null,
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T02:00:00.000Z",
+          "end": "2026-12-21T02:00:00.000Z"
+        },
+        {
+          "bookingId": "012fbc0c-9835-44de-b759-e8266e25cb79",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:36:21.025Z",
+          "end": "2026-12-18T22:36:21.025Z"
+        },
+        {
+          "bookingId": "5b518c4b-b355-4283-9b91-994ba156a473",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:36.396Z",
+          "end": "2026-12-18T19:35:36.396Z"
+        },
+        {
+          "bookingId": "7783cee2-7697-4105-91fe-435326852f79",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T21:35:38.495Z",
+          "end": "2026-12-18T22:35:38.495Z"
+        },
+        {
+          "bookingId": "9fbe7516-6d56-49f3-825f-d2a0c29719bb",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:45.744Z",
+          "end": "2026-12-18T19:35:45.744Z"
+        },
+        {
+          "bookingId": "c63f389b-e9be-4b31-920e-c77e74b976e6",
+          "status": "Confirmed",
+          "notes": "N2 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:35:47.701Z",
+          "end": "2026-12-18T19:35:47.701Z"
+        },
+        {
+          "bookingId": "174415f6-28cc-4bf6-82e5-e22bec83e22c",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:09.333Z",
+          "end": "2026-12-18T19:36:09.333Z"
+        },
+        {
+          "bookingId": "16633dc9-e9e9-44cd-aa4f-d72393722be4",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:10.589Z",
+          "end": "2026-12-18T19:36:10.589Z"
+        },
+        {
+          "bookingId": "7c256202-2b81-435b-8f7a-12a99e9fcaa5",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:12.669Z",
+          "end": "2026-12-18T19:36:12.669Z"
+        },
+        {
+          "bookingId": "128aa376-e4da-43ea-8551-a0252bd12c22",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:19.165Z",
+          "end": "2026-12-18T19:36:19.165Z"
+        },
+        {
+          "bookingId": "64e4e91e-fe0d-4e27-945c-73c7012d5b2b",
+          "status": "Confirmed",
+          "notes": "N3 test fixture",
+          "owner": "Mai Tran",
+          "pets": 1,
+          "start": "2026-12-18T18:36:23.628Z",
+          "end": "2026-12-18T19:36:23.628Z"
+        }
+      ]
+    }
+  ]
+}

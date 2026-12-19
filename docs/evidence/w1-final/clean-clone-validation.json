@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "name": "install",
+      "command": "npm ci",
+      "start": "2026-12-18T20:12:52.593Z",
+      "end": "2026-12-18T20:14:15.921Z",
+      "exit": 0
+    },
+    {
+      "name": "migrate",
+      "command": "npm run db:migrate",
+      "start": "2026-12-18T20:14:15.922Z",
+      "end": "2026-12-18T20:14:20.312Z",
+      "exit": 0
+    },
+    {
+      "name": "seed",
+      "command": "npm run db:seed",
+      "start": "2026-12-18T20:14:20.313Z",
+      "end": "2026-12-18T20:14:24.359Z",
+      "exit": 0
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "start": "2026-12-18T20:14:24.360Z",
+      "end": "2026-12-18T20:14:44.383Z",
+      "exit": 0
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "start": "2026-12-18T20:14:44.384Z",
+      "end": "2026-12-18T20:14:53.708Z",
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "start": "2026-12-18T20:14:53.710Z",
+      "end": "2026-12-18T20:15:10.799Z",
+      "exit": 0
+    },
+    {
+      "name": "unit",
+      "command": "npm test",
+      "start": "2026-12-18T20:15:10.800Z",
+      "end": "2026-12-18T20:15:13.233Z",
+      "exit": 0
+    }
+  ],
+  "verification": {
+    "sourceCommit": "4ccf4c84cb236841241cc78cd03798830abe498d",
+    "runtimeFiles": 177,
+    "runtimeMismatch": [],
+    "hasEnvFile": false,
+    "http": {
+      "home": 200,
+      "listings": 200,
+      "hcmcBoardingCount": 4,
+      "privateRequestsWithoutSession": 401
+    },
+    "seedCounts": {
+      "users": 9,
+      "listings": 11,
+      "bookings": 13,
+      "payments": 14
+    },
+    "migrations": [
+      {
+        "migration_name": "20261216000000_init"
+      },
+      {
+        "migration_name": "20261218000000_quotation_versions"
+      },
+      {
+        "migration_name": "20261218010000_pet_profile"
+      }
+    ],
+    "cleanGitStatus": ""
+  },
+  "e2eNote": "No additional clean-clone E2E count is claimed; T17 101/101 is a separate invocation on the identical runtime source."
+}

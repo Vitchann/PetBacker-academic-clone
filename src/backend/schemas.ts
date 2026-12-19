@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dayKey } from "@/shared/dates";
 import {
   CATEGORIES, CURRENCIES, GENERAL_ENQUIRY_TYPES, MAX_LISTING_PHOTOS, SPECIES, UNITS, WEIGHT_BANDS,
 } from "@/shared/constants";
@@ -37,25 +38,43 @@ export const changePasswordSchema = z
 export const profileSchema = z.object({ displayName: text(120, "Name"), bio: optionalText(2000, "Bio") });
 
 const objectRef = z.string().max(255);
+// Optional must preserve undefined for PUT: omitted keeps the stored value; null clears it.
+const petText = (max: number, label: string) => z.string().trim().max(max, `${label} can be at most ${max} characters.`).transform((v) => v || null).nullable().optional();
+const blankPetValue = (v: unknown) => typeof v === "string" ? v.trim() || null : v;
+const petBirthdate = z.iso.date({ error: "Enter a valid birth date (YYYY-MM-DD)." })
+  .refine((v) => !v.startsWith("0000-"), "Enter a valid birth date (YYYY-MM-DD).")
+  .refine((v) => v <= dayKey(new Date()), "Birth date cannot be in the future.");
 export const petSchema = z.object({
   name: text(80, "Pet name"),
   species: z.enum(SPECIES, { error: "Choose a pet type." }),
   breed: optionalText(80, "Breed"),
   weightBand: z.enum(WEIGHT_BANDS).nullish().transform((v) => v ?? null),
-  photos: z.array(objectRef).max(6, "Add up to 6 photos.").default([]),
+  sex: z.preprocess(blankPetValue, z.enum(["Male", "Female"], { error: "Choose Male, Female or Not specified." }).nullable()).optional(),
+  birthdate: z.preprocess(blankPetValue, petBirthdate.nullable()).optional(),
+  clinic: petText(160, "Clinic"),
+  health: petText(1000, "Health notes"),
+  behavior: petText(1000, "Behavior notes"),
+  photos: z.array(objectRef.min(1, "Upload the photo again.")).max(6, "Add up to 6 photos.").refine((refs) => new Set(refs).size === refs.length, "Choose each photo only once.").default([]),
+}).strict();
+
+// Existing profiles without photos remain editable; new profiles need a real upload.
+export const createPetSchema = petSchema.extend({
+  photos: petSchema.shape.photos.unwrap().min(1, "Add at least one photo."),
 });
 
+const draftDate = z.union([z.iso.datetime({ offset: true }), z.date()], { error: "Choose a valid date and time." }).pipe(z.coerce.date()).nullable().optional();
 export const requestDraftSchema = z.object({
   category: z.enum(CATEGORIES.map((c) => c.name) as [string, ...string[]]).optional(),
   targetListingId: uuid.nullish(),
-  startsAt: z.coerce.date({ error: "Choose a start date." }).optional(),
-  endsAt: z.coerce.date({ error: "Choose an end date." }).optional(),
-  location: text(160, "Location").optional(),
+  startsAt: draftDate,
+  endsAt: draftDate,
+  location: z.string().trim().max(160, "Location can be at most 160 characters.").optional(),
   petIds: z.array(uuid).max(20).optional(),
   notes: optionalText(2000, "Notes").optional(),
-  pickupRequired: z.boolean().optional(),
+  pickupRequired: z.boolean().nullable().optional(),
 });
 export type RequestDraftInput = z.infer<typeof requestDraftSchema>;
+export const requestSubmitSchema = z.object({ expectedReview: z.string().max(20000).optional() });
 
 const item = z.object({
   itemType: text(80, "Item"),

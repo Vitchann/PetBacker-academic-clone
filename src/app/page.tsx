@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { SearchX } from "lucide-react";
 import { searchListings } from "@/backend/services/listings";
-import { HeroSearch, ListingCard } from "@/frontend/components/discovery";
-import { Card, LinkButton } from "@/frontend/components/ui";
-import { CATEGORY_ICONS } from "@/frontend/lib/category-icons";
-import { CATEGORIES } from "@/shared/constants";
+import { ListingCard } from "@/frontend/components/discovery";
+import { Card, EmptyState, LinkButton } from "@/frontend/components/ui";
+import { FeaturedServicesError, HomeDiscovery } from "@/frontend/components/home-discovery";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,12 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const { items } = await searchListings({});
+  let results: Awaited<ReturnType<typeof searchListings>> | null = null;
+  try {
+    results = await searchListings({});
+  } catch {
+    // Keep public discovery usable when the featured services cannot load.
+  }
   return (
     <>
       <section className="bg-lavender">
@@ -36,31 +41,7 @@ export default async function Home() {
       </section>
 
       <div className="shell">
-        <div className="relative z-10 -mt-6 md:-mt-14">
-          <HeroSearch />
-        </div>
-
-        <section className="mt-14">
-          <h2 className="text-2xl md:text-3xl">Pet services</h2>
-          <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-            {CATEGORIES.map((c) => {
-              const Icon = CATEGORY_ICONS[c.name];
-              return (
-                <li key={c.name}>
-                  <Link href={`/services?category=${encodeURIComponent(c.name)}`} className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-card transition hover:border-brand/40 hover:shadow-raised sm:flex-row sm:items-center md:p-5">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-lavender text-brand">
-                      <Icon className="size-6" aria-hidden />
-                    </span>
-                    <span>
-                      <span className="block font-bold">{c.name}</span>
-                      <span className="block text-sm text-muted">{c.blurb}</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <HomeDiscovery />
 
         <section className="mt-14">
           <div className="flex items-end justify-between gap-4">
@@ -69,11 +50,13 @@ export default async function Home() {
               See all services
             </Link>
           </div>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.slice(0, 6).map((l) => (
+          {!results ? <FeaturedServicesError /> : !results.total ? (
+            <div className="mt-5"><EmptyState icon={SearchX} title="No services listed yet" action={<LinkButton href="/requests/new">Make a request</LinkButton>}>Backers will appear here when services are available.</EmptyState></div>
+          ) : <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {results.items.slice(0, 6).map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
-          </div>
+          </div>}
         </section>
 
         <section className="mt-14">

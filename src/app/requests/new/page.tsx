@@ -22,7 +22,7 @@ export default async function NewRequestPage({ searchParams }: { searchParams: Q
 
   const listingId = draft ? draft.target?.listingId : q.listing;
   const listing = listingId ? await loadOr404(listingId, () => getListing(listingId, user)) : null;
-  if (listing && (listing.isOwn || !["Listed", "Hidden"].includes(listing.status))) {
+  if (listing && (listing.isOwn || listing.status !== "Listed")) {
     return (
       <div className="shell max-w-2xl py-14">
         <EmptyState
@@ -30,7 +30,7 @@ export default async function NewRequestPage({ searchParams }: { searchParams: Q
           title={listing.isOwn ? "This is your own listing" : "This listing is not accepting requests"}
           action={<LinkButton href={`/services?category=${encodeURIComponent(listing.category)}`}>Find another Backer</LinkButton>}
         >
-          {listing.isOwn ? "Choose a service from another Backer." : "The Backer paused it. You can ask another Backer or make an open request."}
+          {listing.isOwn ? "Choose a service from another Backer." : "This listing is not accepting new requests."}
         </EmptyState>
       </div>
     );
@@ -39,7 +39,7 @@ export default async function NewRequestPage({ searchParams }: { searchParams: Q
   return (
     <div className="shell py-6 md:py-10">
       <RequestWizard
-        key={draft?.id ?? "new"}
+        key={draft?.id ?? `new:${listing?.id ?? "general"}:${listing?.category ?? preset ?? "choose"}`}
         initialDraft={draft}
         category={listing?.category ?? preset}
         target={listing && { listingId: listing.id, title: listing.title, backerName: listing.backerName, capacity: listing.capacity, petPolicies: listing.petPolicies }}

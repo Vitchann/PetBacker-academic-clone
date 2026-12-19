@@ -1,0 +1,148 @@
+import {test,expect} from '../PetBacker-W1-W4-integration/node_modules/@playwright/test';
+import {PrismaClient} from '../PetBacker-W1-W4-integration/node_modules/@prisma/client';
+import {session,ok,OWNER,BACKER,paidBooking,submittedRequest,quoteFor,payment,uploadPetPhoto,iso,PASSWORD} from '../PetBacker-W1-W4-integration/tests/e2e/helpers';
+import {writeFileSync,readFileSync} from 'node:fs';
+const url=new URL(process.env.TEST_DATABASE_URL!);
+if(url.port!=='55432'||url.pathname!=='/petbacker_w1_w4_independent_test')throw Error('wrong DB');
+const db=new PrismaClient({datasourceUrl:url.href});
+test.afterAll(()=>db.$disconnect());
+async function active(){return db.booking.findFirstOrThrow({where:{status:'Confirmed',starts_at:{lte:new Date()},ends_at:{gt:new Date()},request:{owner:{email:OWNER}},quotation:{listing:{backer:{user:{email:BACKER}}}}},include:{request:{include:{conversations:true}},quotation:{include:{listing:true}}}});}
+const mark=(s:string)=>`CHAU-${s}-${crypto.randomUUID()}`;
+
+test('CR01 duplicate Care Update submissions must create one row',async({browser},info)=>{
+ const a=await session(browser,{email:BACKER});const b=await active();const body=mark('duplicate-update');
+ try{
+ await a.page.goto(`/bookings/${b.booking_id}`);await a.page.getByRole('button',{name:'Post job update',exact:true}).click();
+ await a.page.getByLabel('How is the pet doing?').fill(body);
+ let release!:()=>void;const gate=new Promise<void>(r=>release=r);let posts=0;
+ await a.page.route(`**/api/bookings/${b.booking_id}/updates`,async route=>{posts++;await gate;await route.continue();});
+ await a.page.getByLabel('How is the pet doing?').evaluate(el=>{const f=el.closest('form')!;f.requestSubmit();f.requestSubmit();});
+ await a.page.waitForTimeout(500);release();
+ await expect.poll(()=>db.careUpdate.count({where:{booking_id:b.booking_id,body}})).toBeGreaterThan(0);
+ await a.page.waitForTimeout(1000);
+ const rows=await db.careUpdate.findMany({where:{booking_id:b.booking_id,body},select:{care_update_id:true,booking_id:true,body:true}});
+ writeFileSync(info.outputPath('db.json'),JSON.stringify({posts,rows},null,2));
+ await a.page.reload();await a.page.screenshot({path:info.outputPath('duplicate-update.png'),fullPage:true});
+ expect({posts,rows:rows.length}).toEqual({posts:1,rows:1});
+ }finally{await a.page.context().close();}
+});
+
+test('CR02 typing next message during slow send must retain the new draft',async({browser},info)=>{
+ const a=await session(browser,{email:OWNER});const b=await active();const c=b.request.conversations.find(c=>c.backer_id===b.quotation.listing.backer_id)!;
+ try{
+ await a.page.goto(`/messages/${c.conversation_id}`);const box=a.page.getByRole('textbox',{name:'Message',exact:true});
+ const first=mark('first'),next=mark('new-unsent-draft');await box.fill(first);
+ let release!:()=>void;const gate=new Promise<void>(r=>release=r);
+ await a.page.route(`**/api/conversations/${c.conversation_id}/messages`,async route=>{if(route.request().method()==='POST')await gate;await route.continue();});
+ await a.page.getByRole('button',{name:'Send',exact:true}).click();await box.fill(next);release();
+ await expect(a.page.getByRole('log').getByText(first,{exact:true})).toBeVisible();
+ const result={firstSaved:await db.message.count({where:{conversation_id:c.conversation_id,body:first}}),nextSaved:await db.message.count({where:{conversation_id:c.conversation_id,body:next}}),draft:await box.inputValue(),expectedDraft:next};
+ writeFileSync(info.outputPath('db-and-draft.json'),JSON.stringify(result,null,2));await a.page.screenshot({path:info.outputPath('lost-draft.png'),fullPage:true});
+ expect(result.draft).toBe(next);
+ }finally{await a.page.context().close();}
+});
+
+test('CR03 text-only update persists for Owner; competing conversation stays isolated',async({browser},info)=>{
+ const owner=await session(browser,{email:OWNER}),backer=await session(browser,{email:BACKER}),other=await session(browser,{email:'bao@petcare.test'});
+ try{const b=await active();const otherId=(await db.user.findUniqueOrThrow({where:{email:other.email}})).user_id;
+ const c=await db.conversation.upsert({where:{request_id_backer_id:{request_id:b.request_id,backer_id:otherId}},create:{request_id:b.request_id,backer_id:otherId},update:{}});
+ const body=mark('text-only');await ok(backer.api('POST',`/bookings/${b.booking_id}/updates`,{body}));
+ const hired=b.request.conversations.find(c=>c.backer_id===b.quotation.listing.backer_id)!;
+ await owner.page.goto(`/messages/${hired.conversation_id}`);await expect(owner.page.getByText(body,{exact:true})).toBeVisible();await owner.page.reload();await expect(owner.page.getByText(body,{exact:true})).toBeVisible();
+ const otherThread=await ok(other.api('GET',`/conversations/${c.conversation_id}/messages`));expect(otherThread.entries.some((e:any)=>e.body===body)).toBe(false);expect(otherThread.conversation.bookingId).toBeNull();
+ expect((await other.api('POST',`/bookings/${b.booking_id}/updates`,{body:'forged'})).status).toBe(404);
+ await owner.page.screenshot({path:info.outputPath('text-update-owner.png'),fullPage:true});
+ }finally{await Promise.all([owner,backer,other].map(a=>a.page.context().close()));}
+});
+
+test('CR04 paid lifecycle from fresh request rejects Owner early close and saves the right review once',async({browser},info)=>{
+ const owner=await session(browser,{email:OWNER}),backer=await session(browser,{email:BACKER});
+ try{const f=await paidBooking(owner.api,backer.api);expect((await owner.api('POST',`/bookings/${f.bookingId}/close`,{rating:5})).status).toBe(409);
+ await ok(backer.api('POST',`/bookings/${f.bookingId}/complete`));
+ const results=await Promise.all([owner.api('POST',`/bookings/${f.bookingId}/close`,{rating:5,comment:mark('real-flow')}),owner.api('POST',`/bookings/${f.bookingId}/close`,{rating:1})]);
+ expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+ const b=await db.booking.findUniqueOrThrow({where:{booking_id:f.bookingId},include:{review:true,request:true,quotation:{include:{listing:true}},payments:true}});
+ expect(b.status).toBe('Closed');expect(b.request.owner_id).not.toBe(b.quotation.listing.backer_id);expect(b.review).not.toBeNull();expect(b.payments.filter(p=>p.status==='Succeeded')).toHaveLength(1);
+ writeFileSync(info.outputPath('lifecycle.json'),JSON.stringify({bookingId:b.booking_id,status:b.status,review:b.review,owner:b.request.owner_id,backer:b.quotation.listing.backer_id},null,2));
+ }finally{await Promise.all([owner,backer].map(a=>a.page.context().close()));}
+});
+
+test('CR05 desktop tablet mobile W2 screens use existing design without horizontal overflow',async({browser},info)=>{
+ const owner=await session(browser,{email:OWNER}),backer=await session(browser,{email:BACKER});
+ try{const b=await active();const c=b.request.conversations.find(c=>c.backer_id===b.quotation.listing.backer_id)!;
+ for(const width of [1440,768,390]){
+ await owner.page.setViewportSize({width,height:900});await backer.page.setViewportSize({width,height:900});
+ for(const route of [`/messages/${c.conversation_id}`,`/bookings/${b.booking_id}`,'/support/new?kind=dispute&booking='+b.booking_id]){
+ await owner.page.goto(route);expect(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await owner.page.screenshot({path:info.outputPath(`${width}-${route.split('/')[1]}.png`),fullPage:true});
+ }
+ await backer.page.goto(`/bookings/${b.booking_id}`);await backer.page.getByRole('button',{name:'Complete job',exact:true}).click();await expect(backer.page.getByRole('dialog')).toBeVisible();await backer.page.screenshot({path:info.outputPath(`${width}-complete-dialog.png`),fullPage:true});
+ }
+ }finally{await Promise.all([owner,backer].map(a=>a.page.context().close()));}
+});
+
+test('CR06 network loss after server commits closure must recover the persisted outcome',async({browser},info)=>{
+ const owner=await session(browser,{email:OWNER}),backer=await session(browser,{email:BACKER});
+ try{const f=await paidBooking(owner.api,backer.api);await ok(backer.api('POST','/bookings/'+f.bookingId+'/complete'));
+ await owner.page.goto('/bookings/'+f.bookingId);await owner.page.getByRole('button',{name:'Review sitter and close booking',exact:true}).click();await owner.page.getByRole('button',{name:'Confirm closure',exact:true}).click();await owner.page.getByRole('radio',{name:'5 stars',exact:true}).check({force:true});
+ const comment=mark('recovered-once');await owner.page.getByRole('textbox',{name:/Your review/}).fill(comment);let posts=0,verificationReads=0;
+ await owner.page.route('**/api/bookings/'+f.bookingId+'/close',async route=>{posts++;await route.fetch();await route.abort('failed');});
+ await owner.page.route('**/api/bookings/'+f.bookingId,async route=>{verificationReads++;await route.continue();});
+ await owner.page.getByRole('button',{name:'Submit review and close booking',exact:true}).click();
+ await expect(owner.page.getByRole('dialog')).toHaveCount(0);await expect(owner.page.getByText('Reviewed',{exact:true}).first()).toBeVisible();
+ const stored=await db.booking.findUniqueOrThrow({where:{booking_id:f.bookingId},include:{review:true}});const reviewRows=await db.review.count({where:{booking_id:f.bookingId}});
+ expect(stored.status).toBe('Closed');expect(stored.review).toMatchObject({rating:5,comment});expect(reviewRows).toBe(1);expect(posts).toBe(1);expect(verificationReads).toBeGreaterThanOrEqual(1);
+ await owner.page.reload();await expect(owner.page.getByText(comment,{exact:true})).toHaveCount(1);expect(await db.review.count({where:{booking_id:f.bookingId}})).toBe(1);
+ writeFileSync(info.outputPath('persisted-closure.json'),JSON.stringify({status:stored.status,review:stored.review,posts,verificationReads,reviewRows},null,2));await owner.page.screenshot({path:info.outputPath('recovered-closure-response.png'),fullPage:true});
+ }finally{await Promise.all([owner,backer].map(a=>a.page.context().close()));}
+});
+
+
+test('INT07 revision pending snapshot remains correct through care and public closure',async({browser},info)=>{
+ const owner=await session(browser,{register:'Integration Owner'}),backer=await session(browser,{email:BACKER}),outsider=await session(browser,{register:'Integration Stranger'});
+ try{
+ const id=await submittedRequest(owner.api),q=await quoteFor(backer.api,id),path='/quotations/'+q.id;
+ const pending=await ok(owner.api('POST',path+'/pay',payment(q,'unresolved')));
+ await ok(backer.api('PUT',path,{items:[{itemType:'Pet Boarding',unit:'night',quantity:3,unitAmount:100000}]}));
+ const current=(await ok(backer.api('GET','/jobs/'+id))).quotation;
+ expect(current).toMatchObject({version:q.version+1,total:q.total});
+ expect((await owner.api('POST',path+'/pay',payment(current))).status).toBe(422);
+ expect((await owner.api('POST','/requests/'+id+'/cancel')).status).toBe(422);
+ await ok(owner.api('POST','/payments/'+pending.paymentId+'/reconcile',{outcome:'success'}));
+ const book='/bookings/'+pending.bookingId,stored=await db.booking.findUniqueOrThrow({where:{booking_id:pending.bookingId},include:{payments:true,quotation:{include:{listing:true}}}});
+ expect(stored.quotation_version).toBe(q.version);expect(stored.agreed_amount.toFixed(2)).toBe(q.total);expect(stored.payments.filter(p=>p.status==='Succeeded')).toHaveLength(1);
+ const b=await ok(owner.api('GET',book));expect(b).toMatchObject({quotationVersion:q.version,amount:q.total,currency:stored.currency});expect(b.items[0]).toMatchObject({quantity:'2',unitAmount:'150000.00'});
+ expect((await outsider.api('GET',book)).status).toBe(404);
+ const text=mark('combined-care'),mediaRef=await uploadPetPhoto(backer.api,'public/demo/cat-nap.jpg');await ok(backer.api('POST',book+'/updates',{body:text,mediaRef}));
+ await owner.page.goto(book);await expect(owner.page.getByText(text,{exact:true})).toBeVisible();await owner.page.reload();await expect(owner.page.getByText(text,{exact:true})).toBeVisible();await owner.page.screenshot({path:info.outputPath('combined-care-snapshot.png'),fullPage:true});
+ await ok(backer.api('POST',book+'/complete'));const comment=mark('combined-review');await ok(owner.api('POST',book+'/close',{rating:5,comment}));
+ expect((await owner.api('POST',book+'/close',{rating:1})).status).toBe(409);expect((await owner.api('POST','/requests/'+id+'/cancel')).status).toBe(409);
+ await outsider.page.goto('/services/'+stored.quotation.listing_id);await expect(outsider.page.getByText(comment,{exact:true})).toBeVisible();
+ const final=await db.booking.findUniqueOrThrow({where:{booking_id:pending.bookingId},include:{review:true,request:true,payments:true,care_updates:true}});expect(final.status).toBe('Closed');expect(final.request.status).toBe('Hired');expect(final.quotation_version).toBe(q.version);expect(final.review).toMatchObject({rating:5,comment});expect(await db.review.count({where:{booking_id:pending.bookingId}})).toBe(1);
+ writeFileSync(info.outputPath('combined-lifecycle.json'),JSON.stringify({requestId:id,bookingId:final.booking_id,status:final.status,requestStatus:final.request.status,paidVersion:final.quotation_version,amount:final.agreed_amount,currency:final.currency,paymentVersions:final.payments.map(p=>({version:p.quotation_version,status:p.status})),careUpdates:final.care_updates.length,reviewCount:1},null,2));await outsider.page.screenshot({path:info.outputPath('combined-public-review.png'),fullPage:true});
+ }finally{await Promise.all([owner,backer,outsider].map(a=>a.page.context().close()));}
+});
+
+
+test('INT08 existing UC07 local reset link works once and invalidates the old session',async({browser},info)=>{
+ const owner=await session(browser,{register:'Reset Integration'}),guest=await browser.newContext({baseURL:'http://localhost:3100'}),page=await guest.newPage();
+ try{
+ await page.goto('/forgot-password');await page.getByLabel('Email',{exact:true}).fill(owner.email);await page.getByRole('button',{name:'Send reset link',exact:true}).click();await expect(page.getByText('Request received',{exact:true})).toBeVisible();
+ const file='C:/Users/Windows/Documents/PetBacker-W1-W4-integration-evidence/independent-independent.log';let link='';
+ await expect.poll(()=>{const text=readFileSync(file,'utf8');link=[...text.matchAll(/\[password reset\] (http:\/\/localhost:3100\/reset-password\?token=[A-Za-z0-9_.-]+)/g)].at(-1)?.[1]??'';return Boolean(link);}).toBe(true);
+ const token=new URL(link).searchParams.get('token')!,replacement=crypto.randomUUID()+'Ab9!';await page.goto(link);await page.getByLabel('New password',{exact:true}).fill(replacement);await page.getByLabel('Confirm new password',{exact:true}).fill(replacement);await page.getByRole('button',{name:'Save password',exact:true}).click();await expect(page).toHaveURL(/\/login\?reset=1/);
+ expect((await guest.request.post('/api/auth/reset',{data:{token,password:replacement,confirmPassword:replacement}})).status()).toBe(400);
+ expect((await guest.request.post('/api/auth/login',{data:{email:owner.email,password:PASSWORD}})).status()).toBe(400);
+ expect((await guest.request.post('/api/auth/login',{data:{email:owner.email,password:replacement}})).status()).toBe(200);
+ expect((await owner.api('GET','/requests')).status).toBe(401);
+ writeFileSync(info.outputPath('reset-outcome.json'),JSON.stringify({localDelivery:true,successfulReset:true,reusedToken:400,oldPassword:400,newPassword:200,priorSession:401,credentials:'Fresh disposable test account only; values omitted'},null,2));
+ }finally{await owner.page.context().close();await guest.close();}
+});
+
+test('INT09 different Owners racing for the remaining capacity yield one paid booking',async({browser},info)=>{
+ const a=await session(browser,{register:'Capacity Owner A'}),b=await session(browser,{register:'Capacity Owner B'}),backer=await session(browser,{email:'gia@petcare.test'});
+ try{const period={start:iso(140),end:iso(142),pets:2},ids=[await submittedRequest(a.api,period),await submittedRequest(b.api,period)],quotes=[await quoteFor(backer.api,ids[0]),await quoteFor(backer.api,ids[1])];
+ const results=await Promise.all([a.api('POST','/quotations/'+quotes[0].id+'/pay',payment(quotes[0])),b.api('POST','/quotations/'+quotes[1].id+'/pay',payment(quotes[1]))]);expect(results.map(r=>r.status).sort()).toEqual([200,422]);
+ const bookings=await db.booking.findMany({where:{request_id:{in:ids}},include:{payments:true,request:true}}),successes=bookings.flatMap(b=>b.payments).filter(p=>p.status==='Succeeded');expect(successes).toHaveLength(1);expect(bookings.filter(b=>b.status==='Confirmed')).toHaveLength(1);expect(bookings.filter(b=>b.request.status==='Hired')).toHaveLength(1);
+ writeFileSync(info.outputPath('capacity-race.json'),JSON.stringify({requestIds:ids,http:results.map(r=>r.status),successfulPayments:successes.length,confirmedBookings:1},null,2));
+ }finally{await Promise.all([a,b,backer].map(x=>x.page.context().close()));}
+});

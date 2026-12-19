@@ -1,0 +1,173 @@
+{
+  "tables": [
+    {
+      "table": "AuthCredential",
+      "count": 9,
+      "preserved": true
+    },
+    {
+      "table": "BackerProfile",
+      "count": 6,
+      "preserved": true
+    },
+    {
+      "table": "Booking",
+      "count": 13,
+      "preserved": true
+    },
+    {
+      "table": "CareUpdate",
+      "count": 2,
+      "preserved": true
+    },
+    {
+      "table": "Conversation",
+      "count": 15,
+      "preserved": true
+    },
+    {
+      "table": "Favorite",
+      "count": 2,
+      "preserved": true
+    },
+    {
+      "table": "InstantAvailability",
+      "count": 0,
+      "preserved": true
+    },
+    {
+      "table": "InstantBookingSetting",
+      "count": 0,
+      "preserved": true
+    },
+    {
+      "table": "JobDecline",
+      "count": 0,
+      "preserved": true
+    },
+    {
+      "table": "ListingCarePolicy",
+      "count": 11,
+      "preserved": true
+    },
+    {
+      "table": "ListingMedia",
+      "count": 47,
+      "preserved": true
+    },
+    {
+      "table": "ListingPetPolicy",
+      "count": 31,
+      "preserved": true
+    },
+    {
+      "table": "ListingRate",
+      "count": 17,
+      "preserved": true
+    },
+    {
+      "table": "MediaObject",
+      "count": 0,
+      "preserved": true
+    },
+    {
+      "table": "Message",
+      "count": 6,
+      "preserved": true
+    },
+    {
+      "table": "Payment",
+      "count": 14,
+      "preserved": true
+    },
+    {
+      "table": "Pet",
+      "count": 7,
+      "preserved": true
+    },
+    {
+      "table": "PetMedia",
+      "count": 7,
+      "preserved": true
+    },
+    {
+      "table": "Quotation",
+      "count": 15,
+      "preserved": true
+    },
+    {
+      "table": "QuotationItem",
+      "count": 17,
+      "preserved": true
+    },
+    {
+      "table": "RequestPet",
+      "count": 22,
+      "preserved": true
+    },
+    {
+      "table": "Review",
+      "count": 9,
+      "preserved": true
+    },
+    {
+      "table": "ServiceCategory",
+      "count": 6,
+      "preserved": true
+    },
+    {
+      "table": "ServiceListing",
+      "count": 11,
+      "preserved": true
+    },
+    {
+      "table": "ServiceRequest",
+      "count": 21,
+      "preserved": true
+    },
+    {
+      "table": "SupportEnquiry",
+      "count": 1,
+      "preserved": true
+    },
+    {
+      "table": "User",
+      "count": 9,
+      "preserved": true
+    }
+  ],
+  "upgradeMigrations": [
+    {
+      "migration_name": "20261216000000_init",
+      "checksum": "876a61c3494600c59bcb7fcf86de58211cfa55b72937aa5f23e577a1f1b5dd59",
+      "finished_at": "2026-12-18T06:09:54.671Z"
+    },
+    {
+      "migration_name": "20261218010000_pet_profile",
+      "checksum": "46102b691956d0eaad9cf45bd30bdcda5ae84c4b48d62b3747ed7e87febc867d",
+      "finished_at": "2026-12-18T08:14:18.584Z"
+    },
+    {
+      "migration_name": "20261218000000_quotation_versions",
+      "checksum": "d8e7dfefc0252ae49b6ea8f53d78895495d5330e70530eccdea8742cca1706e4",
+      "finished_at": "2026-12-18T20:27:27.267Z"
+    }
+  ],
+  "cleanMigrationsPending": true,
+  "paymentBackfill": [
+    {
+      "status": "Failed",
+      "legacy_unknown": true,
+      "quotation_version": null,
+      "count": 1
+    },
+    {
+      "status": "Succeeded",
+      "legacy_unknown": false,
+      "quotation_version": 1,
+      "count": 13
+    }
+  ],
+  "petMigrationUnchanged": true,
+  "quotationMigrationUnchanged": true
+}

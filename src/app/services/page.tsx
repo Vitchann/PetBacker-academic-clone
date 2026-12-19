@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import { SearchX } from "lucide-react";
+import { redirect } from "next/navigation";
 import { searchListings } from "@/backend/services/listings";
 import { ListingCard, SearchFilters } from "@/frontend/components/discovery";
 import { EmptyState, LinkButton, PageHeader } from "@/frontend/components/ui";
+import { readServiceSearch, serviceSearchHref } from "@/frontend/lib/service-search";
 import { readQuery, type Query } from "../_lib/page";
 
 export const metadata: Metadata = { title: "Find a service" };
 
 export default async function ServicesPage({ searchParams }: { searchParams: Query }) {
-  const { category, location, species, weight, sort, page } = await readQuery(searchParams);
+  const query = await readQuery(searchParams);
+  const { category, location, species, weight, sort, page } = readServiceSearch(query);
   const filters = { category, location, species, weight, sort };
-  const results = await searchListings({ ...filters, page: Number(page) || 1 });
-  const pageHref = (n: number) => `/services?${new URLSearchParams({ ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v) as [string, string][]), page: String(n) })}`;
+  const results = await searchListings({ ...filters, page });
+  const pageHref = (n: number) => serviceSearchHref(filters, n);
+  if (Object.entries(filters).some(([key, value]) => (query[key] ?? "") !== (value ?? "")) || (query.page !== undefined && Number(query.page) !== results.page)) {
+    redirect(pageHref(results.page));
+  }
   const make = `/requests/new${category ? `?category=${encodeURIComponent(category)}` : ""}`;
   return (
     <div className="shell py-7 md:py-10">
@@ -25,7 +31,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Que
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {results.items.map((l) => (
-                  <ListingCard key={l.id} listing={l} />
+                  <ListingCard key={l.id} listing={l} returnTo={pageHref(results.page)} />
                 ))}
               </div>
               {results.pages > 1 && (

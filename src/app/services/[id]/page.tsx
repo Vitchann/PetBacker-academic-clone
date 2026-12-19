@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, ChevronLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 import { getCurrentUser } from "@/backend/auth";
 import { getListing } from "@/backend/services/listings";
@@ -7,9 +7,10 @@ import { FavoriteButton, Gallery, ShareButton } from "@/frontend/components/disc
 import { ReviewList } from "@/frontend/components/reviews";
 import { Avatar, Card, LinkButton, Notice, Rating, buttonClass } from "@/frontend/components/ui";
 import { formatMoney } from "@/shared/money";
-import { loadOr404 } from "../../_lib/page";
+import { serviceReturnHref } from "@/frontend/lib/service-search";
+import { loadOr404, readQuery, type Query } from "../../_lib/page";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ preview?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Query };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -20,8 +21,10 @@ export default async function ServicePage({ params, searchParams }: Props) {
   const { id } = await params;
   const user = await getCurrentUser();
   const l = await loadOr404(id, () => getListing(id, user));
-  const preview = l.isOwn && l.status !== "Closed" && (await searchParams).preview === "1";
-  const accepting = l.status === "Listed" || l.status === "Hidden";
+  const query = await readQuery(searchParams);
+  const back = serviceReturnHref(query.returnTo);
+  const preview = l.isOwn && l.status !== "Closed" && query.preview === "1";
+  const accepting = l.status === "Listed";
   const rate = l.rates[0];
   const species = [...new Set(l.petPolicies.map((p) => p.species))];
   const care = [
@@ -44,7 +47,10 @@ export default async function ServicePage({ params, searchParams }: Props) {
       Contact Now
     </LinkButton>
   ) : (
-    <p className="text-muted">This listing is not accepting new requests.</p>
+    <div className="space-y-3">
+      <p className="text-muted">This listing is not accepting new requests.</p>
+      <LinkButton href={`/services?category=${encodeURIComponent(l.category)}`} className="w-full">Find another Backer</LinkButton>
+    </div>
   );
   const price = rate && (
     <p>
@@ -56,9 +62,18 @@ export default async function ServicePage({ params, searchParams }: Props) {
   return (
     <div className="shell py-6 md:py-9">
       {preview && <Notice className="mb-5">Public preview. Saving and contacting are disabled for your own listing.</Notice>}
+      <Link href={back} className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        <ChevronLeft className="size-4" aria-hidden />Back to results
+      </Link>
       {l.status !== "Listed" && (
         <Notice tone="warn" className="mb-5">
           This listing is {l.status.toLowerCase()} and does not appear in search results.
+          {!l.isOwn && !accepting && (
+            <div className="mt-3 space-y-3 lg:hidden">
+              <p>This listing is not accepting new requests.</p>
+              <LinkButton href={`/services?category=${encodeURIComponent(l.category)}`}>Find another Backer</LinkButton>
+            </div>
+          )}
         </Notice>
       )}
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -74,9 +89,9 @@ export default async function ServicePage({ params, searchParams }: Props) {
               </p>
               <Rating {...l.rating} className="mt-2" />
             </div>
-            <div className="flex gap-2">
+            <div className="flex items-start gap-2">
               {preview && <button type="button" disabled className={buttonClass({ variant: "outline", size: "sm" })}>Save</button>}
-              {!l.isOwn && <FavoriteButton listingId={id} initial={l.favorite} signedIn={Boolean(user)} />}
+              {!l.isOwn && <FavoriteButton key={`${id}:${l.favorite}:${Boolean(user)}`} listingId={id} initial={l.favorite} signedIn={Boolean(user)} />}
               <ShareButton listingId={id} title={l.title} />
             </div>
           </div>
@@ -150,6 +165,7 @@ export default async function ServicePage({ params, searchParams }: Props) {
 
           <section className="mt-8">
             <h2 className="mb-3 text-xl">Reviews</h2>
+            {l.rating.count > l.reviews.length && <p className="mb-3 text-sm text-muted">Showing the latest {l.reviews.length} of {l.rating.count} reviews.</p>}
             <ReviewList reviews={l.reviews} />
           </section>
         </div>
@@ -162,10 +178,10 @@ export default async function ServicePage({ params, searchParams }: Props) {
           </Card>
         </aside>
       </div>
-      <div className="sticky bottom-20 z-20 mt-8 flex items-center gap-4 rounded-2xl border border-line bg-white p-3 shadow-raised md:bottom-4 lg:hidden">
+      {(accepting || l.isOwn) && <div className="sticky bottom-20 z-20 mt-8 flex items-center gap-4 rounded-2xl border border-line bg-white p-3 shadow-raised md:bottom-4 lg:hidden">
         {price && <div className="shrink-0 pl-1 [&_.text-2xl]:text-lg">{price}</div>}
         <div className="flex-1">{contact}</div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -101,7 +101,8 @@ export async function searchListings(q: SearchParams) {
   else if (q.sort === "price-desc") found.sort((a, b) => price(b) - price(a));
   else found.sort((a, b) => b.rating.average - a.rating.average || b.rating.count - a.rating.count);
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, q.page ?? 1), pages);
+  const requestedPage = Number.isSafeInteger(q.page) && q.page! > 0 ? q.page! : 1;
+  const page = Math.min(requestedPage, pages);
   return { total: found.length, page, pages, items: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
 }
 
@@ -132,7 +133,11 @@ export async function getBackerProfile(id: string) {
   if (!z.uuid().safeParse(id).success) throw new DomainError("NOT_FOUND", "This Backer was not found.");
   const backer = await db.backerProfile.findUnique({ where: { user_id: id }, include: { user: true, listings: { where: { display_status: "Listed" }, include } } });
   if (!backer) throw new DomainError("NOT_FOUND", "This Backer was not found.");
-  const reviews = await reviewsWhere({ backer_id: id, display_status: { not: "Closed" } });
+  const publicListings = { backer_id: id, display_status: { not: "Closed" } };
+  const [reviews, rating] = await Promise.all([
+    reviewsWhere(publicListings),
+    db.review.aggregate({ where: { booking: { quotation: { listing: publicListings } } }, _count: true, _avg: { rating: true } }),
+  ]);
   return {
     id,
     name: backer.user.display_name,
@@ -141,7 +146,7 @@ export async function getBackerProfile(id: string) {
     verificationLabel: backer.verification_label,
     listings: await withRatings(backer.listings),
     reviews,
-    rating: { count: reviews.length, average: reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0 },
+    rating: { count: rating._count, average: rating._avg.rating ?? 0 },
   };
 }
 
@@ -157,7 +162,7 @@ export async function setFavorite(user: SessionUser, listingId: string, on: bool
   } else {
     await getListing(listingId, user);
     const key = { user_id: user.id, listing_id: listingId };
-    await db.favorite.upsert({ where: { user_id_listing_id: key }, create: key, update: {} });
+    await db.favorite.createMany({ data: [key], skipDuplicates: true });
   }
   return { favorite: on };
 }

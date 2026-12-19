@@ -3,6 +3,15 @@ import { startOfPlatformDay } from "./dates";
 type Draft = { location: string | null; startsAt: Date | null; endsAt: Date | null; petIds: string[]; pickupRequired: boolean | null };
 export type WizardStep = "dates" | "pets" | "notes" | "pickup" | "summary";
 
+/** Recover at the first actionable request field after a server validation error. */
+export function requestFieldStep(fields: Record<string, string>): WizardStep | null {
+  if (fields.startsAt || fields.endsAt || fields.location) return "dates";
+  if (fields.petIds) return "pets";
+  if (fields.notes) return "notes";
+  if (fields.pickupRequired) return "pickup";
+  return null;
+}
+
 /** R-01 date checks. Same-day starts are accepted so a request can begin later today. */
 export function dateProblems(startsAt: Date | null, endsAt: Date | null, now = new Date()): Record<string, string> {
   const fields: Record<string, string> = {};
@@ -11,6 +20,14 @@ export function dateProblems(startsAt: Date | null, endsAt: Date | null, now = n
   if (startsAt && startsAt < startOfPlatformDay(now)) fields.startsAt = "The start date cannot be in the past.";
   if (startsAt && endsAt && startsAt >= endsAt) fields.endsAt = "The end must be after the start.";
   else if (endsAt && endsAt <= now) fields.endsAt = "The end date cannot be in the past.";
+  return fields;
+}
+
+/** Drafts may be incomplete; validate supplied dates against the stored counterpart. */
+export function draftDateProblems(startsAt: Date | null, endsAt: Date | null, now = new Date()): Record<string, string> {
+  const fields = dateProblems(startsAt, endsAt, now);
+  if (!startsAt) delete fields.startsAt;
+  if (!endsAt) delete fields.endsAt;
   return fields;
 }
 
