@@ -1,8 +1,10 @@
 # W1 — PR draft and reviewer checklist
 
-**Đã được Châu cho phép push và xác nhận nhánh đích `integration/stage3`.** Đã push thường `web/chau-owner` tại `360fb06`, không force. [Branch W1](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner). [Mở PR với đúng base/head](https://github.com/Vitchann/PetBacker-academic-clone/compare/integration/stage3...web/chau-owner?expand=1). T18 vẫn Partial vì PR/reviewer approval chưa hoàn tất; title/body/checklist được chuẩn bị dưới đây.
+**Cập nhật cuối:** PR #4 đã merged vào integration, merge commit a529416 có trong main 1a633bc; cả bốn PR merged đã xác minh qua GitHub API. Không mở PR W1 trùng hoặc approve/merge lại. T18 Done; T19/live/advisory xem báo cáo integration. a4b8582 docs được chuẩn bị chuyển riêng trên branch handoff, chưa push main.
 
-Cơ chế phê duyệt tự động chặn lệnh lấy thông tin xác thực Git để gọi GitHub API, chỉ trả “blocked by policy”; không có thao tác tạo PR/comment/approve nào được gửi. Không tìm cách vượt chặn hoặc đổi credential/security config. Châu có thể dùng compare link trên và nội dung đã chuẩn bị; branch đích đã xác định, không cần hỏi lại.
+**Lịch sử PR đã mở:** [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4), `web/chau-owner` → `integration/stage3`, snapshot được review head `0bb77e6` / base `2dd67a3`. Branch đã push thường. Theo kết quả Nguyên do Châu cung cấp, functional cross-review **76/76 unit và 11/11 UI/API/DB Pass**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Không đồng nhất với GitHub Approve hoặc integration acceptance; [I-01 bàn giao Việt](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote). Title/body dưới đây giữ làm nội dung draft lịch sử, không phải yêu cầu mở PR trùng.
+
+Lịch sử: cơ chế phê duyệt tự động từng chặn lệnh lấy Git credential để gọi GitHub API, trả “blocked by policy”; agent không gửi thao tác tạo PR/comment/approve. PR #4 hiện đã tồn tại theo thông tin Châu, nên chặn cũ không còn là blocker mở PR. Không lấy credential, tạo PR trùng hoặc đổi security config trong lượt này.
 
 ## Suggested title
 
@@ -69,8 +71,8 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 - [x] Tracked audit không có private connection/session secret, backup hoặc raw trace; sample config kế thừa được phân loại riêng.
 - [x] Châu đã xác nhận clean clone; latest local integration/retest có evidence mới trong handoff.
 - [x] Châu xác nhận base `integration/stage3`, head `web/chau-owner`; diff/source và file nhạy cảm đã audit.
-- [x] Đã được phép và đã push thường `web/chau-owner`; không force. PR chưa tạo, xem compare link và lý do ở đầu tài liệu.
-- [ ] Nguyên cross-review W1; fixes thuộc W1 được retest trước reviewer approval.
+- [x] Đã được phép và push thường `web/chau-owner`; PR #4 đã mở đúng base.
+- [x] Nguyên functional cross-review W1 Pass trên `0bb77e6`: 76 unit và 11 UI/API/DB độc lập; GitHub approval chưa được xác nhận.
 - [ ] Việt/Phong review shared files, migration/contract, nhận bản integration đã kiểm chứng.
 - [ ] Merge/deploy/live acceptance chỉ sau phê duyệt đúng trách nhiệm.
 
@@ -89,7 +91,7 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 
 Thông tin W2 retest và integration source/commit/conflict cuối ở T19; chỉ nhập source vào integration worktree riêng, không merge thử vào W1/main.
 
-## Tin nhắn ngắn để Châu gửi nhóm (chưa gửi)
+## Tin nhắn lịch sử trước cross-review W1 (chưa gửi)
 
 **Việt:** W1 đã push `web/chau-owner`, PR draft nhắm `integration/stage3`. Remote integration `2dd67a3` còn thiếu W1; bản ghép local `bf83197` đạt 165/165 E2E, 190/190 unit, build/typecheck/lint. INT-TEST-01 đã đóng bằng audit cleanup DB. Nhờ Việt review/nhận W1 và giữ các merge resolutions đã ghi; chưa merge/deploy tự động.
 

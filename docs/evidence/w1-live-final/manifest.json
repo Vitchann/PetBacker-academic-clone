@@ -1,0 +1,36 @@
+{
+  "figures": [
+    {
+      "file": "live-desktop-booking.png",
+      "width": 1440,
+      "height": 1000,
+      "caption": "The live Owner booking retains the paid version 1 items and 300,000 VND after a same-total quotation revision.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:50:23.078Z",
+      "sha256": "1c06951724c92ee109acdddcb4bceba922dfc4d5e213119a69638d54fc6d4dc5",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "live-mobile-booking.png",
+      "width": 390,
+      "height": 844,
+      "caption": "The mobile Owner receives confirmation after reconciling the pending mock payment.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:49:11.480Z",
+      "sha256": "729432875b02acef2bb3077f7bc035c49bfc58c1db70a4871af3660bb7e48eb7",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "live-mobile-pet-profile.png",
+      "width": 390,
+      "height": 844,
+      "caption": "The isolated Owner can revisit the newly created Pet Profile on the live mobile layout.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:50:20.509Z",
+      "sha256": "0549bae77361e007eb316373ef3dfe2004bc9c1c97902facdb19a8af4c2b6c58",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    }
+  ],
+  "reviewedVisually": true,
+  "originalEvidencePreserved": true
+}

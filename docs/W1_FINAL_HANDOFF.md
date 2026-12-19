@@ -1,10 +1,18 @@
 # W1 — Final handoff and report source
 
-Châu · Team Leader / W1 · ngày 19/12/2026 · branch `web/chau-owner`.
+Châu · Team Leader / W1 · ngày 19/12/2026 · source W1 `web/chau-owner`; gói nghiệm thu cuối trên `handoff/chau-final-acceptance` từ main `1a633bc`.
 
 Bản này tổng hợp implementation thực tế để dùng viết final report; không thay thế sign-off của reviewer hoặc nghiệm thu bản deploy. Mốc được Châu xác nhận trước T17: `4ccf4c8` (T14–T16), giữ baseline T00–T13 `f91f36a`. Kết quả T17, clean-clone và T19 được chốt ở mục E/I; không dùng kết quả W1 để mặc định nghiệm thu W1–W4.
 
-**Cập nhật bàn giao mới nhất:** đã push thường W1 `360fb06` lên [web/chau-owner](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner), base PR do Châu xác nhận là `integration/stage3`. PR draft/compare link ở [W1_PR_PREPARATION.md](W1_PR_PREPARATION.md). W1 runtime giữ nguyên, không chạy lại T17/clean clone hoặc tạo lại ảnh/RTM. W2 `1d294b3` reviewer **3/3 Pass**; local full assembly `bf83197` **165/165 E2E**, **190/190 unit**, build/typecheck/lint Pass; **INT-TEST-01 Closed**. Remote integration `2dd67a3` thiếu W1, không được gán kết quả local. [Evidence cập nhật](evidence/w1-w4-integration/latest-validation.json).
+**Nghiệm thu cuối 19/12/2026:** main đã fetch tại `1a633bc` (thêm README sau `6195f6e`), runtime/test/schema/migration không đổi từ `ba90b60`. Bốn PR đã merged theo GitHub API và ancestry; PR #4 merge vào integration rồi có trong main. W1 `a4b8582` chỉ có trên branch W1, nên phần docs còn thiếu đã được áp riêng lên worktree `handoff/chau-final-acceptance` từ main; không cherry-pick lại source hoặc ghi đè README/API/OpenAPI của Việt.
+
+**T18 Done:** commit/push W1, PR #4 và cross-review chức năng đã hoàn tất, PR đã merged. **T19 Partial:** integration chính thức của Việt 190/190 unit, 165/165 E2E Pass; live của Châu **9 nhóm Pass, 1 Blocked**. Không cộng các bộ test khác tác giả/source/invocation. Blocked là đăng nhập tài khoản seed bằng mật khẩu được tài liệu hóa; live trả 400 VALIDATION, chưa có credential production riêng. Owner/Backer test mới đăng nhập và hoàn tất các luồng chính thành công. SHA deployment chỉ được Việt bàn giao, chưa xác minh độc lập qua marker công khai. Giữ gate advisory/model/final group sign-off.
+
+[Evidence live/source/provenance](evidence/w1-live-final/validation.json), [ba hình live mới](evidence/w1-live-final/manifest.json). Không chạy lại T00–T17, full cross-review hoặc full regression; không sửa chức năng, truy cập DB Render trực tiếp, push main hoặc deploy. Các kết quả cũ bên dưới được giữ như lịch sử.
+
+**Lịch sử D-01 — 19/12/2026:** W1 đã push thường đến `0bb77e6` lên [web/chau-owner](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner); [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã mở, head được review `0bb77e6`, base lúc review `2dd67a3` (`integration/stage3`). Theo kết quả Nguyên do Châu cung cấp: **functional cross-review Pass, 76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Không diễn giải thành GitHub Approve hoặc integration acceptance. W1 runtime giữ nguyên; không chạy lại T17/clean clone, chụp lại ảnh hoặc tạo lại RTM.
+
+Kết quả lịch sử giữ riêng: W2 `1d294b3` reviewer **3/3 Pass**; local full assembly `bf83197` **165/165 E2E**, **190/190 unit**, build/typecheck/lint Pass; **INT-TEST-01 Closed trên bản local đó**. `2dd67a3` chưa có W1 tại thời điểm kiểm thử. Fetch mới thấy integration/main đã đến `6195f6e`, có merge W1 `a529416`; chưa dùng các số local để xác nhận source remote mới. [Evidence đã nhận](evidence/w1-w4-integration/latest-validation.json), [I-01: đối chiếu 11 file và bàn giao Việt](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote).
 
 ## A. Implementation overview
 
@@ -155,7 +163,7 @@ Responsive: layout spec kiểm tra 360/390/768/1440, không tràn ngang, ảnh l
 
 **Xác nhận bổ sung của Châu:** T17 được nghiệm thu 144/144 unit, 101/101 E2E và build/typecheck/lint Pass. Sự cố Chrome trước đó do thao tác Task Manager của Châu, không phải lỗi ứng dụng. Không chạy lại T17 khi runtime/source/config/test không đổi. Playwright tự launch browser bằng channel `chrome`, tạo context độc lập; không attach phiên Chrome cá nhân, không dùng profile cá nhân/CDP. Khi gặp sự cố tiến trình, xác định nguyên nhân, giữ evidence, khôi phục và chỉ chạy lại phần cần thiết; không thay retry/skip/assertion để vượt lỗi.
 
-### Kết quả T19 mới
+### Kết quả T19 local đã nhận trước bàn giao chính thức
 
 Xem [bản ghép cập nhật](W1_W4_LOCAL_INTEGRATION.md): `bf83197`, remote refs mới nhất đã xác minh lại, full suite một lượt 165/165, 190 unit và build/typecheck/lint Pass. 50 W2 scopes cleanup toàn bộ 14 nhóm, residual toàn DB bằng 0; seed capacity giữ 4, năm invariant không vi phạm. Ba migration chính thức giữ nguyên, DB demo/test gốc 28 bảng khớp digest/count trước–sau. [W2 retest mới](W2_RETEST_CHAU.md) 3/3 trên `1d294b3`; đề xuất Approve, chưa submit GitHub review. W1 không cần sửa theo contract Decimal/expectedVersion của `5486ed3`.
 
@@ -251,11 +259,11 @@ Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modul
 
 ## I. Final status, commits và việc Châu cần xử lý
 
-T00–T16 và T17 Done trong phạm vi W1, giữ kết quả đã được Châu xác nhận. **T18 Partial:** local package và push thường hoàn tất; PR/reviewer approval còn Pending. Base PR đã xác nhận `integration/stage3`; chưa tạo PR vì lệnh lấy Git credential cho GitHub API bị auto-review chặn “blocked by policy”, xem PR draft/compare link. **T19 Partial:** W2 mới và local full regression Pass, còn cross-review W1, nhánh integration chính thức, model/dependency sign-off và deploy/live acceptance.
+T00–T18 Done trong phạm vi tương ứng: W1 đã nghiệm thu, functional review Pass, PR #4 đã merged; không diễn giải thành một thao tác Approve mới. **T19 Partial:** I-01 source conflict đã được Việt resolve và bàn giao ở `ba90b60`; integration chính thức 190 unit/165 E2E Pass theo Việt/README. Live Châu 9 Pass/1 Blocked; còn credential seed, provenance SHA độc lập và advisory/model/final group sign-off. Gói tài liệu cuối được chuẩn bị trên branch riêng từ main, chưa push/merge/deploy thêm.
 
 **INT-TEST-01 đã đóng trên `bf83197`**, thay kết luận 147/153 lịch sử. Không có sửa runtime W1, migration hoặc module nghiệp vụ thành viên khác. Hai file untracked ban đầu giữ nguyên; no force-push/main merge/remote integration merge/deploy.
 
-Ref cuối đã fetch/đối chiếu: W2 `1d294b3`, W3 `5486ed3`, main `f7fda25`, W4 `c503aae`, remote integration `2dd67a3`, W1 đã push `360fb06` và commit báo cáo sau đó (xem HEAD). Main riêng chưa có expectedVersion đầy đủ; contract chính thức đã có trong remote integration và local full assembly.
+Refs tại lượt full local đã nhận: W2 `1d294b3`, W3 `5486ed3`, main `f7fda25`, W4 `c503aae`, integration `2dd67a3`; giữ nguyên evidence gắn với các ref đó. Lượt D-01 fetch thấy integration/main `6195f6e`, merge `a529416` có parents `2dd67a3` và `0bb77e6`, thêm fixture fix `ba90b60` và API docs `6195f6e`. Chỉ đối chiếu đọc, không checkout/resolve/push source integration hoặc main.
 
 Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). [Phụ lục commit đầy đủ](evidence/w1-final/commits.json) lưu toàn bộ W1 từ `6d2b24c` đến mốc đóng gói, không chỉ những commit mới nhất. `89e2420` là commit T17 (evidence/RTM/screenshot). Các commit T18–T19 được cập nhật sau từng phần thực hiện; commit chốt tài liệu cuối xem git log.
 
@@ -281,18 +289,17 @@ Commit mới trên W1: `89e2420` T17, `1d79906` T18 local handoff/clean clone, `
 | T15 | Revision/payment consent/snapshot | Done phạm vi W1; dependency đã kiểm chứng |
 | T16 | Request cancellation | Done, đã được Châu xác nhận |
 | T17 | Final W1 testing | **Done**, 144 unit/101 E2E mới |
-| T18 | Commit/handoff/PR | **Partial**: package/push xong, base đã xác nhận; PR/reviewer Pending |
-| T19 | Cross-review/integration acceptance | **Partial**: latest W2 3/3 và local full 165/165 Pass; official integration/model/dependency/live gates còn Pending |
+| T18 | Commit/handoff/PR | **Done**: W1 push, PR #4 merged, Nguyên functional review Pass; D-01 đã push ở a4b8582 |
+| T19 | Cross-review/integration acceptance | **Partial**: official integration Pass theo Việt; live Châu 9 Pass/1 Blocked, còn giới hạn/sign-off ghi ở báo cáo integration |
 
-Tổng thể **18 task Done (T00–T17), 2 Partial (T18–T19)**. Không còn acceptance criterion Blocked của T14–T16 trong phạm vi W1 đã được nghiệm thu. Không đánh dấu Đợt 5 hoặc toàn Stage 3 Done từ kết quả này.
+Tổng thể **19 task Done (T00–T18), 1 Partial (T19)**. Không mở task phát triển mới hoặc thay baseline khảo sát. Chỉ chốt T19 khi các điều kiện còn lại có bằng chứng hoặc ngoại lệ được Châu/nhóm chấp nhận.
 
 | Việc còn lại cần Châu/nhóm khi online | Người/phạm vi |
 |---|---|
-| Mở PR W1 từ draft/compare link, base `integration/stage3` đã được Châu xác nhận; branch đã push | Châu; GitHub API auth helper bị auto-review chặn, chưa tạo PR |
-| Review W1 và xác nhận fixes nếu có | Nguyên theo phân công; self-test không thay cross-review |
-| Xem báo cáo retest F01–F03 rồi quyết định review PR #1 | Châu; không auto-approve/comment |
-| Nhận/review W1 vào integration chính thức, giữ các merge resolutions và chốt source | Việt tích hợp, Nguyên review W1; INT-TEST-01 đã đóng trên local full source, không cần sửa lại fixture |
-| Deploy commit đã duyệt, Châu kiểm tra URL live và chốt Stage 3 | Việt deploy + Châu nghiệm thu; chưa dùng local Pass thay live evidence |
+| Kiểm tra/nhận commit tài liệu cuối từ branch handoff dựa trên main; a4b8582 chưa có trong main | Châu/Việt; không push trực tiếp main từ agent |
+| PR #1–#4 đã merged; giữ evidence cross-review/retest lịch sử | Châu/nhóm; không submit review hoặc merge lại |
+| I-01 source đã resolve/bàn giao; cung cấp credential seed qua kênh riêng và xác nhận deployment provenance | Việt; Châu chỉ retest phần Blocked cần thiết |
+| Xem kết quả live và chốt ngoại lệ/advisory/model/final acceptance | Châu/nhóm, Việt/Phong đánh giá dependency; không cần agent deploy thêm |
 | Đồng bộ delta report/model/RTM/Change Log và final package | Đúng owner từng model; dùng mục G làm input, không sửa survey status |
 
 Runbook clean clone và PR draft giữ nguyên kết quả đã nhận; các báo cáo có cập nhật kết quả mới. Chỉ docs/evidence được commit/push bổ sung. Raw trace/DB backup/connection ở ngoài gói tracked, không deploy hoặc đưa mật khẩu vào handoff.

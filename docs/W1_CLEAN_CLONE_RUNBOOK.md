@@ -1,6 +1,8 @@
 # W1 — Clean clone, migration and test runbook
 
-Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Chưa push branch local; cho tới khi Châu cho phép push/tạo PR, clone remote không tự có các commit W1 chưa công bố. Chỉ dùng checkout/commit chính xác được bàn giao, không dùng main cũ để tái lập kết quả W1.
+Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã mở với head được review `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
+
+**Cập nhật cuối:** PR #4 đã merged; main 1a633bc chứa đủ source W1–W4, runtime như ba90b60. a4b8582 chưa có trong main, nên D-01 được chuyển đúng phần docs lên branch handoff riêng; bằng chứng clean clone mục 7 giữ nguyên. Xem [nghiệm thu cuối](W1_W4_LOCAL_INTEGRATION.md#nghiệm-thu-cuối-trên-main-và-vercel--19122026): integration Việt 190/165 Pass; live Châu 9 Pass/1 Blocked. Không chạy runbook migrate/seed/E2E này trên Vercel/Render; mật khẩu seed live cần nhận riêng, không suy từ mặc định local.
 
 ## 1. Chuẩn bị
 
@@ -12,16 +14,19 @@
 
 ## 2. Lấy source đúng phiên bản
 
-Sau khi branch đã được Châu cho phép công bố:
+Source tích hợp cuối đã ở main; khi cần tái lập đúng bản bàn giao, clone riêng và pin commit đã đối chiếu:
 
 ```powershell
-git clone --branch web/chau-owner https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-W1
-Set-Location PetBacker-W1
+git clone --branch main https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-Stage3
+Set-Location PetBacker-Stage3
+git switch --detach 1a633bc
 git status --short --branch
 git log -1 --oneline
 ```
 
-Khi còn offline/local-only, có thể clone từ repo local đã nhận, checkout commit local được ghi trong handoff. Đó là cách xác minh cài mới của đợt này; không phải tuyên bố branch đã ở origin. File `.env`, backup, session và trace không được clone kèm.
+Chỉ checkout `0bb77e6` khi cần snapshot functional review W1 lịch sử; đó không phải source integration cuối. Commit tài liệu W1 sau đó không thay runtime. Bằng chứng clean clone tại mục 7 là lượt lịch sử clone từ local ở `4ccf4c8`, giữ nguyên kết quả và nguồn đã đo. Không chạy lại clean clone/T00–T17 chỉ vì cập nhật tài liệu. File `.env`, backup, session và trace không được clone kèm.
+
+Lịch sử D-01 trước bàn giao chính thức: integration acceptance được ghi riêng trong [báo cáo integration, mục I-01](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote). Không gán kết quả local `bf83197` cho source resolve chính thức. Fetch mới thấy remote `6195f6e` chứa merge W1 `a529416`; đây là quan sát Git, không xác nhận thay Việt về trạng thái PR/approval hoặc nghiệm thu source cuối.
 
 ## 3. Cấu hình riêng, không ghi credentials vào tài liệu
 
