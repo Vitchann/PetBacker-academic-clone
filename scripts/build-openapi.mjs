@@ -49,13 +49,14 @@ set("/auth/register", "post", { requestBody: json({ type: "object", required: ["
 set("/auth/reset", "post", { requestBody: json({ type: "object", required: ["token", "password", "confirmPassword"], properties: { token: { type: "string" }, password: { type: "string", minLength: 8, maxLength: 72 }, confirmPassword: { type: "string" } } }) });
 set("/quotations/{quotationId}/pay", "post", {
   requestBody: json(
-    { type: "object", required: ["attemptKey", "method", "outcome", "expectedAmount", "agreeTerms"], properties: {
+    { type: "object", required: ["attemptKey", "method", "outcome", "expectedAmount", "expectedVersion", "agreeTerms"], properties: {
       attemptKey: { type: "string", minLength: 16, maxLength: 128, description: "Mã client tạo cho mỗi lần thử. Gửi lại cùng mã thì chỉ xử lý một lần." },
       method: { type: "string", enum: ["Demo card", "Demo e-wallet", "Demo bank transfer"] },
       outcome: { type: "string", enum: ["success", "failure", "unresolved"], description: "Kết quả muốn mô phỏng. Không có tiền thật." },
-      expectedAmount: { type: "string", example: "680000.00", description: "Tổng tiền người dùng đang thấy. Khác tổng hiện tại thì trả 409." },
+      expectedAmount: { oneOf: [{ type: "string" }, { type: "number" }], example: "680000.00", description: "Tổng tiền người dùng đang thấy, chuỗi hoặc số thập phân tối đa hai chữ số (150000 và \"150000.00\" như nhau). Khác tổng hiện tại thì trả 409; quá hai chữ số thì trả 400." },
+      expectedVersion: { type: "integer", minimum: 1, example: 1, description: "Phiên bản báo giá người dùng đã xem, lấy từ GET /quotations/{quotationId}. Bắt buộc. Lệch phiên bản thì trả 409, kể cả khi tổng tiền không đổi. Còn lượt Pending trên request thì trả 422." },
       agreeTerms: { type: "boolean" } } },
-    { attemptKey: "b2b0c1de-5a35-4f0b-9c53-0c1f6a7d2e11", method: "Demo card", outcome: "success", expectedAmount: "680000.00", agreeTerms: true },
+    { attemptKey: "b2b0c1de-5a35-4f0b-9c53-0c1f6a7d2e11", method: "Demo card", outcome: "success", expectedAmount: "680000.00", expectedVersion: 1, agreeTerms: true },
   ),
 });
 set("/payments/{paymentId}/reconcile", "post", { requestBody: json({ type: "object", required: ["outcome"], properties: { outcome: { type: "string", enum: ["success", "failure"] } } }) });

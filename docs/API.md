@@ -333,6 +333,8 @@ Kết quả khi thành công:
 - Payment giữ quotationId/version/amount/currency/attemptKey của chính lượt đó; Booking giữ quotationId/quotationVersion/amount/currency/lịch. Success dùng đúng snapshot, trả Hired/Confirmed/Accepted atomically, quote Accepted trỏ phiên bản đã trả; Failed giữ lịch sử và Submitted. API booking chỉ trả items thuộc quotationVersion đã chụp.
 - Retry do mất response dùng lại attemptKey và cùng quotation/version/amount; đổi các charges này với key cũ trả 409. Chỉ tạo key mới cho lượt thử mới chủ động sau Failed và xem/xác nhận bản giá hiện hành. Legacy Failed trước migration có thể có quotation/version null, không suy đoán từ booking đã đổi Backer.
 - Trả 422 nếu Backer đã hết chỗ trong khoảng ngày đó.
+- Mã lỗi của `POST /quotations/{quotationId}/pay`: 400 khi thiếu `expectedVersion`, `expectedAmount` sai định dạng hoặc quá hai chữ số thập phân; 404 khi không phải Owner của request; 409 khi lệch phiên bản hoặc số tiền, hoặc dùng lại `attemptKey` với báo giá, phiên bản hay số tiền khác; 422 khi còn lượt *Pending* trên request hoặc Backer đã hết chỗ.
+- Quy tắc nhóm đã chốt (19/12/2026): lượt thành công của phiên bản cũ giữ đúng phiên bản, các dòng phí, số tiền và tiền tệ đã xác nhận, request chuyển *Hired* và không sửa báo giá nữa; lượt thất bại buộc Owner xem và xác nhận phiên bản hiện hành rồi mới thử lại, kể cả khi tổng tiền không đổi; còn lượt *Pending* thì chặn cả thanh toán mới lẫn `POST /requests/{requestId}/cancel` cho đến khi `reconcile` chốt kết quả.
 
 ## Booking
 

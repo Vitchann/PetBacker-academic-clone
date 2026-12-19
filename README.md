@@ -358,22 +358,35 @@ npm run test:e2e      # E2E, cần TEST_DATABASE_URL (db:local đã tạo sẵn)
 
 Test E2E dùng database riêng có tên kết thúc bằng `_test`, tự xóa và nạp lại mỗi lần chạy, nên không ảnh hưởng dữ liệu demo.
 
-### Kết quả gần nhất (16/12/2026, chạy trên máy cá nhân)
+### Kết quả gần nhất (19/12/2026, bản gộp W1–W4, commit `ba90b60`)
+
+Chạy trên máy cá nhân (Windows, PostgreSQL local, Chrome), E2E với database `_test` riêng. Các commit sau `ba90b60` chỉ đổi tài liệu và `public/openapi.json`, không đổi mã ứng dụng.
 
 | Loại | Kết quả | Phạm vi |
 |---|---|---|
-| TypeScript, ESLint, build | Không lỗi | Toàn bộ code |
-| Unit test | 25/25 đạt | State machine, chính sách booking, ghép việc, sức chứa, tiền, ngày, dữ liệu vào |
-| E2E, lượt chạy đầy đủ | 22/22 đạt | 4 file bên dưới |
+| TypeScript, ESLint | Không lỗi | Toàn bộ code |
+| Build | Thành công | `npm run build` |
+| Unit test | 190/190 đạt (13 file) | State machine, chính sách booking, ghép việc, sức chứa, tiền, ngày, dữ liệu vào, tóm tắt và nháp request |
+| E2E, một lượt chạy đầy đủ | 165/165 đạt, không bỏ qua, không chạy lại | Chạy tuần tự 12,5 phút, ba cỡ màn hình 1440, 768 và 390 px |
+
+Lần chạy đầu trên bản gộp có 1 ca lỗi (`BR-03` trong `quotation-versions.spec.ts`): test tạo thú cưng không có ảnh, trong khi W1 bắt buộc có ảnh. Đã sửa dữ liệu test (tải ảnh lên trước khi tạo pet), không nới lỏng kiểm tra nào, rồi chạy lại toàn bộ. Nguyên chạy độc lập bản gộp trước khi có W1 (`2dd67a3`) cho kết quả 88/88; Châu chạy bản ghép của mình cho kết quả 190 unit và 165 E2E.
 
 ### Đã test những gì
 
-| File | Nội dung |
+| Nhóm file trong `tests/e2e` | Nội dung |
 |---|---|
-| [flow.spec.ts](tests/e2e/flow.spec.ts) | Trọn luồng từ tìm dịch vụ đến đánh giá với hai tài khoản, chạy ở 3 kích thước 1440, 768 và 390 px |
-| [rules.spec.ts](tests/e2e/rules.spec.ts) | Quyền truy cập, không xem được dữ liệu của người khác, chuyển trạng thái sai bị từ chối, bấm thanh toán hai lần chỉ tính một, không vượt sức chứa khi hai người trả tiền cùng lúc, chặn ghi từ trang khác |
-| [workflows.spec.ts](tests/e2e/workflows.spec.ts) | Hủy yêu cầu, từ chối việc, hủy booking từng nhánh, tranh chấp rồi hủy rồi xin hoàn tiền, quản lý bài đăng, mật khẩu, thú cưng, yêu thích, bản nháp |
-| [layout.spec.ts](tests/e2e/layout.spec.ts) | Mọi màn hình ở 360, 390, 768 và 1440 px: không tràn ngang, không lỗi trình duyệt, không ảnh hỏng |
+| `flow`, `contact`, `accounts` | Trọn luồng từ tìm dịch vụ đến đánh giá với hai tài khoản ở 3 cỡ màn hình; Contact Now giữ đúng listing qua đăng nhập; chuyển hướng khi chưa đăng nhập rồi quay lại đúng trang; tài khoản hai vai trò dùng được cả hai nhóm màn hình |
+| `rules`, `workflows` | Quyền truy cập, chuyển trạng thái sai bị từ chối, bấm thanh toán hai lần chỉ tính một, không vượt sức chứa, hủy yêu cầu và hủy booking từng nhánh, tranh chấp rồi hủy rồi xin hoàn tiền, quản lý bài đăng, mật khẩu |
+| `quotation-versions`, `owner-quotation*`, `w4` | Phiên bản báo giá, `expectedVersion` và `expectedAmount`, thanh toán lỗi rồi thử lại, kết quả chờ rồi đối soát, gửi lặp kết quả, một booking mỗi request, hai người đặt chỗ cuối chỉ một người thành công, chặn hủy request khi còn lượt chờ |
+| `request-*`, `service-search`, `home-discovery`, `discovery-*`, `public-listings`, `favorites`, `pet-*` | W1: tìm kiếm và giữ bộ lọc, nháp tự lưu, Summary và Edit, gửi đích và gửi chung, hồ sơ pet, yêu thích |
+| `n1`, `n2`, `n3` | W2: tin nhắn, cập nhật chăm sóc có ảnh, hoàn tất, đóng booking và đánh giá, hủy booking, hỗ trợ và hoàn tiền (chỉ tiếp nhận) |
+| `layout` | Mọi màn hình ở 360, 390, 768 và 1440 px: không tràn ngang, không lỗi trình duyệt |
+
+Test token đặt lại mật khẩu hết hạn và dùng lại nằm trong `tests/e2e/w4.spec.ts`.
+
+### Kiểm tra bản Vercel (19/12/2026, sau khi gộp)
+
+Đã kiểm tra bằng tay sau khi áp migration lên Render và deploy: trang chủ, tìm kiếm, chi tiết listing, `/api-docs`; đăng nhập `owner@petcare.test` rồi mở Profile, My Pets, Requests, so sánh báo giá (có nhãn phiên bản) và trang Book service and pay. Chưa bấm thanh toán trên bản Vercel, chưa thử vai Backer và màn hình hẹp trên bản Vercel.
 
 ### Đối chiếu Bảng 4.1 của báo cáo
 
@@ -391,9 +404,10 @@ Cột "Khảo sát" là kết quả trên PetBacker thật. Cột "Prototype" l�
 
 ### Chưa test
 
-- Nút chia sẻ và xin giới thiệu (UC-25, UC-26).
+- Nút chia sẻ và xin giới thiệu (UC-26) chỉ kiểm tra mở và sao chép liên kết, không gửi gì thật.
 - Chưa kiểm tra tải lớn, bảo mật chuyên sâu, và trình duyệt ngoài Chrome.
-- Bản Vercel mới được kiểm tra bằng gọi API công khai; bộ test E2E chỉ chạy trên máy với CSDL `_test` riêng.
+- Bộ E2E chỉ chạy trên máy với CSDL `_test` riêng, chưa chạy trên bản Vercel.
+- `npm audit` báo 4 lỗ hổng mức cao, cùng một chuỗi phụ thuộc của công cụ dòng lệnh Prisma (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`). Cách sửa duy nhất là nâng Prisma lên bản chính 7, nên chưa nâng. Nhóm chưa đánh giá mức ảnh hưởng thực tế khi chạy.
 
 ---
 

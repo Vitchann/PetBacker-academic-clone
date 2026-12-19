@@ -1740,7 +1740,7 @@
         "tags": [
           "Việc và báo giá"
         ],
-        "description": "**Quyền:** Backer của bản ghi.\n\n**Body hoặc query:** listingId, items\n\n**Trả về `data`:** { quotationId, conversationId }",
+        "description": "**Quyền:** Backer của bản ghi.\n\n**Body hoặc query:** listingId, items\n\n**Trả về `data`:** { quotationId, version, conversationId }",
         "parameters": [
           {
             "name": "requestId",
@@ -1806,7 +1806,7 @@
         "tags": [
           "Việc và báo giá"
         ],
-        "description": "**Quyền:** Backer của bản ghi.\n\n**Body hoặc query:** items\n\n**Trả về `data`:** { quotationId }",
+        "description": "**Quyền:** Backer của bản ghi.\n\n**Body hoặc query:** items\n\n**Trả về `data`:** { quotationId, version }",
         "parameters": [
           {
             "name": "quotationId",
@@ -1870,7 +1870,7 @@
         "tags": [
           "Thanh toán mô phỏng"
         ],
-        "description": "**Quyền:** Pet Owner của bản ghi.\n\n**Trả về `data`:** Các khoản phí và tổng tiền trước khi đặt",
+        "description": "**Quyền:** Pet Owner của bản ghi.\n\n**Trả về `data`:** Các khoản phí, version, currency, total và các lượt thanh toán trước khi đặt",
         "parameters": [
           {
             "name": "quotationId",
@@ -1982,6 +1982,7 @@
                   "method",
                   "outcome",
                   "expectedAmount",
+                  "expectedVersion",
                   "agreeTerms"
                 ],
                 "properties": {
@@ -2009,9 +2010,22 @@
                     "description": "Kết quả muốn mô phỏng. Không có tiền thật."
                   },
                   "expectedAmount": {
-                    "type": "string",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
                     "example": "680000.00",
-                    "description": "Tổng tiền người dùng đang thấy. Khác tổng hiện tại thì trả 409."
+                    "description": "Tổng tiền người dùng đang thấy, chuỗi hoặc số thập phân tối đa hai chữ số (150000 và \"150000.00\" như nhau). Khác tổng hiện tại thì trả 409; quá hai chữ số thì trả 400."
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 1,
+                    "description": "Phiên bản báo giá người dùng đã xem, lấy từ GET /quotations/{quotationId}. Bắt buộc. Lệch phiên bản thì trả 409, kể cả khi tổng tiền không đổi. Còn lượt Pending trên request thì trả 422."
                   },
                   "agreeTerms": {
                     "type": "boolean"
@@ -2023,6 +2037,7 @@
                 "method": "Demo card",
                 "outcome": "success",
                 "expectedAmount": "680000.00",
+                "expectedVersion": 1,
                 "agreeTerms": true
               }
             }
