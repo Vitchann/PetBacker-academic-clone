@@ -1,8 +1,9 @@
 // Website N2 tests, independent of the Stage 2 survey and production/demo data.
 import { PrismaClient } from "@prisma/client";
-import { expect, test as base, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
 import { resolve } from "node:path";
-import { BACKER, OWNER, ok, session } from "./helpers";
+import { ok } from "./helpers";
+import { w2Test, type W2Actor } from "./w2-fixtures";
 
 const url = new URL(process.env.TEST_DATABASE_URL ?? "postgresql://invalid/invalid");
 if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || !url.pathname.endsWith("_test")) {
@@ -10,61 +11,8 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || !url.pathname
 }
 const db = new PrismaClient({ datasourceUrl: url.href });
 const evidence = resolve(process.env.N2_VERIFICATION_DIR ?? "../.local/verification/stage3-n2");
-type Actor = Awaited<ReturnType<typeof session>>;
-type Options = { status?: string; startsAt?: Date; endsAt?: Date };
-
-async function fixture(options: Options = {}) {
-  const source = await db.booking.findFirstOrThrow({
-    where: { request: { owner: { email: OWNER } }, quotation: { listing: { backer: { user: { email: BACKER } } } } },
-    include: { request: { include: { pets: true } }, quotation: { include: { items: true, listing: true } } },
-  });
-  const now = Date.now();
-  const startsAt = options.startsAt ?? new Date(now - 7200000);
-  const endsAt = options.endsAt ?? new Date(now - 3600000);
-  const status = options.status ?? "Confirmed";
-  // Main has the legacy model; Phong adds versioned quotes. Use the actual booked revision when present.
-  const revision = "quotation_version" in source && typeof source.quotation_version === "number" ? source.quotation_version : undefined;
-  const items = source.quotation.items.filter((item) => revision === undefined || ("version" in item && item.version === revision));
-  if (!items.length) throw new Error("The source booking has no quotation items for its booked revision.");
-  return db.$transaction(async (tx) => {
-    const request = await tx.serviceRequest.create({ data: {
-      owner_id: source.request.owner_id, category_id: source.request.category_id, status: "Hired",
-      starts_at: startsAt, ends_at: endsAt, service_location: source.request.service_location,
-      pickup_required: false, submitted_at: new Date(now - 86400000), notes: "N2 test fixture",
-      pets: { create: source.request.pets.map((p) => ({ pet_id: p.pet_id })) },
-    } });
-    const quote = await tx.quotation.create({ data: {
-      request_id: request.request_id, listing_id: source.quotation.listing_id, currency: source.currency,
-      status: "Accepted", sent_at: new Date(now - 86400000),
-      ...(revision === undefined ? {} : { version: revision }),
-      items: { create: items.map((item) => ({ item_type: item.item_type, unit: item.unit, quantity: item.quantity, unit_amount: item.unit_amount, ...(revision === undefined ? {} : { version: revision }) })) },
-    } });
-    const quoteVersion = "version" in quote && typeof quote.version === "number" ? quote.version : undefined;
-    const booking = await tx.booking.create({ data: {
-      request_id: request.request_id, quotation_id: quote.quotation_id, starts_at: startsAt, ends_at: endsAt,
-      ...(quoteVersion === undefined ? {} : { quotation_version: quoteVersion }),
-      status, agreed_amount: source.agreed_amount, currency: source.currency,
-      confirmed_at: status === "PendingPayment" ? null : new Date(now - 86400000),
-      completed_at: ["Completed", "Closed"].includes(status) ? new Date(now - 1000) : null,
-      cancelled_at: status === "Cancelled" ? new Date(now - 1000) : null,
-    } });
-    await tx.conversation.create({ data: { request_id: request.request_id, backer_id: source.quotation.listing.backer_id } });
-    if (status !== "PendingPayment") await tx.payment.create({ data: {
-      ...(quoteVersion === undefined ? {} : { quotation_id: quote.quotation_id, quotation_version: quoteVersion }),
-      booking_id: booking.booking_id, attempt_key: crypto.randomUUID(), amount: source.agreed_amount,
-      currency: source.currency, status: "Succeeded", resolved_at: new Date(now - 86400000),
-    } });
-    if (status === "Closed") await tx.review.create({ data: { booking_id: booking.booking_id, rating: 4, comment: `N2 existing ${booking.booking_id}` } });
-    return { id: booking.booking_id, requestId: request.request_id, listingId: quote.listing_id, backerId: source.quotation.listing.backer_id, ownerId: request.owner_id };
-  });
-}
-const test = base.extend<{ actors: { owner: Actor; backer: Actor; outsider: Actor; otherBacker: Actor } }>({
-  actors: async ({ browser }, provide) => {
-    const people = await Promise.all([OWNER, BACKER, "sam@petcare.test", "bao@petcare.test"].map((email) => session(browser, { email })));
-    try { const [owner, backer, outsider, otherBacker] = people; await provide({ owner, backer, outsider, otherBacker }); }
-    finally { await Promise.all(people.map((p) => p.page.context().close())); }
-  },
-});
+type Actor = W2Actor;
+const test = w2Test(db);
 test.afterAll(() => db.$disconnect());
 const marker = (label: string) => `N2 ${label} ${crypto.randomUUID()}`;
 const booking = (id: string) => db.booking.findUniqueOrThrow({ where: { booking_id: id }, include: { review: true } });
@@ -83,7 +31,7 @@ async function openReview(page: Page, id: string) {
   await expect(page.getByRole("dialog", { name: "Review Linh Pham", exact: true })).toBeVisible();
 }
 
-test("UC-33: complete job then illustrate reviewing the Owner without any saved review", async ({ actors }, info) => {
+test("UC-33: complete job then illustrate reviewing the Owner without any saved review", async ({ actors, fixture }, info) => {
   const { backer } = actors;
   const f = await fixture();
   await backer.page.goto(`/bookings/${f.id}`);
@@ -109,7 +57,7 @@ test("UC-33: complete job then illustrate reviewing the Owner without any saved 
   expect(await db.review.count({ where: { booking_id: f.id } })).toBe(0);
 });
 
-test("UC-33: simultaneous UI clicks issue only one pending Complete request", async ({ actors }) => {
+test("UC-33: simultaneous UI clicks issue only one pending Complete request", async ({ actors, fixture }) => {
   const { backer } = actors;
   const f = await fixture();
   await backer.page.goto(`/bookings/${f.id}`);
@@ -129,7 +77,7 @@ test("UC-33: simultaneous UI clicks issue only one pending Complete request", as
   } finally { release(); }
 });
 
-test("UC-15: S17 confirmation then review closes a Confirmed booking and appears publicly on the right Backer", async ({ actors, page }, info) => {
+test("UC-15: S17 confirmation then review closes a Confirmed booking and appears publicly on the right Backer", async ({ actors, page, fixture }, info) => {
   const { owner } = actors;
   const f = await fixture();
   await owner.page.goto(`/bookings/${f.id}`);
@@ -163,7 +111,7 @@ test("UC-15: S17 confirmation then review closes a Confirmed booking and appears
   await screenshot(page, info, "uc15-public-backer-review.png");
 });
 
-test("UC-15: repeated form submits during one pending request save one review", async ({ actors }) => {
+test("UC-15: repeated form submits during one pending request save one review", async ({ actors, fixture }) => {
   const { owner } = actors;
   const f = await fixture();
   await openReview(owner.page, f.id);
@@ -186,7 +134,7 @@ test("UC-15: repeated form submits during one pending request save one review", 
   } finally { release(); }
 });
 
-test("N2: backend rejects wrong roles, outsiders and anonymous callers for both actions", async ({ actors, request }) => {
+test("N2: backend rejects wrong roles, outsiders and anonymous callers for both actions", async ({ actors, request, fixture }) => {
   const { owner, backer, outsider, otherBacker } = actors;
   const f = await fixture();
   expect((await complete(owner, f.id)).status).toBe(403);
@@ -202,7 +150,7 @@ test("N2: backend rejects wrong roles, outsiders and anonymous callers for both 
   expect((await booking(f.id)).review).toBeNull();
 });
 
-test("N2: policy P rejects invalid states and early actions without adding an ends_at wait to Complete", async ({ actors }) => {
+test("N2: policy P rejects invalid states and early actions without adding an ends_at wait to Complete", async ({ actors, fixture }) => {
   const { owner, backer } = actors;
   for (const status of ["PendingPayment", "Cancelled", "Closed"]) {
     const f = await fixture({ status });
@@ -224,7 +172,7 @@ test("N2: policy P rejects invalid states and early actions without adding an en
   expect((await booking(running.id)).status).toBe("Closed");
 });
 
-test("UC-15: validation failure leaves status/review untouched; valid input ignores forged reviewer and subject", async ({ actors, page }) => {
+test("UC-15: validation failure leaves status/review untouched; valid input ignores forged reviewer and subject", async ({ actors, page, fixture }) => {
   const { owner, outsider } = actors;
   const f = await fixture({ status: "Completed" });
   for (const input of [{}, { rating: 0 }, { rating: 6 }, { rating: 1.5 }, { rating: "5" }, { rating: 4, comment: "x".repeat(2001) }, { rating: 4, comment: 7 }]) {
@@ -241,7 +189,7 @@ test("UC-15: validation failure leaves status/review untouched; valid input igno
   expect(saved.booking.quotation.listing.backer_id).toBe(f.backerId);
   await page.goto(`/backers/${f.backerId}`);
   await expect(page.getByText(text, { exact: true })).toBeVisible();
-  const other = await db.user.findUniqueOrThrow({ where: { email: "bao@petcare.test" } });
+  const other = { user_id: actors.otherBacker.userId };
   await page.goto(`/backers/${other.user_id}`);
   await expect(page.getByText(text, { exact: true })).toHaveCount(0);
   const optional = await fixture({ status: "Completed" });
@@ -249,7 +197,7 @@ test("UC-15: validation failure leaves status/review untouched; valid input igno
   expect((await booking(optional.id)).review?.comment).toBeNull();
 });
 
-test("N2: concurrent and repeated API requests have one effect and cannot downgrade Closed", async ({ actors }) => {
+test("N2: concurrent and repeated API requests have one effect and cannot downgrade Closed", async ({ actors, fixture }) => {
   const { owner, backer } = actors;
   const f = await fixture();
   const results = await Promise.all([complete(backer, f.id), complete(backer, f.id)]);
@@ -281,7 +229,7 @@ test("N2: concurrent and repeated API requests have one effect and cannot downgr
   expect(await db.review.count({ where: { booking_id: racing.id } })).toBe(1);
 });
 
-test("UC-15: actual Review unique-constraint failure rolls back booking state and the UI can retry", async ({ actors }, info) => {
+test("UC-15: actual Review unique-constraint failure rolls back booking state and the UI can retry", async ({ actors, fixture }, info) => {
   const { owner } = actors;
   const f = await fixture({ status: "Completed" });
   await openReview(owner.page, f.id);
@@ -305,7 +253,7 @@ test("UC-15: actual Review unique-constraint failure rolls back booking state an
 });
 
 for (const action of ["complete", "close"] as const) {
-  test(`N2: ${action} HTTP/network failure is not reported as success`, async ({ actors }, info) => {
+  test(`N2: ${action} HTTP/network failure is not reported as success`, async ({ actors, fixture }, info) => {
     const person = action === "complete" ? actors.backer : actors.owner;
     const f = await fixture();
     if (action === "close") {
@@ -330,7 +278,7 @@ for (const action of ["complete", "close"] as const) {
   });
 }
 
-test("UC-33: a stale Complete dialog after Owner closure cannot show the review illustration as success", async ({ actors }, info) => {
+test("UC-33: a stale Complete dialog after Owner closure cannot show the review illustration as success", async ({ actors, fixture }, info) => {
   const { owner, backer } = actors;
   const f = await fixture();
   await backer.page.goto(`/bookings/${f.id}`);
@@ -350,7 +298,7 @@ async function draftReview(owner: Actor, id: string, comment: string) {
   await owner.page.getByLabel("Your review").fill(comment);
 }
 
-test("F03: committed closure with lost response recovers the saved review without reposting", async ({ actors }, info) => {
+test("F03: committed closure with lost response recovers the saved review without reposting", async ({ actors, fixture }, info) => {
   const { owner } = actors;
   const f = await fixture();
   const comment = marker("F03 committed lost response");
@@ -375,7 +323,7 @@ test("F03: committed closure with lost response recovers the saved review withou
   await screenshot(owner.page, info, "f03-recovered-committed-review.png");
 });
 
-test("F03: an uncommitted failed closure keeps the draft and allows an explicit retry", async ({ actors }) => {
+test("F03: an uncommitted failed closure keeps the draft and allows an explicit retry", async ({ actors, fixture }) => {
   const { owner } = actors;
   const f = await fixture();
   const comment = marker("F03 not committed");
@@ -396,7 +344,7 @@ test("F03: an uncommitted failed closure keeps the draft and allows an explicit 
   expect(await db.review.count({ where: { booking_id: f.id } })).toBe(1);
 });
 
-test("F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery", async ({ actors }, info) => {
+test("F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery", async ({ actors, fixture }, info) => {
   const { owner } = actors;
   const f = await fixture();
   const comment = marker("F03 unknown until check");

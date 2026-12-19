@@ -1,8 +1,8 @@
-# Bàn giao W2 — Nguyên, cập nhật sau review
+# Bàn giao W2 — Nguyên
 
-Branch `web/nguyen-service` · [PR #1](https://github.com/Vitchann/PetBacker-academic-clone/pull/1) · bản đã review `c23a6bd1d4436ea671af839dfa30875793937c3e`.
+Branch `web/nguyen-service` · [PR #1](https://github.com/Vitchann/PetBacker-academic-clone/pull/1). Lượt này chỉ sửa fixture/test và bàn giao, tiếp nối `a4cf878`. Giữ toàn bộ F01–F03 và contract Phong; chờ Châu retest, Việt review tích hợp. Không tự resolve review, merge hoặc deploy.
 
-Đã xử lý finding Châu/Việt để **Châu retest**, Việt review tích hợp. Chưa tự resolve review, chưa được ghi nhận approve, chưa merge/deploy. Website là TO-BE của nhóm với quy ước **P**; không dùng test web để sửa kết quả khảo sát AS-IS hoặc khẳng định hành vi PetBacker thật.
+Website là bản demo TO-BE với quy ước **P**. Kết quả web không thay kết quả khảo sát AS-IS/Stage 2 hoặc xác minh hành vi PetBacker thật.
 
 ## Phạm vi tám UC
 
@@ -19,85 +19,63 @@ Branch `web/nguyen-service` · [PR #1](https://github.com/Vitchann/PetBacker-aca
 
 Các phần sẵn có tiếp tục được giữ: participant ACL backend; polling thay snapshot; transaction/row lock; tối đa một Owner Review/booking; reviewer/Backer suy từ booking; media ownership và private cache no-store. [API chi tiết](../API.md).
 
-## Review → sửa → regression
+## Fixture pollution — tái hiện và sửa
 
-| Finding | Xử lý | Ca kiểm tra mới |
-|---|---|---|
-| F01 / UC-32 | `UpdateDialog` khóa ref đồng bộ tại submit, giải phóng ở finally. Giữ upload/state/time/role guards. | Hai submit cùng lượt chỉ một POST/một CareUpdate; HTTP lỗi giữ draft, retry vẫn lưu được. |
-| F02 / UC-13 | Theo dõi revision của draft. Response A chỉ xóa draft nếu người dùng chưa sửa kể từ lúc gửi A. | Trì hoãn success/failure của A khi đang soạn B; giữ B. Sửa A→B→A vẫn là draft mới; hai lần gửi riêng cùng nội dung vẫn có hai ID. |
-| F03 / UC-15 | POST lỗi/response không xác định → GET booking/review. Chỉ phục hồi thành công khi thấy Closed + Review. Nếu GET thất bại, giữ draft và khóa POST, hiện nút **Check saved result** chỉ thực hiện GET. Nếu xác nhận chưa Closed, giữ draft để người dùng retry rõ ràng. | Server commit thật rồi abort response; chưa commit rồi retry; server commit nhưng GET tạm lỗi, không POST lại khi chưa xác nhận; một Review và reload đúng. |
-| Việt: contract Phong | Fixture N2/N3 đọc revision thực của booking nguồn, lọc đúng items, tạo quotation cùng revision; lấy version từ quotation fixture đã tạo cho booking/payment snapshot. Có model legacy trên main thì không gửi field model chưa có. Không cast any hoặc bỏ validation. | Cùng source fixture được chạy trên schema main và schema Phong; đối chiếu DB snapshots và thử thiếu pair bị `Payment_version_pair` từ chối. |
-| Việt: UI/constant | Bỏ tiền tố `BR-10:` khỏi UI; giữ nội dung hai ngày. Xóa hằng `DISPUTE_WINDOW_DAYS` không dùng. | N3 kiểm tra nội dung quy tắc còn và mã nội bộ không hiện; không khôi phục enforcement 48h. |
-| Việt: config/evidence | Một [playwright.w2.config.ts](../../playwright.w2.config.ts), ba project n1/n2/n3, workers=1, local + `_test` guard, trace/video off. Thay bộ bằng chứng lớn bằng một JSON và hai ảnh. | Chạy riêng ba project; hai URL không an toàn bị từ chối trước chuẩn bị DB; relative links được kiểm tra. |
+Trên source a4cf878: [N1](../../tests/e2e/n1.spec.ts) dòng cũ 24–35 lấy booking đang chạy của seed và sửa state/time, thêm message/update; [N2](../../tests/e2e/n2.spec.ts) dòng cũ 17–55 và [N3](../../tests/e2e/n3.spec.ts) dòng cũ 18–56 nhân bản booking nhưng dùng lại listing/pet seed, afterAll chỉ disconnect. Toàn bộ ID, thời gian, trạng thái còn lại được lưu ở audit local. Sau full baseline: **48** booking N2/N3 còn trên Happy Paws Boarding (10 Confirmed, 15 Cancelled, 4 Completed, 16 Closed, 3 PendingPayment), **8** CareUpdate N1 trên seed. Capacity vẫn **4**, đỉnh occupancy **9** pet. PendingPayment chỉ giữ chỗ nếu có Payment Pending, không tính mọi dòng PendingPayment là occupancy.
 
-Đã tái hiện trước sửa trên runtime c23a6bd: F01 nhận **2** CareUpdate thay vì 1; F02 draft mới bị xóa; F03 DB đã Closed + một Review nhưng dialog vẫn mở. Hai test N1 và một test N2 khi đó **Failed**, được giữ trong log local và tóm tắt trong JSON; không đổi thành Passed hồi tố.
+Đây là lỗi fixture: `jobs.ts::occupancy/usableListings` và `fitsCapacity` chặn job đúng theo dữ liệu bị nhiễu. Baseline độc lập tái hiện **73 qua, đúng 4 lỗi** Việt nêu: rules invalid transitions; workflows dispute→cancel→refund; flow tablet; flow mobile. Bốn ca đều có request một pet từ hôm nay 00:00 tới ngày +2 lúc 09:00 theo giờ Việt Nam (rules bị ở booking running, sau nhánh future +60 ngày). Khoảng này bao các booking W2 đang giữ chỗ; audit lưu chính xác start/end theo UTC. Không sửa code sản phẩm để vượt guard.
 
-## Kết quả và phiên bản
+- [w2-fixtures.ts](../../tests/e2e/w2-fixtures.ts): mỗi test sở hữu UUID, bốn actor đăng ký thật, pet/listing/request/quotation/booking/conversation riêng. Không ghi seed account, pet, listing hoặc booking.
+- Listing **Paused**, capacity 1, khu vực duy nhất. Không tham gia directory hoặc matching Listed/Hidden ngay khi đang tồn tại; request PendingPayment dùng khu vực riêng. Không tăng capacity seed hay đổi search/matching sản phẩm.
+- Booking/payment lấy version, amount, currency từ quotation/items vừa tạo; giữ cặp snapshot trên schema Phong, vẫn tương thích schema legacy. Không gọi pay trực tiếp hoặc bỏ constraint.
+- N1 dùng booking riêng đang diễn ra và tự tạo update cần đọc sau hết giờ. N2/N3 giữ các thời điểm quá khứ, hiện tại, tương lai và biên trạng thái có ý nghĩa; không đẩy toàn bộ sang tương lai.
+- Cleanup per-test trong finally: đóng context; xóa message/ticket/update/review/payment/booking rồi quote/conversation/request, listing/pet/media và actor/credential theo FK, bằng ID sở hữu. Ghi audit trước xóa và kiểm tra 14 nhóm residual = 0. Ca lỗi chủ động còn xác minh fixture khác vẫn đọc được. N3 đếm ticket theo actor riêng.
 
-Chi tiết duy nhất: [results.json](evidence/w2/results.json), gồm refs, thời điểm/lượt chạy, baseline lỗi, kết quả mới, source hashes và migration checksums. Log/ảnh chi tiết giữ local, không đưa connection env vào Git.
+Lượt chuyển đổi chưa cuối **48/49**, một ca dựa vào CareUpdate seed bị lộ; đã sửa ca đó tạo update thật của nó và kiểm tra Owner còn xem được. Không đổi lượt lỗi này thành Passed hồi tố.
 
-| Môi trường | N1 | N2 | N3 | Unit | Kiểm tra khác |
-|---|---|---|---|---|---|
-| W2 độc lập, DB `petbacker_w2_review_test` | 17/17 | 15/15 | 16/16 | 71/71 | build/typecheck/lint exit 0 |
-| Worktree tích hợp, DB `petbacker_w2_contract_test` | 17/17 | 15/15 | 16/16 | 79/79 | build/typecheck/lint exit 0; 2/2 payment-version |
+## Kết quả mới và cách tái hiện
 
-Các suite là **lượt chạy riêng**, không gọi là một lượt tổng hợp. W2 được chạy từ c23a6bd cộng đúng file sửa có hash trong JSON; các file đó khớp blob commit cuối PR. Worktree tích hợp, build và các lượt test cuối cùng dùng snapshot `7f4777f1d0514e5d24bbc836b92a697c8eb86e35`, đã có main mới `f7fda25718623cecae447cdcfe448a793051ac02`; không push nhánh xác minh. Các lượt tích hợp trước main mới giữ riêng ở log local, không ghi đè kết quả lịch sử.
+[results.json](evidence/w2/results.json) chứa SHA đầy đủ, lệnh, thời điểm, hash bốn file test và kết quả. Log/ảnh/audit đầy đủ ở local `D:\PTTK-HTTT\.local\verification\stage3-w2-isolation`; Git chỉ giữ JSON và hai ảnh: [F02](evidence/w2/f02-draft.png), [F03](evidence/w2/f03-recovery.png).
 
-Thứ tự ghép **chỉ trong worktree tạm**, không ghép vào W2 hoặc main:
+Đây là **tái hiện độc lập**, chưa có SHA/lệnh gốc của Việt. Worktree `D:\PTTK-HTTT\.local\worktrees\w2-fixture-isolation`, branch tạm `verify/w2-fixture-isolation`, merge tuần tự:
 
-1. Main `6d2b24cf143c006b16bf8e8eaba5670e776fe26f`.
-2. Phong `27b769d71824a4080d62b22c1933a2dd0d7f8f9c`.
-3. Pet profile `156d5c6d18a6cf76f3e7ed4551fe678835f3ff80`.
-4. W2 đã bàn giao `c23a6bd1d4436ea671af839dfa30875793937c3e`.
-5. W4 `b1d82b3f13a17fbdaeffcf9e3b49e229473b1e7d`, rồi đúng patch W2 review và config kiểm tra tạm.
-6. Snapshot patch W2 `075baf60a0d47c64a8c4e20cb836554ba50193d2`, tiếp nhận commit CSS/control của main `f7fda25718623cecae447cdcfe448a793051ac02` **chỉ trong worktree tạm** và chạy lại kiểm tra tích hợp. Nhánh W2 không merge main hoặc các nhánh Phong/W4.
+1. Main `f7fda25718623cecae447cdcfe448a793051ac02`.
+2. W2/PR #1 `a4cf878a6108755744b6bc4d16855d99d2079a79`.
+3. W4/PR #2 `c503aaed129ff83ae6cce93d75e8017d2dad619d`.
+4. Phong/PR #3 `5486ed34e7848f5875f30b7c24e9e37cd041d533`.
+5. Pet profile `156d5c6d18a6cf76f3e7ed4551fe678835f3ff80`.
 
-Migration thực tế đối chiếu từ đúng nhánh: `20261216000000_init`, `20261218000000_quotation_versions` (Phong), `20261218010000_pet_profile` (nhánh pet profile riêng). Đã kiểm tra đúng checksum cả ba migration và 5 field Pet nullable trên DB test; 21 snapshot N2 và 23 snapshot N3 hợp lệ, DB vẫn chặn thiếu Payment version pair.
+Baseline/build `92b54678e3ba83e2500fd202a1140d1e15f7c6a8`; snapshot test cuối `d866f16651b06cc93a4ac72d60a376babfad2ed9`, không có thay đổi chưa commit. Chênh lệch chỉ bốn file test/helper; tái dùng build sản phẩm không đổi. Không đưa merge/code/migration người khác vào commit W2.
 
-W2 N1/N2/N3 không gọi `/pay` trực tiếp. Helper `/pay` trong nhánh Phong đã truyền `expectedVersion: q.version` từ quotation đã xem; hai ca BR-05 payment-version của Phong đã chạy 2/2 Passed trong worktree tích hợp. Không sửa production payment hoặc thuật toán đặt lại quotation.version. Không coi 25 test lỗi fixture ở lượt Việt gộp thử là 25 lỗi nghiệp vụ; kết quả mới ở bảng trên thuộc các lượt mới.
+| Lượt chạy | Kết quả thực tế |
+|---|---|
+| W2 chung một invocation | N1 **18/18**, N2 **15/15**, N3 **16/16**; tổng **49/49**, không skip/retry/flaky |
+| Full repo chung một invocation | **78/78**, cả desktop-1440/tablet-768/mobile-390; không skip/flaky |
+| Thứ tự cùng DB | W2 chạy xong trước cả bốn ca main từng lỗi; cả bốn qua, không reset/reseed giữa các file/project |
+| Cleanup | 50 scope W2 và 50 scope full: isolated trước xóa, toàn bộ residual bằng 0; seed capacity vẫn 4, không còn booking/update W2 trên seed |
+| Kiểm tra khác | Typecheck/lint exit 0; unit **79/79** trên bản tích hợp; count/content digest 28 bảng demo không đổi |
 
-Hai ảnh chọn lọc: [F02 giữ draft](evidence/w2/f02-draft.png), [F03 phục hồi review đã lưu](evidence/w2/f03-recovery.png). Bộ bằng chứng cũ vẫn truy cập trong [commit c23a6bd](https://github.com/Vitchann/PetBacker-academic-clone/tree/c23a6bd1d4436ea671af839dfa30875793937c3e/docs/handoffs/evidence/w2): N1 12/12, N2 12/12, N3 16/16, unit 71/71 ở các lượt tương ứng; không thay kết quả lịch sử.
+Node 24.15.0, PostgreSQL 17.12, Chrome Windows, port test 3100. Chỉ DB local `petbacker_w2_isolation_merge_test`. Chuẩn bị migrate/truncate/seed **một lần đầu mỗi invocation** theo webServer của repo; không reset/reseed giữa các file. Hai invocation W2 và full riêng biệt, không gọi chúng là một lượt liên tục. Chính invocation full kiểm tra thứ tự W2→main trên cùng DB.
 
-## Quy ước P giữ nguyên, đang chờ nhóm chốt
-
-- Care Update: hired Backer, Confirmed, `starts_at <= now < ends_at`; chưa đổi xử lý dịch vụ kéo dài quá giờ.
-- Complete: hired Backer, Confirmed, `now >= starts_at`; cảnh báo trước `ends_at`. Backer → Owner review chỉ minh họa, không lưu/công khai/payout.
-- Owner closure: Completed hoặc Confirmed đã tới `ends_at`; confirmation → review, lưu Closed + Review cùng transaction; một Owner Review/booking; Complete đến muộn không hạ Closed.
-- Notice/report, cancellation và refund intake là ba thao tác riêng. BR-07 chỉ đúng nhánh Owner post-start complaint/dispute, notice đúng Owner/booking. `starts_at` thay check-in là P. BR-08 tách paid booking cancellation khỏi UC-16 request cancellation.
-- BR-10 vẫn hiển thị hai ngày sau **job completion**, không tự enforce deadline. Chưa chốt timestamp/múi giờ/biên; không đổi thành 48h hoặc lấy Closed/review/scheduled end làm mốc. Tiếp nhận không xác nhận eligibility/resolution/refund.
-- Việc giữ/hiển thị quotation mới hơn khi payment snapshot cũ thành công thuộc Phong/W4, chờ Châu; W2 không sửa thuật toán đó. So sánh tiền Decimal trong idempotency cũng giữ ownership Phong/Việt.
-- Không sửa schema/migration, payment, money.ts, state.ts, http.ts, booking page frame; không thêm video, Dispute/Refund entity, admin, tiền thật hoặc thay khảo sát Stage 2.
-
-## Châu tái kiểm tra và chạy local
-
-Node 24.15.0, PostgreSQL 17.12, Prisma 6.19.3, Chrome trên Windows là môi trường đã chạy. Máy mới dùng [README setup](../../README.md#cài-đặt-và-chạy), `npm ci`; chỉ migrate/seed DB local mới. Không reset/seed demo đã có hoặc Vercel. Demo: `npm run dev`, http://localhost:3000; DB project dùng `npm run db:local` / `npm run db:local:stop` theo cấu hình local của máy.
-
-Owner `owner@petcare.test`, hired Backer `backer@petcare.test`, outsider `sam@petcare.test`, other Backer `bao@petcare.test`; password lấy `DEMO_PASSWORD` từ local, không in/commit. Dùng browser context riêng. Các ca ghi dữ liệu dùng DB test riêng.
-
-PowerShell từ project, terminal riêng: cấu hình `TEST_DATABASE_URL` cho một DB local mới đã tạo, tên kết thúc `_test`. Dừng dev bằng Ctrl+C trước build trên Windows, rồi:
+Trong terminal riêng và worktree tích hợp đã npm ci/generate/build, đặt TEST_DATABASE_URL vào DB local riêng kết thúc _test, DATABASE_URL bằng URL đó, APP_URL=http://localhost:3100; không in connection/password. Tạo thư mục N1/N2/N3_VERIFICATION_DIR trước khi chạy default full (các spec lưu ảnh). Lệnh thực tế sau khi wrapper nạp env an toàn:
 
 ```powershell
-$testDb = [Uri]$env:TEST_DATABASE_URL
-if ($testDb.Host -notin @('localhost','127.0.0.1','::1','[::1]') -or !$testDb.AbsolutePath.EndsWith('_test')) { throw 'Use a local _test database' }
-$env:DATABASE_URL = $env:TEST_DATABASE_URL
-npm run build
-npm run typecheck
-npm run lint
-npm test
-$runDir = Join-Path '..\.local\verification\w2-retest' (Get-Date -Format 'yyyyMMdd-HHmmss')
-foreach ($suite in @('n1','n2','n3')) {
-  $env:W2_VERIFICATION_DIR = Join-Path $runDir $suite
-  npx playwright test --config playwright.w2.config.ts --project $suite
-  if ($LASTEXITCODE -ne 0) { throw "Suite $suite failed" }
-}
+node node_modules/@playwright/test/cli.js test --config playwright.w2.config.ts
+node node_modules/@playwright/test/cli.js test --config playwright.config.ts --trace off --reporter list,json
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/eslint/bin/eslint.js .
+node node_modules/vitest/vitest.mjs run
 ```
 
-Chạy riêng bằng `--project n1`, `n2` hoặc `n3`; không còn ba config cũ. Mỗi invocation chuẩn bị lại **DB test**, production server port 3100, chạy tuần tự. Raw JSON reporter có thể chứa env: giữ local và sanitize trước chia sẻ. Sau test đóng terminal này, mở terminal mới để chạy dev với cấu hình demo ban đầu.
+Giữ nguyên config: **workers=1 có sẵn**, không --workers override, không lọc project/test của full; trace off và JSON chỉ đổi việc lưu bằng chứng. Các kết quả trước lượt này là lịch sử ở [a4cf878](https://github.com/Vitchann/PetBacker-academic-clone/blob/a4cf878/docs/handoffs/evidence/w2/results.json): N1 17/N2 15/N3 16, unit standalone 71/integration 79, payment-version 2; đều là các invocation riêng khi đó.
 
-Châu tập trung F01 double submit + retry; F02 trì hoãn response A khi soạn B và trường hợp gõ lại cùng nội dung; F03 forward POST để server commit rồi abort response, tiếp theo thử chặn cả GET và dùng Check saved result. Đồng thời kiểm tra lại quyền/state/time, ảnh private, public review, cancellation/notice/refund riêng. Bộ N1/N2/N3 đã giữ các ca này trên DB test.
+## F01–F03, quy ước P và phối hợp
 
-## Tích hợp và trách nhiệm
+- F01: ref khóa submit Care Update đồng bộ, giải phóng sau lỗi để retry; F02: revision draft giữ B khi A trả về, cả A→B→A; hai tin riêng giống nội dung vẫn có hai ID. Test hiện tại giữ nguyên.
+- F03: POST closure không rõ kết quả → GET booking/review; chỉ success khi xác nhận Closed + Review. GET lỗi giữ draft, khóa POST, nút Check saved result chỉ GET; xác nhận chưa lưu mới cho retry. Test lost response/unavailable reconciliation giữ nguyên; tối đa một Review.
+- Care Update: hired Backer, Confirmed, `starts_at <= now < ends_at`. Complete: Confirmed, từ starts_at, cảnh báo trước ends_at; review Owner chỉ minh họa, không lưu/payout. Owner closure: Completed hoặc Confirmed tới ends_at, xác nhận→review, Closed + Review cùng transaction, late Complete không hạ Closed.
+- BR-07 đúng Owner/booking, riêng post-start complaint/dispute; starts_at thay check-in là P. BR-08 paid cancellation khác request cancellation UC-16. Notice, cancel, refund intake riêng; không hoàn tiền thật. BR-10 vẫn hiển thị hai ngày sau job completion, không enforce/đổi 48h hoặc lấy Closed/review/scheduled end làm mốc.
+- Giữ quyết định Châu; không sửa quotation rollback/Decimal idempotency thuộc Phong/W4, schema/migration, payment, media sản phẩm, policy hoặc khảo sát Stage 2. Ba migration init/quotation_versions/pet_profile của đúng nhánh được dùng trong worktree test.
+- **Châu** cross-review/retest F01–F03. **Việt** đối chiếu SHA/lệnh gốc khi có, review bản gộp, merge/migration Render/deploy theo phân công. **Phong** giữ schema/quotation. Chưa có SHA/lệnh gốc Việt nên chưa khẳng định đã chạy lại chính xác bản đó; đã xác minh độc lập các head nêu trên.
 
-Nguyên sửa/tự kiểm thử W2; **Châu cross-review và retest**; **Việt review tích hợp, merge, kiểm tra chung, áp migration Render rồi deploy**. Phong giữ schema/quotation. Hai migration ở hai nhánh riêng, không mặc định merge phong đã có pet profile. Sau khi nhóm quyết ba policy đang chờ mới đổi tương ứng; không dùng Vercel check xanh thay test chức năng.
-
-W2 có thay component dùng chung, polling và media no-store từ bản trước; lượt review này không sửa backend transaction hay cache rule. `PhotoUploader.onBusyChange` vẫn là optional prop. `ReviewDialog` thêm GET recovery sau kết quả không rõ; Việt lưu ý thêm request đọc này khi tích hợp. Chưa kiểm thử chức năng preview/production, chưa tự merge/deploy.
+Demo local vẫn http://localhost:3000; chạy/dừng theo README và PetBacker-LOCAL-REPORT.md. Không reset/seed DB demo/Vercel; không dùng build/test worktree để thay môi trường demo. Chưa kiểm thử chức năng preview/production hoặc tự merge/deploy.

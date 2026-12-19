@@ -1,9 +1,10 @@
 // Stage 3 N1 website verification. These results are independent of the Stage 2 survey.
 import { PrismaClient } from "@prisma/client";
-import { expect, test as base, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { BACKER, OWNER, ok, session } from "./helpers";
+import { ok } from "./helpers";
+import { w2Test, type W2Actor, W2Scope } from "./w2-fixtures";
 
 const testUrl = new URL(process.env.TEST_DATABASE_URL ?? "postgresql://invalid/invalid");
 if (!["localhost", "127.0.0.1", "[::1]"].includes(testUrl.hostname) || !testUrl.pathname.endsWith("_test")) {
@@ -11,29 +12,15 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(testUrl.hostname) || !testUrl.
 }
 const db = new PrismaClient({ datasourceUrl: testUrl.href });
 const evidence = resolve(process.env.N1_VERIFICATION_DIR ?? "../.local/verification/stage3-n1");
-type Actor = Awaited<ReturnType<typeof session>>;
+type Actor = W2Actor;
 type Participants = { owner: Actor; backer: Actor; outsider: Actor; otherBacker: Actor; bookingId: string; conversationId: string; requestId: string; competingId: string };
 
-const test = base.extend<{ n1: Participants }>({
-  n1: async ({ browser }, provide) => {
-    const actors = await Promise.all([OWNER, BACKER, "sam@petcare.test", "bao@petcare.test"].map((email) => session(browser, { email })));
-    try {
-      const [owner, backer, outsider, otherBacker] = actors;
-      const booking = await db.booking.findFirstOrThrow({
-        where: { status: "Confirmed", starts_at: { lte: new Date() }, ends_at: { gt: new Date() }, request: { owner: { email: OWNER } }, quotation: { listing: { backer: { user: { email: BACKER } } } } },
-        include: { request: { include: { conversations: true } }, quotation: { include: { listing: true } } },
-      });
-      const conversation = booking.request.conversations.find((c) => c.backer_id === booking.quotation.listing.backer_id)!;
-      const other = await db.user.findUniqueOrThrow({ where: { email: otherBacker.email } });
-      // A competing Backer may discuss this same request, but must never see the hired Backer's care updates.
-      const competing = await db.conversation.upsert({
-        where: { request_id_backer_id: { request_id: booking.request_id, backer_id: other.user_id } },
-        create: { request_id: booking.request_id, backer_id: other.user_id }, update: {},
-      });
-      await provide({ owner, backer, outsider, otherBacker, bookingId: booking.booking_id, conversationId: conversation.conversation_id, requestId: booking.request_id, competingId: competing.conversation_id });
-    } finally {
-      await Promise.all(actors.map((actor) => actor.page.context().close()));
-    }
+const test = w2Test(db).extend<{ n1: Participants }>({
+  n1: async ({ w2 }, provide) => {
+    const { owner, backer, outsider, otherBacker } = w2.actors;
+    const booking = await w2.booking({ startsAt: new Date(Date.now() - 7200000), endsAt: new Date(Date.now() + 7200000) });
+    const competing = await db.conversation.create({ data: { request_id: booking.requestId, backer_id: otherBacker.userId } });
+    await provide({ owner, backer, outsider, otherBacker, bookingId: booking.id, conversationId: booking.conversationId, requestId: booking.requestId, competingId: competing.conversation_id });
   },
 });
 test.afterAll(() => db.$disconnect());
@@ -57,7 +44,7 @@ test("UC-13: two sessions exchange messages, preserve separate identical sends a
   const { owner, backer, conversationId, requestId } = n1;
   const data = await ok(owner.api("GET", threadPath(conversationId)));
   expect(data.conversation.requestId).toBe(requestId);
-  expect(data.conversation.backerId).toBe((await db.user.findUniqueOrThrow({ where: { email: BACKER } })).user_id);
+  expect(data.conversation.backerId).toBe(n1.backer.userId);
   await Promise.all([owner.page.goto(`/messages/${conversationId}`), backer.page.goto(`/messages/${conversationId}`)]);
   const text = marker("separate identical sends");
   for (let count = 1; count <= 2; count++) {
@@ -337,6 +324,8 @@ test("UC-32: the service expires while an update dialog is open; backend rejects
   const { backer, owner, bookingId, conversationId } = n1;
   const original = await db.booking.findUniqueOrThrow({ where: { booking_id: bookingId } });
   const body = marker("expired open dialog");
+  const previousUpdate = marker("visible after service ends");
+  await ok(backer.api("POST", updatesPath(bookingId), { body: previousUpdate }));
   try {
     await backer.page.goto(`/messages/${conversationId}`);
     await backer.page.getByRole("button", { name: "Job update", exact: true }).click();
@@ -355,6 +344,7 @@ test("UC-32: the service expires while an update dialog is open; backend rejects
     await expect(backer.page.getByRole("button", { name: "Post job update", exact: true })).toHaveCount(0);
     await owner.page.goto(`/bookings/${bookingId}`);
     await expect(owner.page.getByRole("heading", { name: "Job updates", exact: true })).toBeVisible();
+    await expect(owner.page.getByText(previousUpdate, { exact: true })).toBeVisible();
   } finally {
     await db.booking.update({ where: { booking_id: bookingId }, data: { ends_at: original.ends_at } });
   }
@@ -474,4 +464,26 @@ test("F02: editing back to the same text is still a new draft", async ({ n1 }) =
     await expect(log(owner.page).getByText(text, { exact: true })).toHaveCount(2);
     expect(await db.message.count({ where: { conversation_id: conversationId, body: text } })).toBe(2);
   } finally { release(); }
+});
+
+test("W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching", async ({ browser }, info) => {
+  const control = new W2Scope(db, browser, info), failed = new W2Scope(db, browser, info);
+  try {
+    await control.initialize(); await failed.initialize();
+    const keep = await control.booking({ endsAt: new Date(Date.now() + 3600000) });
+    let remove!: Awaited<ReturnType<W2Scope["booking"]>>;
+    try {
+      remove = await failed.booking({ endsAt: new Date(Date.now() + 3600000) });
+      await db.message.create({ data: { conversation_id: remove.conversationId, sender_id: failed.actors.owner.userId, body: "Owned failure-path message" } });
+      await db.supportEnquiry.create({ data: { user_id: failed.actors.owner.userId, booking_id: remove.id, enquiry_type: "Service dispute", title: "Owned failure-path ticket", message: "Simulate a test ending early" } });
+      expect(await db.serviceListing.count({ where: { listing_id: { in: [...control.listings, ...failed.listings] }, display_status: { in: ["Listed", "Hidden"] } } })).toBe(0);
+      throw new Error("Intentional fixture failure");
+    } catch (error) {
+      expect((error as Error).message).toBe("Intentional fixture failure");
+    } finally { await failed.dispose(); }
+    expect(await db.booking.findUnique({ where: { booking_id: remove.id } })).toBeNull();
+    expect(await db.user.count({ where: { email: { in: failed.emails } } })).toBe(0);
+    expect((await db.booking.findUniqueOrThrow({ where: { booking_id: keep.id } })).status).toBe("Confirmed");
+    expect((await control.actors.owner.api("GET", `/bookings/${keep.id}`)).status).toBe(200);
+  } finally { await failed.dispose(); await control.dispose(); }
 });
