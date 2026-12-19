@@ -1,0 +1,522 @@
+{
+  "source": {
+    "checkedAt": "2026-12-19T13:54:06.793Z",
+    "main": "1a633bcd8a435f3dee64df890abb207c612dc626",
+    "runtimeBaseline": "ba90b6086fbde148fc45a33b5f831fec57d5ff68",
+    "sources": [
+      {
+        "commit": "ba90b6086fbde148fc45a33b5f831fec57d5ff68",
+        "files": 190,
+        "aggregateSHA256": "57230a4e8a4872507cc2f6b838836419ff452304a3d5fc56037ede71b082bc08"
+      },
+      {
+        "commit": "6195f6e84380db69c5bde1183ebf95277d213da0",
+        "files": 190,
+        "aggregateSHA256": "57230a4e8a4872507cc2f6b838836419ff452304a3d5fc56037ede71b082bc08"
+      },
+      {
+        "commit": "1a633bcd8a435f3dee64df890abb207c612dc626",
+        "files": 190,
+        "aggregateSHA256": "57230a4e8a4872507cc2f6b838836419ff452304a3d5fc56037ede71b082bc08"
+      }
+    ],
+    "prs": [
+      {
+        "number": 1,
+        "state": "closed",
+        "merged": true,
+        "mergedAt": "2026-12-19T13:24:50Z",
+        "mergeCommit": "0787647b81261e7b18988d2db104766389fe92e2",
+        "head": "1d294b36cf33b59702f2a1e7288edf44116ac7e4",
+        "base": "main"
+      },
+      {
+        "number": 2,
+        "state": "closed",
+        "merged": true,
+        "mergedAt": "2026-12-19T13:24:50Z",
+        "mergeCommit": "04e4f1e014dee82c529d7a38d989c9dfe8886fbf",
+        "head": "c503aaed129ff83ae6cce93d75e8017d2dad619d",
+        "base": "main"
+      },
+      {
+        "number": 3,
+        "state": "closed",
+        "merged": true,
+        "mergedAt": "2026-12-19T13:24:50Z",
+        "mergeCommit": "4ba9623e2fb2cd203934ccbb5c305bc5731dcd98",
+        "head": "5486ed34e7848f5875f30b7c24e9e37cd041d533",
+        "base": "main"
+      },
+      {
+        "number": 4,
+        "state": "closed",
+        "merged": true,
+        "mergedAt": "2026-12-19T13:14:47Z",
+        "mergeCommit": "a529416d1d23e864093c6ee1aa81a3d6c2898b9b",
+        "head": "0bb77e6f2ba603f7d01177e9e60a2ce201cc73e9",
+        "base": "integration/stage3"
+      }
+    ],
+    "ancestry": {
+      "0bb77e6": true,
+      "1d294b3": true,
+      "5486ed3": true,
+      "c503aae": true,
+      "a529416": true,
+      "ba90b60": true,
+      "6195f6e": true,
+      "a4b8582": false
+    },
+    "documentTransfer": {
+      "from": "a4b8582",
+      "alreadyInMain": false,
+      "method": "git diff 0bb77e6..a4b8582 restricted to five documentation files; git apply --check then apply in a new worktree. No source cherry-pick, no README/API/OpenAPI overwrite.",
+      "branch": "handoff/chau-final-acceptance"
+    },
+    "officialAfterRuntime": [
+      "README.md",
+      "docs/API.md",
+      "public/openapi.json",
+      "scripts/build-openapi.mjs"
+    ],
+    "sensitiveComparison": [
+      {
+        "file": "src/backend/schemas.ts",
+        "sha256": "ca42d89afc14238961922165b66e21cfe67d31e6eca49159d62f7817f18fd23a",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/backend/services/bookings.ts",
+        "sha256": "fafaa70ecf7491fd26f4b5245e611974c4e86456bec332a412993b5c46790359",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/backend/services/jobs.ts",
+        "sha256": "c2b0f388f76111d48cfd513963264ed703b60b9401d98cda125bac95c4176ef9",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/backend/services/requests.ts",
+        "sha256": "da1bc731933a4baef10f1862444e1913e8bf62f7e0445d8ef89303d36d63cd07",
+        "matchesAcceptedLocal": false
+      },
+      {
+        "file": "src/backend/services/messages.ts",
+        "sha256": "1516f5296e4ca0802f370f20d4acd5c16e97395ef695a69d87fda58068b301a2",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/backend/services/support.ts",
+        "sha256": "2954ba9002c460ff7d1be695187680044709ad1352f535ee356ac5e9eb35b20b",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/backend/services/pets.ts",
+        "sha256": "b7d80c8da99f79bdfb6c10c57f9286d8b018309e2544800ed462ff015bd30fae",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/frontend/components/checkout.tsx",
+        "sha256": "2c61bb0dd17e1c6c54bc494e2453dbf82da2b522af809b16d5cf24f302a2e219",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/frontend/components/photo-uploader.tsx",
+        "sha256": "9de825ba72f75aadc4aa252abda57e0c6c217b4350edbafb76f3b1eb7cb053e8",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/app/api/requests/[requestId]/submit/route.ts",
+        "sha256": "0ec75c11285bcd896e9a569a35b51810dd20b33225077f8b87e5575b998afc94",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "src/shared/request-review.ts",
+        "sha256": "009913c7fae063af11f489095675c71906f3afc77692a10c0a2770d49555ed43",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "tests/e2e/quotation-versions.spec.ts",
+        "sha256": "b13af512132268e74662a7706fe167027f2c37bc07a252d51544e7cb5e55b2c6",
+        "matchesAcceptedLocal": true
+      },
+      {
+        "file": "tests/e2e/rules.spec.ts",
+        "sha256": "10b67aaa1de6b70aabb7de07ae881783c6fa6562c3946e2eef1eaa42420d26ce",
+        "matchesAcceptedLocal": true
+      }
+    ],
+    "migrations": [
+      {
+        "file": "prisma/migrations/20261216000000_init/migration.sql",
+        "sha256": "93db6aade40e20e63bbbe3920842d0bd0a3f0ca20986971589c372e883825ff8",
+        "matchesBa90": true
+      },
+      {
+        "file": "prisma/migrations/20261218000000_quotation_versions/migration.sql",
+        "sha256": "06719444c247f6ba05f1e38bbc57d3e4e3560950def2a98c1880359f6c3f7cc7",
+        "matchesBa90": true
+      },
+      {
+        "file": "prisma/migrations/20261218010000_pet_profile/migration.sql",
+        "sha256": "cec95654d4bd39d12fa0ff227f35f94d49b516b276e632fd2288b033c78087b1",
+        "matchesBa90": true
+      }
+    ],
+    "runtimeDeltaFromAcceptedLocal": [
+      "src/app/services/[id]/page.tsx",
+      "src/backend/services/requests.ts"
+    ],
+    "officialTestEvidence": {
+      "owner": "Viet",
+      "source": "README.md at 1a633bc, section Ket qua gan nhat (19/12/2026, ba90b60), and Chau official handoff",
+      "unit": 190,
+      "unitFiles": 13,
+      "e2e": 165,
+      "skipped": 0,
+      "duration": "12.5 minutes",
+      "build": "Pass",
+      "typecheck": "Pass",
+      "lint": "Pass",
+      "rawRunnerArtifacts": "Not supplied for independent inspection; accepted as official Viet evidence, corroborated by README and source comparison. Not rerun or relabelled as a new Chau full invocation."
+    }
+  },
+  "deployment": {
+    "url": "https://petbacker-academic-clone.vercel.app",
+    "reportedByViet": {
+      "applicationCommit": "ba90b60",
+      "deployedMain": "6195f6e",
+      "renderMigrationsApplied": true
+    },
+    "observed": {
+      "home": {
+        "status": 200,
+        "title": "PetBacker academic prototype",
+        "headers": {
+          "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+          "server": "Vercel",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "sin1::sin1::8c6cb-1797687893147-c9f699794aff"
+        },
+        "headings": [
+          "Find trusted pet care near you",
+          "Pet services",
+          "Best reviewed Backers",
+          "How it works",
+          "Love pets? Become a Backer",
+          "Pet Owners",
+          "Backers",
+          "Help"
+        ],
+        "inputs": [
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "category",
+            "id": "category"
+          },
+          {
+            "tag": "INPUT",
+            "type": "text",
+            "name": "location",
+            "id": "location",
+            "placeholder": "City or district"
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "species",
+            "id": "species"
+          }
+        ]
+      },
+      "openapi": {
+        "status": 200,
+        "sha256": "a3f4346e8ca7225d4ffa74fa166cec19c36d15d855aa174a1e35389e22bb4789",
+        "matchesMain": true
+      },
+      "anonymousPetsStatus": 401,
+      "githubDeployments": {
+        "status": 200,
+        "deployments": []
+      }
+    },
+    "exactGitSHA": {
+      "status": "Not independently verified",
+      "reason": "No public commit marker was observed. Vercel request ID and matching OpenAPI do not establish runtime Git SHA; public GitHub deployments returned an empty list."
+    },
+    "databaseScope": "No direct Render DB operations. Live persistence checked through authenticated application APIs and UI reload only."
+  },
+  "live": {
+    "base": "https://petbacker-academic-clone.vercel.app",
+    "startedAt": "2026-12-19T13:48:46.509Z",
+    "stamp": "1797688126509",
+    "checks": [
+      {
+        "id": "L01",
+        "title": "Public discovery desktop/mobile and return context",
+        "status": "Pass",
+        "start": "2026-12-19T13:46:59.737Z",
+        "end": "2026-12-19T13:47:06.404Z",
+        "data": [
+          {
+            "width": 1440,
+            "scroll": 1440,
+            "broken": 0
+          },
+          {
+            "width": 390,
+            "scroll": 390,
+            "broken": 0
+          }
+        ]
+      },
+      {
+        "id": "L02",
+        "title": "Seed demo Owner/Backer login",
+        "status": "Blocked",
+        "reason": "Documented demo password equals local default, but live Owner login returns HTTP 400 VALIDATION: The email or password is not correct. No alternate credentials provided; no reset or password changes attempted."
+      },
+      {
+        "id": "L03",
+        "title": "Register isolated Owner/Backer and publish own test listing",
+        "status": "Pass",
+        "start": "2026-12-19T13:48:46.801Z",
+        "end": "2026-12-19T13:48:54.766Z",
+        "data": {
+          "listingId": "075f1aaf-0d4a-49de-8d03-e8d8591b6e0c",
+          "preview": {
+            "width": 1440,
+            "scroll": 1440,
+            "broken": 0
+          },
+          "scope": "Dedicated listing; paused in finally"
+        }
+      },
+      {
+        "id": "L04",
+        "title": "Pet Profile upload and Owner request Summary/Edit/Submit through UI",
+        "status": "Pass",
+        "start": "2026-12-19T13:48:54.767Z",
+        "end": "2026-12-19T13:49:01.429Z",
+        "data": {
+          "requestId": "20aaf47a-b23d-4edb-9fd5-5e4400b867c0",
+          "petId": "3c819a01-70e5-436f-8db5-48798dc9fb04",
+          "petDateOnly": "2024-02-29",
+          "ownerAuthorization": true,
+          "requestStatus": "Submitted"
+        }
+      },
+      {
+        "id": "L05",
+        "title": "Correct Backer quotation, items/version/total and Book It query",
+        "status": "Pass",
+        "start": "2026-12-19T13:49:01.430Z",
+        "end": "2026-12-19T13:49:04.946Z",
+        "data": {
+          "quotationId": "a6df1dca-1921-46f4-9f19-73be29525191",
+          "version": 1,
+          "total": "300000.00",
+          "backer": "Chau Live Backer 126509",
+          "href": "/quotations/a6df1dca-1921-46f4-9f19-73be29525191/book?version=1",
+          "layout": {
+            "width": 1440,
+            "scroll": 1440,
+            "broken": 0
+          }
+        }
+      },
+      {
+        "id": "L06",
+        "title": "Mock failed payment, Decimal attempt replay and explicit Pending retry",
+        "status": "Pass",
+        "start": "2026-12-19T13:49:04.947Z",
+        "end": "2026-12-19T13:49:06.549Z",
+        "data": {
+          "attemptReplaySameId": true,
+          "payments": [
+            {
+              "id": "fa00790f-be2d-4d6a-8975-e85b56f0195f",
+              "status": "Failed",
+              "version": 1,
+              "amount": "300000.00",
+              "currency": "VND"
+            },
+            {
+              "id": "a0aba659-fe86-4499-af13-2b69952bf797",
+              "status": "Pending",
+              "version": 1,
+              "amount": "300000.00",
+              "currency": "VND"
+            }
+          ]
+        }
+      },
+      {
+        "id": "L07",
+        "title": "Same-total revision rejects stale consent; Pending locks pay/cancel",
+        "status": "Pass",
+        "start": "2026-12-19T13:49:06.550Z",
+        "end": "2026-12-19T13:49:07.348Z",
+        "data": {
+          "oldVersion": 1,
+          "currentVersion": 2,
+          "sameTotal": "300000.00",
+          "staleConsent": 409,
+          "pendingPay": 422,
+          "pendingCancel": 422
+        }
+      },
+      {
+        "id": "L08",
+        "title": "Mobile Owner reconcile success preserves the paid v1 snapshot",
+        "status": "Pass",
+        "start": "2026-12-19T13:49:07.348Z",
+        "end": "2026-12-19T13:49:11.491Z",
+        "data": {
+          "bookingId": "94289fe4-4dd5-41ca-957e-6779669c1040",
+          "status": "Confirmed",
+          "quotationVersion": 1,
+          "amount": "300000.00",
+          "currency": "VND",
+          "items": [
+            {
+              "id": "0e621c01-670a-42e2-a561-e816aa540cbf",
+              "itemType": "Pet Boarding",
+              "unit": "night",
+              "quantity": "2",
+              "unitAmount": "150000.00"
+            }
+          ],
+          "requestStatus": "Hired",
+          "pendingLayout": {
+            "width": 390,
+            "scroll": 390,
+            "broken": 0
+          },
+          "bookingLayout": {
+            "width": 390,
+            "scroll": 390,
+            "broken": 0
+          }
+        }
+      },
+      {
+        "id": "L09",
+        "title": "Independent unpaid request: expectedReview, Owner cancel, duplicate and post-cancel guards",
+        "status": "Pass",
+        "start": "2026-12-19T13:49:11.492Z",
+        "end": "2026-12-19T13:49:14.643Z",
+        "data": {
+          "requestId": "d3bcff4f-4607-4cd7-a965-75d55246adeb",
+          "expectedReviewMismatch": 409,
+          "wrongActor": 404,
+          "duplicateCancel": 409,
+          "newInterestAfterCancel": 409,
+          "status": "Cancelled"
+        }
+      },
+      {
+        "id": "L10",
+        "title": "Persisted Pet Profile desktop/mobile and hired Backer paid snapshot retrieval",
+        "status": "Pass",
+        "data": {
+          "profileViewports": [
+            390,
+            1440
+          ],
+          "petFieldsPersisted": true,
+          "backerQuotationVersion": 1,
+          "backerAmount": "300000.00",
+          "listingPausedVerifiedThroughUI": true
+        }
+      }
+    ],
+    "owned": {
+      "accounts": [
+        {
+          "role": "Owner",
+          "email": "chau.live.Owner.1797688126509@petcare.test"
+        },
+        {
+          "role": "Backer",
+          "email": "chau.live.Backer.1797688126509@petcare.test"
+        }
+      ],
+      "listingId": "075f1aaf-0d4a-49de-8d03-e8d8591b6e0c",
+      "requestId": "20aaf47a-b23d-4edb-9fd5-5e4400b867c0",
+      "petId": "3c819a01-70e5-436f-8db5-48798dc9fb04",
+      "pendingPaymentId": "a0aba659-fe86-4499-af13-2b69952bf797",
+      "bookingId": "94289fe4-4dd5-41ca-957e-6779669c1040",
+      "cancelRequestId": "d3bcff4f-4607-4cd7-a965-75d55246adeb"
+    },
+    "notes": [
+      "No Prisma/DB connection, migrations, seed or prepare-db imported or executed.",
+      "All mutations target newly registered acceptance accounts and their own records. Seed demo sessions are read-only."
+    ],
+    "previousInvocation": {
+      "startedAt": "2026-12-19T13:46:59.477Z",
+      "summary": {
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 7
+      },
+      "cause": "Seed login used the documented default, rejected with HTTP 400 VALIDATION. Environment credentials unavailable; classified Blocked, not functional failure."
+    },
+    "currentQuote": {
+      "id": "a6df1dca-1921-46f4-9f19-73be29525191",
+      "listingId": "075f1aaf-0d4a-49de-8d03-e8d8591b6e0c",
+      "listingTitle": "Chau acceptance 126509",
+      "status": "Sent",
+      "currency": "VND",
+      "version": 2,
+      "total": "300000.00",
+      "items": [
+        {
+          "itemType": "Pet Boarding revised same total",
+          "unit": "night",
+          "quantity": "3",
+          "unitAmount": "100000.00"
+        }
+      ],
+      "editable": true
+    },
+    "cleanup": {
+      "listingId": "075f1aaf-0d4a-49de-8d03-e8d8591b6e0c",
+      "status": "Paused",
+      "historyRetained": true
+    },
+    "endedAt": "2026-12-19T13:51:11.662Z",
+    "summary": {
+      "passed": 9,
+      "failed": 0,
+      "blocked": 1,
+      "notExecuted": 0
+    },
+    "diagnostics": [
+      {
+        "kind": "Reviewer harness correction",
+        "detail": "A supplemental read check used GET /api/listings/{id}, which has only PUT and returned empty HTTP 405. Corrected verification to the documented /listings Owner UI; no application changes or business actions repeated. Earlier UI profile assertions and captures passed before that read check failed."
+      }
+    ],
+    "screenshotNote": "Two initial captures caught entrance animation and are excluded. Portable figures show stable desktop booking, mobile booking and mobile Pet Profile; no existing evidence replaced."
+  },
+  "publicationAudit": {
+    "checkedAt": "2026-12-19T13:55:39.813Z",
+    "branch": "handoff/chau-final-acceptance",
+    "basedOn": "1a633bcd8a435f3dee64df890abb207c612dc626",
+    "trackedFiles": 336,
+    "privateSecretFindings": [],
+    "forbiddenArtifacts": [],
+    "publicDefaultFiles": [
+      ".env.example"
+    ],
+    "missingDocLinks": [],
+    "liveFiguresHashAndSizeMatch": true,
+    "rootBranch": "web/chau-owner",
+    "rootHead": "a4b85826ed40881ffa42d62e3933362a7b8ae9c9",
+    "originalUntrackedPreserved": true,
+    "protectedMainFilesDiff": ""
+  }
+}

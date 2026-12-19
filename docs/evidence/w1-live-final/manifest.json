@@ -1,0 +1,231 @@
+{
+  "figures": [
+    {
+      "file": "live-desktop-booking.png",
+      "width": 1440,
+      "height": 1000,
+      "caption": "The live Owner booking retains the paid version 1 items and 300,000 VND after a same-total quotation revision.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:50:23.078Z",
+      "sha256": "1c06951724c92ee109acdddcb4bceba922dfc4d5e213119a69638d54fc6d4dc5",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "live-mobile-booking.png",
+      "width": 390,
+      "height": 844,
+      "caption": "The mobile Owner receives confirmation after reconciling the pending mock payment.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:49:11.480Z",
+      "sha256": "729432875b02acef2bb3077f7bc035c49bfc58c1db70a4871af3660bb7e48eb7",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "live-mobile-pet-profile.png",
+      "width": 390,
+      "height": 844,
+      "caption": "The isolated Owner can revisit the newly created Pet Profile on the live mobile layout.",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "capturedAt": "2026-12-19T13:50:20.509Z",
+      "sha256": "0549bae77361e007eb316373ef3dfe2004bc9c1c97902facdb19a8af4c2b6c58",
+      "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "demo-owner-failure.png",
+      "account": "owner@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:41:56.363Z",
+      "sha256": "f63faba7300933aa3e1e23b1e286faf4bc9eb2bf7c4b648733f27f5d14950326",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-backer-failure.png",
+      "account": "backer@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:41:58.468Z",
+      "sha256": "521993cb53333313437c64f8fa7756807ed8ef036024432e09afd77b36173113",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-both-failure.png",
+      "account": "both@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T14:42:00.241Z",
+      "sha256": "63869dd88e8699c2a7cf758a492445527077334b679eccdb46cb81148f7b7193",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-retest-owner-failure.png",
+      "account": "owner@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:47:52.194Z",
+      "sha256": "5af9bd082581febf986677f2c50bf8a2114f97c24ef0f215c11b9ae73bd35aa2",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
+    },
+    {
+      "file": "demo-retest-backer-failure.png",
+      "account": "backer@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:47:54.744Z",
+      "sha256": "e78a6918a7a05b76fc3a9ae6fa85012aacbe0f9b55fe2820863aea2443623643",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
+    },
+    {
+      "file": "demo-retest-both-failure.png",
+      "account": "both@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T14:47:56.673Z",
+      "sha256": "4c09915b353e200ab80391dac75be67b0a726abd5ed72c84c887804b007e3af7",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
+    },
+    {
+      "file": "demo-post-reset-owner-profile.png",
+      "account": "owner@petcare.test",
+      "caption": "Official demo owner profile after successful login; no credentials or session data shown.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T15:22:37.328Z",
+      "sha256": "ef9e27621f524d8d259252daf5db8dac6b60453560e2dab43603f7659101953a",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset profile capture only after matrix verification; animation disabled by screenshot API; no password field or secret shown."
+    },
+    {
+      "file": "demo-post-reset-owner-logout.png",
+      "account": "owner@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T15:20:53.802Z",
+      "sha256": "38b17d2972a3660d05f728e7472a43eceea23e096b60c03ef9924b4448017d96",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset matrix invocation logout evidence; empty password field masked; protected API 401 verified."
+    },
+    {
+      "file": "demo-post-reset-recovery-backer-profile.png",
+      "account": "backer@petcare.test",
+      "caption": "Official demo backer profile after successful login; no credentials or session data shown.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T15:22:39.126Z",
+      "sha256": "8c44f82d69ec6320db324d1df6bbe6bd1a9c156e507d47bf5fa344020947940d",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset profile capture only after matrix verification; animation disabled by screenshot API; no password field or secret shown."
+    },
+    {
+      "file": "demo-post-reset-recovery-both-profile.png",
+      "account": "both@petcare.test",
+      "caption": "Official demo both profile after successful login; no credentials or session data shown.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T15:22:41.033Z",
+      "sha256": "f43114b341843691ebdfa4d1b05d399d0fa5850ccf983e3e023bad79b6119fc8",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset profile capture only after matrix verification; animation disabled by screenshot API; no password field or secret shown."
+    },
+    {
+      "file": "demo-post-reset-recovery-backer-logout.png",
+      "account": "backer@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T15:21:29.486Z",
+      "sha256": "38b17d2972a3660d05f728e7472a43eceea23e096b60c03ef9924b4448017d96",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset matrix invocation logout evidence; empty password field masked; protected API 401 verified."
+    },
+    {
+      "file": "demo-post-reset-recovery-both-logout.png",
+      "account": "both@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T15:21:32.504Z",
+      "sha256": "aa14e69ea5275bbadc3ddb405dc5ff04d0d3974e68b80a6e4dbcdd88b7d6b7d0",
+      "url": "https://petbacker-academic-clone.vercel.app",
+      "provenance": "Post-reset matrix invocation logout evidence; empty password field masked; protected API 401 verified."
+    }
+  ],
+  "reviewedVisually": true,
+  "originalEvidencePreserved": true,
+  "followupEvidence": [
+    {
+      "file": "deployment-provenance-followup.json",
+      "status": "Closed / Pass",
+      "source": "Public GitHub Vercel commit status, source diff, public OpenAPI and Viet operator confirmation; no Deployment screenshot supplied",
+      "sha256": "3a954ae36ad5c3bd98fe422cf170711ac85fec5942e5905df81f8f2877da1a64"
+    },
+    {
+      "file": "demo-accounts-followup.json",
+      "status": "Fail",
+      "invocation": "Separate from original live and L11; no sum of invocations",
+      "scope": "Read-only demo login/session/role pages",
+      "sha256": "16a8067987c709d324bf5854f4f9d6a57b390a4a14b867d8e5b3567e1af26529"
+    },
+    {
+      "file": "demo-accounts-retest.json",
+      "status": "Fail; LIVE-CONFIG-01 Open",
+      "sha256": "6de7b74e23ff14e92311c9037e00db6174d18803c18ebd3895f2b8b295251c1f"
+    },
+    {
+      "file": "demo-login-api-control.json",
+      "status": "400 VALIDATION; separate Owner API control",
+      "sha256": "80fd1c076c672f8c60142a6ebfaa0defefb862d447db008769cd105aa3f00232"
+    },
+    {
+      "file": "final-review-risk-decision.json",
+      "status": "Advisory accepted known risk; actual GitHub approval on f128b3d",
+      "sha256": "c00b89c65dedd01e97111a6502480811e602e7af75b43d1e4e8d77e478763b70"
+    },
+    {
+      "file": "demo-accounts-after-reset.json",
+      "status": "Closed / Pass; A for Owner, B for Backer/both; no merged suite count",
+      "sha256": "0c5698cb60230caf69595ec2926009a41a1e03dec077b519d6c9f980ed1b0233"
+    }
+  ],
+  "finalPublicationCheck": {
+    "checkedAt": "2026-12-19T15:24:04.080Z",
+    "base": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
+    "existingDocumentationPR": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5",
+    "runtimeDiffEmpty": true,
+    "missingLocalDocLinks": [],
+    "privateSecretFindings": [],
+    "forbiddenArtifacts": [],
+    "D01CurrentStatusFiles": 6,
+    "D01StaleCurrentStatuses": [],
+    "historicalFiguresAndResultsPreserved": true,
+    "testsRun": "Only post-reset matrix A, focused Backer/both recovery B and separate profile screenshot capture; no unit/full E2E or accepted historical flow repeated",
+    "demoSupplement": "LIVE-CONFIG-01 Closed; three account acceptances backed by separate focused invocations",
+    "databaseOperations": "None by reviewer; production reset was performed by Viet as operator confirmation",
+    "deploymentOperations": "None",
+    "officialCredentialValuesTracked": false
+  },
+  "currentAcceptance": {
+    "updatedAt": "2026-12-19T15:24:04.080Z",
+    "liveConfig01": "Closed / Pass: Owner, Backer, both login/role screens/session/logout",
+    "deploymentProvenance": "Closed / Pass, unchanged; Viet confirms c7585f2 Ready",
+    "advisory": "Accepted known risk by Viet; Prisma 6/dependencies unchanged",
+    "T18": "Done",
+    "T19": "Partial: model/report/RTM synchronization and final group sign-off",
+    "pr5Review": "APPROVED by Vitchann on f128b3d; no claim of approval for newer commits",
+    "historicalInvocationsPreserved": true,
+    "W1FunctionalAcceptance": "Complete; no remaining W1 development or web test action for Chau"
+  }
+}

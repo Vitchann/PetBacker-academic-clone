@@ -1,0 +1,222 @@
+{
+  "id": "LIVE-CONFIG-01",
+  "status": "Closed / Pass",
+  "checkedAt": "2026-12-19T15:24:04.044Z",
+  "url": "https://petbacker-academic-clone.vercel.app",
+  "operatorAction": {
+    "source": "Viet confirmation relayed by Chau",
+    "action": "Viet reset passwords for all three production demo accounts and confirmed login. Reviewer performed no database or password-reset operation."
+  },
+  "credentialHandling": "Confirmed common credential supplied through process stdin; no password/token/cookie/session values stored in this artifact, source or screenshots.",
+  "accounts": [
+    {
+      "account": "owner@petcare.test",
+      "role": "owner",
+      "checks": [
+        {
+          "action": "UI login and own profile identity",
+          "status": "Pass"
+        },
+        {
+          "route": "/pets",
+          "heading": "My Pets",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/requests",
+          "heading": "Requests",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/favorites",
+          "heading": "My Favorites",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "action": "Concurrent contexts retain correct account identity",
+          "status": "Pass"
+        },
+        {
+          "action": "UI logout; protected page redirects and API rejects the ended session",
+          "status": "Pass",
+          "apiHttp": 401
+        }
+      ],
+      "status": "Pass",
+      "stage": "Complete",
+      "loginHttp": 200,
+      "verifiedIn": "A"
+    },
+    {
+      "account": "backer@petcare.test",
+      "role": "backer",
+      "checks": [
+        {
+          "action": "UI login and own profile identity",
+          "status": "Pass"
+        },
+        {
+          "route": "/jobs",
+          "heading": "Jobs",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/listings",
+          "heading": "Your listings",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "action": "Concurrent contexts retain correct account identity",
+          "status": "Pass"
+        },
+        {
+          "action": "UI logout; protected page redirects and API rejects the ended session",
+          "status": "Pass",
+          "apiHttp": 401
+        }
+      ],
+      "status": "Pass",
+      "stage": "Complete",
+      "loginHttp": 200,
+      "verifiedIn": "B"
+    },
+    {
+      "account": "both@petcare.test",
+      "role": "both",
+      "checks": [
+        {
+          "action": "UI login and own profile identity",
+          "status": "Pass"
+        },
+        {
+          "route": "/pets",
+          "heading": "My Pets",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/requests",
+          "heading": "Requests",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/jobs",
+          "heading": "Jobs",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "route": "/listings",
+          "heading": "Your listings",
+          "http": 200,
+          "status": "Pass"
+        },
+        {
+          "action": "Concurrent contexts retain correct account identity",
+          "status": "Pass"
+        },
+        {
+          "action": "UI logout; protected page redirects and API rejects the ended session",
+          "status": "Pass",
+          "apiHttp": 401
+        }
+      ],
+      "status": "Pass",
+      "stage": "Complete",
+      "loginHttp": 200,
+      "verifiedIn": "B"
+    }
+  ],
+  "invocations": [
+    {
+      "id": "A",
+      "startedAt": "2026-12-19T15:19:31.141Z",
+      "endedAt": "2026-12-19T15:21:00.264Z",
+      "scope": "Owner/Backer/both login, correct own identities in independent simultaneous contexts, logout then protected-page redirect and API 401",
+      "actual": "Owner matrix complete. Backer/both role-link assertion interrupted by ambiguous Your listings locator matching Profile and footer; their login/session/logout all passed.",
+      "classification": "Harness ambiguity, not application failure",
+      "ownerNotRepeated": true
+    },
+    {
+      "id": "B",
+      "startedAt": "2026-12-19T15:21:13.810Z",
+      "endedAt": "2026-12-19T15:21:32.775Z",
+      "scope": "Only Backer/both matrix after restricting the existing role-link selector to main content",
+      "actual": "Backer and both login, intended role screens, independent identity and logout/protected API checks all Pass",
+      "runtimeChanged": false
+    }
+  ],
+  "counting": "Per-account acceptance is supported by A for Owner and B for Backer/both. A also establishes isolation of all three simultaneous sessions. These are separate focused invocations, not one combined suite or a new full E2E total.",
+  "authorizationScope": "Owner reads own Pets/Requests/Favorites and has Become a Backer entry; Backer reads Jobs/own Listings with existing Backer entry; both reads both Owner and Backer groups. Identity stays correct per context; unauthenticated protected API reads after logout return 401. Previously accepted record-level ACL regression is not rerun or relabeled.",
+  "screenshots": [
+    {
+      "file": "demo-post-reset-owner-profile.png",
+      "account": "owner@petcare.test",
+      "caption": "Official demo owner profile after successful login; no credentials or session data shown."
+    },
+    {
+      "file": "demo-post-reset-owner-logout.png",
+      "account": "owner@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked."
+    },
+    {
+      "file": "demo-post-reset-recovery-backer-profile.png",
+      "account": "backer@petcare.test",
+      "caption": "Official demo backer profile after successful login; no credentials or session data shown."
+    },
+    {
+      "file": "demo-post-reset-recovery-both-profile.png",
+      "account": "both@petcare.test",
+      "caption": "Official demo both profile after successful login; no credentials or session data shown."
+    },
+    {
+      "file": "demo-post-reset-recovery-backer-logout.png",
+      "account": "backer@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked."
+    },
+    {
+      "file": "demo-post-reset-recovery-both-logout.png",
+      "account": "both@petcare.test",
+      "caption": "After UI logout, the protected profile redirects to login; password field empty and masked."
+    }
+  ],
+  "screenshotCapture": {
+    "profiles": [
+      {
+        "file": "demo-post-reset-owner-profile.png",
+        "account": "owner@petcare.test",
+        "capturedAt": "2026-12-19T15:22:37.387Z",
+        "logoutHttp": 200,
+        "purpose": "Profile screenshot capture only after matrix verification; animations fast-forwarded by Playwright, no CSS/source edits or test rerun"
+      },
+      {
+        "file": "demo-post-reset-recovery-backer-profile.png",
+        "account": "backer@petcare.test",
+        "capturedAt": "2026-12-19T15:22:39.182Z",
+        "logoutHttp": 200,
+        "purpose": "Profile screenshot capture only after matrix verification; animations fast-forwarded by Playwright, no CSS/source edits or test rerun"
+      },
+      {
+        "file": "demo-post-reset-recovery-both-profile.png",
+        "account": "both@petcare.test",
+        "capturedAt": "2026-12-19T15:22:41.275Z",
+        "logoutHttp": 200,
+        "purpose": "Profile screenshot capture only after matrix verification; animations fast-forwarded by Playwright, no CSS/source edits or test rerun"
+      }
+    ],
+    "note": "Initial profile captures landed during entrance animation. Only these new profile images were recaptured with Playwright animations disabled for readability; API login/profile read/logout for capture only, no matrix or historical screenshot regeneration. Logout images come from their matrix invocation.",
+    "visuallyReviewed": true
+  },
+  "businessDataWrites": 0,
+  "databaseOperations": "None by reviewer",
+  "runtimeChanges": "None",
+  "dependenciesChanged": false,
+  "deployment": "Accepted provenance retained: c7585f2 / Ready according to Viet; no new deployment or independent SHA marker claim.",
+  "history": "Original live 9 Pass/1 Blocked, L11 1/1 Pass, both earlier three-account Fail invocations and the separate Owner API control remain unchanged. This post-reset acceptance supersedes the current LIVE-CONFIG-01 status only."
+}

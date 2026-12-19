@@ -1,0 +1,92 @@
+{
+  "id": "LIVE-CONFIG-01",
+  "startedAt": "2026-12-19T14:47:41.164Z",
+  "url": "https://petbacker-academic-clone.vercel.app",
+  "scope": "Official demo login, read-only role screens, logout and session isolation. No business-data writes.",
+  "credentialSource": "Corrected demo credential confirmed by Viet and relayed by Chau; supplied through process stdin only; credential content excluded",
+  "accounts": [
+    {
+      "account": "owner@petcare.test",
+      "role": "owner",
+      "checks": [],
+      "status": "Fail",
+      "stage": "Official demo login",
+      "loginHttp": 400,
+      "expected": "Official credential logs in to own account, role screens render, logout ends that session",
+      "actual": "HTTP 400; The email or password is not correct.; login page remains visible",
+      "failureType": "Error",
+      "dependentChecks": {
+        "roleScreens": "Blocked: no authenticated session",
+        "sessionIsolation": "Blocked: no authenticated session",
+        "logout": "Blocked: no authenticated session"
+      }
+    },
+    {
+      "account": "backer@petcare.test",
+      "role": "backer",
+      "checks": [],
+      "status": "Fail",
+      "stage": "Official demo login",
+      "loginHttp": 400,
+      "expected": "Official credential logs in to own account, role screens render, logout ends that session",
+      "actual": "HTTP 400; The email or password is not correct.; login page remains visible",
+      "failureType": "Error",
+      "dependentChecks": {
+        "roleScreens": "Blocked: no authenticated session",
+        "sessionIsolation": "Blocked: no authenticated session",
+        "logout": "Blocked: no authenticated session"
+      }
+    },
+    {
+      "account": "both@petcare.test",
+      "role": "both",
+      "checks": [],
+      "status": "Fail",
+      "stage": "Official demo login",
+      "loginHttp": 400,
+      "expected": "Official credential logs in to own account, role screens render, logout ends that session",
+      "actual": "HTTP 400; The email or password is not correct.; login page remains visible",
+      "failureType": "Error",
+      "dependentChecks": {
+        "roleScreens": "Blocked: no authenticated session",
+        "sessionIsolation": "Blocked: no authenticated session",
+        "logout": "Blocked: no authenticated session"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "demo-retest-owner-failure.png",
+      "account": "owner@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture."
+    },
+    {
+      "file": "demo-retest-backer-failure.png",
+      "account": "backer@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture."
+    },
+    {
+      "file": "demo-retest-both-failure.png",
+      "account": "both@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture."
+    }
+  ],
+  "endedAt": "2026-12-19T14:47:58.487Z",
+  "status": "Fail",
+  "historicalResult": "Prior 9 Pass / 1 Blocked invocation is preserved; earlier seed login used a local/documented password that did not match Vercel.",
+  "executed": true,
+  "operatorCorrection": "Viet confirmed a corrected common demo password, relayed by Chau. Previous rejection was attributed by Viet to wrong passwords; no credential value retained.",
+  "reproduction": [
+    "Open production /login?next=%2Fprofile in an independent Playwright-managed Chrome context.",
+    "Enter the account email and corrected credential newly confirmed by Viet, without changing or guessing the supplied value.",
+    "Click Log in once; HTTP 400 and the visible invalid-email-or-password error remain."
+  ],
+  "configGate": "LIVE-CONFIG-01 remains Open",
+  "owner": "Viet verifies live credential/seed configuration; coordinate with Phong if seed differs",
+  "apiControl": "demo-login-api-control.json: separate single Owner API control also rejected the same corrected credential with HTTP 400 VALIDATION; not a combined suite result",
+  "version": "Keep accepted deployment provenance: c7585f2, runtime same as ba90b60; Viet additionally confirms Ready. No runtime SHA marker independently exposed.",
+  "screenshotsReviewedVisually": true,
+  "businessDataWrites": 0,
+  "applicationCodeDefectEstablished": false,
+  "previousInvocation": "demo-accounts-followup.json preserved unchanged; three old Fail results are not overwritten"
+}

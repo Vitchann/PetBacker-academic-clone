@@ -1,0 +1,70 @@
+{
+  "recordedAt": "2026-12-19T14:12:36.709Z",
+  "reviewer": "Nguyen",
+  "sourceCommit": "6195f6e84380db69c5bde1183ebf95277d213da0",
+  "finding": "I-01 Closed",
+  "reportedBy": "Chau confirmed the Nguyen follow-up report in the current handoff request",
+  "quality": {
+    "build": "Pass",
+    "typecheck": "Pass",
+    "lint": "Pass"
+  },
+  "invocations": [
+    {
+      "scope": "W1 related unit",
+      "passed": 81,
+      "total": 81
+    },
+    {
+      "scope": "W2 related unit",
+      "passed": 41,
+      "total": 41
+    },
+    {
+      "scope": "independent",
+      "passed": 14,
+      "total": 14
+    },
+    {
+      "scope": "regression",
+      "passed": 17,
+      "total": 17
+    }
+  ],
+  "evidenceScope": "Separate Nguyen invocations, not summed and not rerun by Chau. Distinct from earlier 76/11 functional review, Viet 190/165 full integration and Chau live evidence.",
+  "publicationBaseline": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
+  "runtimeDiff6195ToMain": "empty for src/tests/prisma/packages/Playwright config",
+  "runtimeModified": false,
+  "testsRunThisUpdate": false,
+  "databaseActionsThisUpdate": false,
+  "publicationAudit": {
+    "checkedAt": "2026-12-19T14:13:26.307Z",
+    "branch": "handoff/chau-final-acceptance",
+    "basedOn": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
+    "trackedFiles": 339,
+    "privateSecretFindings": [],
+    "forbiddenArtifacts": [],
+    "publicDefaultFiles": [
+      ".env.example"
+    ],
+    "missingDocLinks": [],
+    "liveFiguresHashAndSizeMatch": true,
+    "rootBranch": "web/chau-owner",
+    "rootHead": "a4b85826ed40881ffa42d62e3933362a7b8ae9c9",
+    "originalUntrackedPreserved": true,
+    "protectedMainFilesDiff": "",
+    "D01": {
+      "currentStatusFiles": [
+        "docs/W1_FINAL_HANDOFF.md",
+        "docs/W1_CLEAN_CLONE_RUNBOOK.md",
+        "docs/W1_PR_PREPARATION.md",
+        "docs/W1_W4_LOCAL_INTEGRATION.md",
+        "docs/W2_RETEST_CHAU.md",
+        "taskdecomposition.md"
+      ],
+      "staleCurrentStatuses": [],
+      "historicalCommitResultsPreserved": true,
+      "checks": "W1 pushed/merged PR status, D-01 synchronized, INT-TEST-01 Closed and I-01 resolved; T18 Done and T19 five remaining gates"
+    }
+  }
+}

@@ -1,6 +1,148 @@
 # W1–W4 — Kiểm chứng bản ghép local của Châu
 
-## Cập nhật source cuối — 19/12/2026
+## Nghiệm thu cuối trên main và Vercel — 19/12/2026
+
+**Trạng thái hiện hành — 19/12/2026:** tài liệu dựa trên main `c7585f2` (commit mới chỉ sửa README); runtime/test/schema/migration giữ nguyên. Branch W1 đã push, PR #1–#4 đã merged. **D-01 đã đồng bộ trạng thái; INT-TEST-01 Closed; I-01/11 conflict Resolved.** Nguyên đóng I-01 trên `6195f6e`: build/typecheck/lint Pass, **81/81 unit W1**, **41/41 unit W2**, **14/14 independent**, **17/17 regression** trong các invocation riêng theo bàn giao được Châu xác nhận. Không cộng thành một bộ test, không thay kết quả lịch sử hoặc live. [Evidence reviewer sau resolve](evidence/w1-live-final/nguyen-post-resolve-review.json).
+
+**Nghiệm thu sau reset credential production — 19/12/2026:** **LIVE-CONFIG-01 Closed / Pass**. Owner, Backer và both đều login 200, đọc đúng nhóm màn hình trong matrix, giữ đúng danh tính ở các context độc lập và logout thành công; sau logout Profile chuyển về login, API được bảo vệ trả 401. Việt thực hiện reset production theo xác nhận của Châu; reviewer không sửa DB. [Evidence kết thúc](evidence/w1-live-final/demo-accounts-after-reset.json), [screenshot manifest](evidence/w1-live-final/manifest.json). Các lượt Blocked/Fail cũ giữ nguyên như lịch sử.
+
+**Review PR #5 thực tế:** GitHub API trả APPROVED của Vitchann lúc 21:44:47 ngày 19/12/2026 (+07:00), review commit f128b3d; lúc kiểm tra PR open/unmerged, head 807abdd. Việt đồng ý Approve theo thông tin Châu; review cũ không tự chứng minh reviewer đã đọc các cập nhật sau đó. [Review gốc](https://github.com/Vitchann/PetBacker-academic-clone/pull/5#pullrequestreview-6424267871), [evidence](evidence/w1-live-final/final-review-risk-decision.json).
+
+**T00–T18 Done; T19 Partial** chỉ còn đồng bộ UML/ERD/RTM/report Stage 3 (owner từng mô hình và nhóm) và final group sign-off (Châu/nhóm). **Phần triển khai, tích hợp và nghiệm thu chức năng web thuộc trách nhiệm Châu đã hoàn tất; không còn task phát triển hoặc kiểm thử web cần Châu thực hiện trong phạm vi đã thống nhất.** LIVE-CONFIG-01 và deployment provenance Closed; Prisma 6 giữ nguyên với advisory accepted known risk của Việt, tiếp tục theo dõi bởi Việt/Phong. Không cộng các invocation thành tổng test giả. Việt review delta tài liệu và merge PR #5 khi phù hợp; agent không merge/deploy.
+
+
+
+**Xác nhận bổ sung của Việt:** **INT-TEST-01 Closed; I-01 (11 file conflict) Resolved** trên bản tích hợp bàn giao `ba90b60`, full gate chính thức **190/190 unit, 165/165 E2E Pass**. Tại lượt nghiệm thu trước, main là `1a633bc`, cùng runtime; không dùng branch W1 cũ để tiếp tục sửa tài liệu. Các mục lỗi/resolve cũ phía dưới chỉ giữ lịch sử theo commit, không chuyển lại thành việc cần Nguyên/Việt sửa.
+
+**Phạm vi Backer/live đã hoàn tất, không chạy lại:** L03 tạo listing/own preview ở phiên Backer độc lập; L05 mở **Jobs → Job Summary**, gửi báo giá và Owner nhận đúng Backer/quotation; L10 Backer đã thuê đọc **Booking** qua API với snapshot v1. Lượt bổ sung **L11 Pass** mở đúng Booking bằng UI trong phiên Backer độc lập: thấy đúng Owner, milestone Scheduled, DB-status qua API Confirmed, v1/300000.00 VND, không tràn ngang tại 1440. [Evidence đọc UI bổ sung](evidence/w1-live-final/backer-booking-followup.json). L06–L08 đã chạy mock Failed → Retry Pending → revision cùng tổng tiền → reconcile success, xác minh **Booking Confirmed / Request Hired**, 300000.00 VND và items v1 giữ nguyên. Dùng lại [validation và ba hình live](evidence/w1-live-final/validation.json); không phát hiện lỗi chức năng live mới trong các ca đó. Giữ riêng kết quả live cũ 9 Pass/1 Blocked và L11 bổ sung 1/1 Pass; không cộng hoặc ghi đè invocation cũ. Blocked credential seed và giới hạn provenance ở invocation cũ giữ nguyên như lịch sử; trạng thái mới ghi ở đầu báo cáo, không reset password hoặc chạy lại dữ liệu test.
+
+**Local migration bổ sung:** đọc `_prisma_migrations` trên hai DB loopback `petbacker`/`petbacker_test` phát hiện chỉ có init + Pet Profile, quotation_versions còn thiếu (những lượt W1 trước đã áp quotation trên DB sao chép riêng). Đã backup custom, kiểm tra TOC/SHA-256 rồi chỉ deploy **`20261218000000_quotation_versions`**; không apply lại Pet Profile, không reset/reseed. Sau deploy cả ba migration Applied và checksum khớp source main; 27 bảng mỗi DB giữ nguyên số dòng và digest trên mọi cột cũ. Payment backfill: demo 13 non-Failed có snapshot + 1 legacy Failed null pair; test 27 non-Failed + 8 legacy Failed null pair. Pet fields/history giữ nguyên. Vì local đã có Pet Profile từ trước, thứ tự áp thực tế là init → Pet Profile → quotation, không đổi tên/nội dung migration để sắp lại. Render không được truy cập. [Evidence local migration](evidence/w1-live-final/local-migration-update.json).
+
+**Lịch sử lượt nghiệm thu đã nhận (main 1a633bc):** main đã fetch tại `1a633bc` (thêm README sau `6195f6e`), runtime/test/schema/migration không đổi từ `ba90b60`. Bốn PR đã merged theo GitHub API và ancestry; PR #4 merge vào integration rồi có trong main. W1 `a4b8582` chỉ có trên branch W1, nên phần docs còn thiếu đã được áp riêng lên worktree `handoff/chau-final-acceptance` từ main; không cherry-pick lại source hoặc ghi đè README/API/OpenAPI của Việt.
+
+**Lịch sử snapshot nghiệm thu trước lượt bổ sung:** **T18 Done:** commit/push W1, PR #4 và cross-review chức năng đã hoàn tất, PR đã merged. **T19 Partial:** integration chính thức của Việt 190/190 unit, 165/165 E2E Pass; live của Châu **9 nhóm Pass, 1 Blocked**. Không cộng các bộ test khác tác giả/source/invocation. Blocked là đăng nhập tài khoản seed bằng mật khẩu được tài liệu hóa; live trả 400 VALIDATION, chưa có credential production riêng. Owner/Backer test mới đăng nhập và hoàn tất các luồng chính thành công. SHA deployment chỉ được Việt bàn giao, chưa xác minh độc lập qua marker công khai. Giữ gate advisory/model/final group sign-off.
+
+[Evidence live/source/provenance](evidence/w1-live-final/validation.json), [ba hình live mới](evidence/w1-live-final/manifest.json). Không chạy lại T00–T17, full cross-review hoặc full regression; không sửa chức năng, truy cập DB Render trực tiếp, push main hoặc deploy. Các kết quả cũ bên dưới được giữ như lịch sử.
+
+### Kết thúc LIVE-CONFIG-01 sau reset production
+
+**Nghiệm thu sau reset credential production — 19/12/2026:** **LIVE-CONFIG-01 Closed / Pass**. Owner, Backer và both đều login 200, đọc đúng nhóm màn hình trong matrix, giữ đúng danh tính ở các context độc lập và logout thành công; sau logout Profile chuyển về login, API được bảo vệ trả 401. Việt thực hiện reset production theo xác nhận của Châu; reviewer không sửa DB. [Evidence kết thúc](evidence/w1-live-final/demo-accounts-after-reset.json), [screenshot manifest](evidence/w1-live-final/manifest.json). Các lượt Blocked/Fail cũ giữ nguyên như lịch sử.
+
+| Tài khoản | Login / vai trò / session / logout | Màn hình đọc được | Ảnh |
+|---|---|---|---|
+| owner@petcare.test | Pass | My Pets, Requests, My Favorites; đúng danh tính Owner | [Profile](evidence/w1-live-final/demo-post-reset-owner-profile.png), [logout](evidence/w1-live-final/demo-post-reset-owner-logout.png) |
+| backer@petcare.test | Pass | Jobs, Your listings; đúng Backer | [Profile](evidence/w1-live-final/demo-post-reset-recovery-backer-profile.png), [logout](evidence/w1-live-final/demo-post-reset-recovery-backer-logout.png) |
+| both@petcare.test | Pass | My Pets, Requests, Jobs, Your listings; cả hai nhóm | [Profile mobile](evidence/w1-live-final/demo-post-reset-recovery-both-profile.png), [logout mobile](evidence/w1-live-final/demo-post-reset-recovery-both-logout.png) |
+
+Owner đạt trọn matrix ở invocation A; cả ba login, session độc lập và logout/401 đạt ở A. Backer/both gặp selector trùng liên kết Profile/footer, nên chỉ hai trường hợp đó chạy lại ở B với locator trong main và đạt đầy đủ; không sửa ứng dụng, không chạy lại Owner, không gộp A/B thành một suite. Ảnh Profile mới được chụp lại riêng sau khi bỏ qua entrance animation để rõ chữ; không chạy lại matrix hoặc ảnh lịch sử. Chỉ đọc dữ liệu có sẵn, không business-data write, không reset/migrate DB từ reviewer. Phạm vi phân quyền là các màn hình/danh tính và protected-read sau logout theo matrix hiện tại; giữ nguyên kết quả ACL sâu đã nhận, không mở rộng thành kiểm chứng bảo mật mới.
+
+### Lịch sử retest credential mới Việt xác nhận — 21:47 (+07:00)
+
+Một invocation UI riêng 21:47:41–21:47:58 (+07:00), Playwright quản lý browser/context độc lập; chỉ POST login/logout được phép, còn lại GET. Cả ba bị từ chối ở login nên không có phiên để kiểm tra vai trò/session/logout. Không ghi password/token/cookie vào evidence.
+
+| Tài khoản | UI login | Vai trò/session/logout | Screenshot mới |
+|---|---|---|---|
+| owner@petcare.test | Fail, HTTP 400 | Blocked | [Owner](evidence/w1-live-final/demo-retest-owner-failure.png) |
+| backer@petcare.test | Fail, HTTP 400 | Blocked | [Backer](evidence/w1-live-final/demo-retest-backer-failure.png) |
+| both@petcare.test | Fail, HTTP 400 | Blocked | [Both/mobile](evidence/w1-live-final/demo-retest-both-failure.png) |
+
+Tái hiện: mở production login, nhập email tương ứng và đúng credential mới Việt xác nhận, nhấn Log in một lần. Expected vào đúng Profile rồi dùng nhóm chức năng phù hợp; actual vẫn ở login với “The email or password is not correct.”. Password đã xóa và che trước khi chụp; đã xem ba ảnh. Một API control Owner riêng lúc 21:48:21 cũng trả 400 VALIDATION với cùng credential, xác nhận server vẫn từ chối; không cộng control vào ba ca UI hoặc vào suite cũ. Root cause cấu hình/seed chưa xác định, Việt phụ trách; không tự sửa/reset DB/deploy. [UI evidence](evidence/w1-live-final/demo-accounts-retest.json), [API control](evidence/w1-live-final/demo-login-api-control.json).
+
+### Lịch sử lượt demo bằng credential file — 21:41 (+07:00)
+
+Một invocation riêng, 19/12/2026 21:41:48–21:42:00 (+07:00), Playwright tự quản lý Chrome/context; không dùng Chrome cá nhân. Email trong file khớp ba tài khoản, password được nhập nguyên giá trị từ file riêng; không sao chép credential vào repo/log. Chỉ thực hiện một lần login cho mỗi tài khoản, không retry cùng mật khẩu.
+
+| Tài khoản | Login thực tế | Vai trò / session / logout | Screenshot |
+|---|---|---|---|
+| owner@petcare.test | Fail — HTTP 400 | Blocked, chưa tạo được phiên | [Owner](evidence/w1-live-final/demo-owner-failure.png) |
+| backer@petcare.test | Fail — HTTP 400 | Blocked, chưa tạo được phiên | [Backer](evidence/w1-live-final/demo-backer-failure.png) |
+| both@petcare.test | Fail — HTTP 400 | Blocked, chưa tạo được phiên | [Both/mobile](evidence/w1-live-final/demo-both-failure.png) |
+
+**Tái hiện:** mở `/login?next=%2Fprofile`, nhập email và password tương ứng từ credential được phép, nhấn **Log in** một lần. **Expected:** vào đúng Profile rồi đọc được màn hình Owner/Backer hoặc cả hai, kiểm tra phiên độc lập và logout. **Actual:** vẫn ở trang login, UI báo “The email or password is not correct.”; HTTP 400 cho cả ba. Trường password đã xóa và che trước khi chụp; đã xem trực tiếp ba ảnh. Không có giao dịch hay thay đổi hồ sơ/listing/booking. Bản live được liên hệ với c7585f2 theo evidence provenance tổng hợp, runtime không đổi từ ba90b60; không có marker SHA runtime độc lập.
+
+**Kết luận tại invocation credential file (lịch sử):** **LIVE-CONFIG-01 vẫn mở — Việt phụ trách xác minh credential/auth live, phối hợp Phong nếu seed khác.** Chưa đủ căn cứ quy thành lỗi code; không tự sửa, reset password, reseed hoặc truy cập DB. Châu chỉ cần retest đúng phần login/vai trò/session/logout sau khi có credential đã xác minh. Không mở lại phát triển W1 hay các suite đã nghiệm thu. [Evidence chi tiết](evidence/w1-live-final/demo-accounts-followup.json); kết quả Blocked cũ và giải thích sai mật khẩu môi trường giữ nguyên như lịch sử, không thay invocation mới thành Pass.
+
+### Bốn lớp kết quả giữ riêng
+
+| Lớp bằng chứng | Source / người kiểm tra | Kết quả |
+|---|---|---|
+| W1 độc lập, đã nhận | runtime 4ccf4c8 / Châu | 144 unit, 101 E2E, build/typecheck/lint Pass; không chạy lại |
+| W1 functional cross-review | PR #4 head 0bb77e6, base lúc review 2dd67a3 / Nguyên | 76 unit, 11 UI/API/DB Pass theo bàn giao; không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra |
+| Cross-review sau resolve của Nguyên | 6195f6e; I-01 Closed | Build/typecheck/lint Pass; 81/81 unit W1, 41/41 unit W2, 14/14 independent, 17/17 regression trong các invocation riêng, theo bàn giao Châu xác nhận |
+| Full local của Châu, đã nhận | bf83197 | 190 unit, 165 E2E một invocation Pass; INT-TEST-01 đóng trên source đó |
+| Integration chính thức của Việt | ba90b60, README tại 1a633bc | 190 unit/13 files, 165 E2E, không skip, 12,5 phút; build/typecheck/lint Pass theo Việt. Chưa nhận raw runner artifacts, không gán thành invocation mới của Châu |
+| Live của Châu | URL Vercel, kết quả API/UI độc lập | 9 nhóm Pass, 1 Blocked; Chrome 1440/390, tài khoản/dữ liệu test mới. Không phải full E2E trên production |
+
+### Đối chiếu source và conflict
+
+GitHub API công khai xác nhận cả bốn PR merged: #1/#2/#3 vào main, #4 vào integration/stage3; main hiện chứa đủ merge commits và W1 head 0bb77e6. Main mới là 1a633bc, không còn dừng ở 6195f6e. Diff ba90b60→6195f6e chỉ README/API/OpenAPI và generator docs; tiếp đến 1a633bc chỉ README. Toàn bộ nhóm source/config/test/schema/migrations có cùng aggregate SHA-256 ở ba mốc; không mở lại full regression khi source này không đổi.
+
+So với bf83197 đã test: schemas, bookings/Decimal idempotency, jobs, checkout, photo-uploader (disabled + onBusyChange), Pet ownership, messages/support/W2 guards, expectedReview schema/submit route và các test version/rules khớp. requests.ts chỉ đổi thứ tự import; service page thay cách đọc query và vị trí preview Notice. Live L01/L03 kiểm tra đúng return context/public preview, L04/L09 kiểm tra expectedReview/ownership/lifecycle/cancel, L06–L08 kiểm tra Decimal replay/Pending/snapshot. Ba migration chính thức khớp, không sửa/trùng migration; Render đã áp migration theo Việt, agent không đọc trực tiếp bảng migration Render.
+
+### Kết quả live thực tế
+
+| ID | Phạm vi | Kết quả |
+|---|---|---|
+| L01 | Public search/detail/Back to results desktop 1440, mobile 390 | Pass; không tràn ngang, ảnh tại các trang đã chọn tải được |
+| L02 | Đăng nhập bằng tài khoản seed có sẵn | **Blocked**: Owner + documented default trả 400 VALIDATION; chưa có credential live riêng. Không kết luận lỗi auth, vì đăng ký/login Owner/Backer mới Pass |
+| L03 | Owner/Backer mới, upload ảnh/listing test riêng, own public preview | Pass; không Contact listing của chính mình |
+| L04 | Tạo Pet qua UI, date-only/sex/clinic, Summary/Edit/Submit, sai quyền | Pass; Pet persisted, Backer GET pet Owner trả 404; request Submitted |
+| L05 | Backer báo giá; Owner xem đúng người/items/version/total/currency, Book It | Pass; quotation v1, 300000.00 VND, link đúng ID/version=1 |
+| L06 | Mock payment Failed, Decimal replay cùng attemptKey, Retry Pending | Pass; 300000.0 replay cùng Payment ID; lịch sử Failed/Pending đúng v1 |
+| L07 | Revision cùng tổng tiền, stale consent và Pending khóa cả request | Pass; v1→v2 cùng 300000.00; stale 409, pay mới/cancel khi Pending 422 |
+| L08 | Owner mobile reconcile success và paid snapshot | Pass; Booking Confirmed/Request Hired, giữ v1 (2×150000), không lấy v2 (3×100000); không hủy UC16 hoặc sửa quote sau Hired |
+| L09 | Request chưa thuê riêng: expectedReview, Owner confirmation/Keep/Cancel, duplicate/post-cancel | Pass; expectedReview sai 409, Backer cancel 404, duplicate cancel và interest mới sau Cancelled 409 |
+| L10 | Xem lại Pet Profile ở 390/1440, hired Backer đọc booking snapshot | Pass; Pet fields giữ nguyên, Backer thấy v1/300000.00, listing test Paused |
+
+### Dữ liệu, provenance và hạn chế
+
+Chỉ tạo hai tài khoản acceptance mới (ID/email giả nằm trong validation), một listing, một pet, hai request và một booking test. Listing hiện Paused; booking Confirmed tương lai và request Cancelled được giữ làm lịch sử riêng để đối chiếu. Không sửa booking, pet, profile, quotation hoặc credentials seed có sẵn; không reset/seed/migrate hoặc nối trực tiếp DB Render. Persistence live được xác minh qua API có quyền và reload UI, không gọi là truy vấn DB trực tiếp. Các phiên Owner/Backer độc lập; Playwright tự quản lý Chrome.
+
+**LIVE-CONFIG-01 — Closed / Pass sau reset production:** ba tài khoản đã đạt login, màn hình vai trò, session và logout theo matrix. Lỗi 400 trước reset giữ nguyên trong lịch sử, không coi là lỗi code đã được reviewer sửa. [Evidence](evidence/w1-live-final/demo-accounts-after-reset.json).
+
+**Deployment provenance — Closed / Pass:** GitHub commit status Vercel trực tiếp ghi Deployment has completed cho c7585f2 lúc 21:07:14 +07:00; liên kết deployment và diff được lưu trong evidence mới. Việt xác nhận production alias và mốc 21:06; không gọi hai thời điểm này là một. Runtime không đổi từ ba90b60; OpenAPI production khớp c7585f2. Không nhận ảnh Deployment, không có marker SHA công khai; liên kết production alias dựa xác nhận Việt có bằng chứng trực tiếp bổ trợ, không tuyên bố đã đọc dashboard hoặc tự deploy. [Evidence](evidence/w1-live-final/deployment-provenance-followup.json).
+
+**Advisory — Accepted risk / known risk:** Việt xác nhận giữ Prisma 6 và chấp nhận rủi ro. Giữ nguyên bốn High package entries từ hai advisory trong audit lịch sử; không nâng cấp package/lockfile hoặc chạy audit mới. Cơ sở bàn giao là duy trì major version đã tích hợp/kiểm thử; đề xuất npm trước đó chuyển major Prisma, cần đánh giá tương thích riêng ngoài phiên chốt tài liệu. Đây là lý do phạm vi/tương thích được ghi trong handoff, không phải phân tích exploit mới do Việt cung cấp. Chưa chứng minh exploit path qua route W1; không suy ra advisory đã sửa, không ảnh hưởng hoặc bảo đảm an toàn. Gate quyết định advisory đã xử lý bằng risk acceptance, known risk tiếp tục do Việt/Phong theo dõi. [Quyết định và review](evidence/w1-live-final/final-review-risk-decision.json).
+
+Hai ảnh đầu chụp giữa entrance animation đã loại khỏi portable evidence; ba hình live ổn định đã xem trực quan, không chỉnh ảnh hoặc thay thiết kế. Một check phụ của harness dùng nhầm GET /api/listings/{id} (route chỉ PUT), đã sửa cách kiểm chứng sang UI /listings và xác nhận Paused; không phải lỗi ứng dụng, không lặp lại thao tác nghiệp vụ. Lượt login seed ban đầu timeout được phân loại bằng response 400/VALIDATION, không tính thành lỗi chức năng mới.
+
+**Nội dung sẵn để Châu gửi Việt (chưa gửi):** Đã retest sau reset: Owner/Backer/both đều Pass login, màn hình vai trò, session độc lập và logout; LIVE-CONFIG-01 đóng. Đã cập nhật evidence/screenshot và giữ riêng các lượt lịch sử. Provenance Closed, advisory Prisma 6 accepted known risk. W1 functional acceptance hoàn tất; T19 chỉ còn model/report/RTM và final group sign-off. Nhờ Việt review commit mới nhất của PR #5 và merge khi phù hợp. Không có sửa runtime/DB/dependencies hoặc deploy từ agent.
+
+**Kết luận hiện hành:** D-01 đồng bộ; I-01/11 conflict Resolved; INT-TEST-01 Closed. **T00–T18 Done; T19 Partial** chỉ còn đồng bộ UML/ERD/RTM/report Stage 3 (owner từng mô hình và nhóm) và final group sign-off (Châu/nhóm). **Phần triển khai, tích hợp và nghiệm thu chức năng web thuộc trách nhiệm Châu đã hoàn tất; không còn task phát triển hoặc kiểm thử web cần Châu thực hiện trong phạm vi đã thống nhất.** LIVE-CONFIG-01 và deployment provenance Closed; Prisma 6 giữ nguyên với advisory accepted known risk của Việt, tiếp tục theo dõi bởi Việt/Phong. Không cộng các invocation thành tổng test giả. Việt review delta tài liệu và merge PR #5 khi phù hợp; agent không merge/deploy.
+
+---
+
+## I-01 — Bàn giao conflict và đối chiếu remote
+
+**Lịch sử đối chiếu trước bàn giao chính thức; trạng thái hiện hành ở phần nghiệm thu cuối phía trên.**
+
+**Cập nhật 19/12/2026:** Châu cung cấp functional cross-review W1 của Nguyên trên [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4), head `0bb77e6`, base lúc review `2dd67a3`: **76/76 unit, 11/11 UI/API/DB độc lập Pass**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer được bàn giao, không phải suite chạy lại bởi agent hoặc integration acceptance.
+
+Thông tin I-01 bàn giao nêu 11 file conflict do Việt xử lý. Fetch đọc mới nhất thấy `origin/integration/stage3` và `origin/main` ở **`6195f6e84380db69c5bde1183ebf95277d213da0`**, chứa merge **`a529416`** (parents `2dd67a3`, `0bb77e6`), fixture fix `ba90b60`, rồi API/OpenAPI docs `6195f6e`. PR #4 head qua Git ref vẫn `0bb77e6`. `git show --remerge-diff a529416` xác định đúng 11 file bên dưới. Quan sát ancestry không xác nhận PR đã merge/approve trên GitHub hoặc Việt đã bàn giao source cuối. Agent không tạo merge, resolve hoặc push source nào vào integration/main.
+
+Đối chiếu source remote `6195f6e` với local **`bf83197` đã Pass 165/165** (giữ nguyên worktree/checkpoint):
+
+| File conflict | Kết quả đối chiếu và điểm phải giữ |
+|---|---|
+| `docs/API.md` | Remote bổ sung lỗi 400/404/409/422 và rule payment đã chốt; giữ expectedVersion/amount, snapshot cũ, request-wide Pending/reconcile. Không lấy prose cũ ghi đè contract mới |
+| `docs/W3.md` | Khớp local; giữ phạm vi và bàn giao W3 |
+| `src/app/requests/[id]/page.tsx` | Khớp local: dùng Owner quotation component của W1; bỏ QuoteCard cũ trùng, giữ đúng request/Backer/version và trạng thái action |
+| `src/app/services/[id]/page.tsx` | Remote đọc query một lần qua readQuery và đưa preview Notice lên trước Back to results. Giữ returnTo đã kiểm tra, Listed-only Contact, public preview không Save/Contact listing của chính mình |
+| `src/backend/schemas.ts` | Khớp local: giữ Decimal input string/number tối đa hai decimals của base, expectedVersion; đồng thời strict Pet/photo, partial draft và expectedReview của W1 |
+| `src/backend/services/bookings.ts` | Khớp local và base `2dd67a3`: giữ `Prisma.Decimal.equals` ở initial/reused attempt, W2 participant ACL/paid/state guards, snapshot quotation/version/items/amount/currency và idempotency; không thay bằng so chuỗi `toFixed(2)` |
+| `src/backend/services/jobs.ts` | Khớp local: giữ matching/policy của W3, current-version items và revision chỉ trước Hired; W1 cancellation/visibility không bị bỏ |
+| `src/backend/services/requests.ts` | Chỉ đổi thứ tự import. Giữ expectedReview dưới request lock, partial-date merge, Listed-only target lock, ownership, lifecycle, Pending/Succeeded cancellation guards và history |
+| `src/frontend/components/photo-uploader.tsx` | Khớp local: giữ cả `disabled` của W1 và `onBusyChange` của W2; không ghi đè mất một prop |
+| `tests/e2e/quotation-versions.spec.ts` | Khớp local sau `ba90b60`: fixture có ảnh Owner-owned, giữ same-total revision/Pending/snapshot/retry assertions và các ca W3 |
+| `tests/e2e/rules.spec.ts` | Khớp local: giữ Failed cho phép revision và stale consent 409; không bỏ assertion để ghép Pass |
+
+So toàn bộ `src`, `tests`, `prisma`, package/lockfile và Playwright config: chỉ khác **hai file source** là service page và thứ tự import requests nêu trên; test/schema/migrations/dependencies không đổi. Checkout, messages/support, completion/closure/paid cancellation và payment engine khớp local. Không tạo schema/migration hoặc sửa module thành viên khác.
+
+**Gate tiếp theo thuộc Việt/Châu:** chốt commit resolve chính thức và xác nhận kết quả integration gắn đúng commit. Với diff hiện quan sát, ưu tiên kiểm tra public preview (own listing không Save/Contact) và Back to results giữ query/context; nếu source cuối có thêm delta thì mở rộng kiểm tra đúng phần ảnh hưởng và regression cần thiết. Không chạy lại T00–T17/full cross-review vì D-01, không gán 165/165 của `bf83197` cho `6195f6e`, không tự đánh I-01/integration acceptance Done. Không có lượt test mới, ảnh/RTM hoặc DB thao tác nào trong cập nhật tài liệu này.
+
+**Nội dung sẵn để Châu gửi Việt (chưa gửi):** Đã retest sau reset: Owner/Backer/both đều Pass login, màn hình vai trò, session độc lập và logout; LIVE-CONFIG-01 đóng. Đã cập nhật evidence/screenshot và giữ riêng các lượt lịch sử. Provenance Closed, advisory Prisma 6 accepted known risk. W1 functional acceptance hoàn tất; T19 chỉ còn model/report/RTM và final group sign-off. Nhờ Việt review commit mới nhất của PR #5 và merge khi phù hợp. Không có sửa runtime/DB/dependencies hoặc deploy từ agent.
+
+## Kiểm chứng local đã nghiệm thu — 19/12/2026
 
 | Source đã fetch/xác minh | Commit và kết luận ancestry |
 |---|---|
@@ -28,7 +170,7 @@ DB mới sạch `petbacker_stage3_final_test`, local 55432; prepare-db chỉ mig
 
 **Migration/DB protection:** DB sạch áp dụng đúng init → `20261218000000_quotation_versions` → `20261218010000_pet_profile`, cả ba source giữ nguyên. DB demo và test gốc đều 28 bảng có digest/count trước–sau khớp; `.env` và hai file untracked ban đầu giữ nguyên. Không reset DB demo. Lần khởi động đầu phát hiện PostgreSQL local đã dừng, khởi động lại cluster có sẵn; chưa test nào chạy trước đó. Không đổi ứng dụng hoặc dependency để khắc phục.
 
-**Kết luận hiện tại:** đề xuất **Approve PR #1 `1d294b3`**; local full regression đã xanh. Remote `integration/stage3` vẫn chưa có W1 nên chưa được gán Pass từ lượt local này. Việt cần nhận/review PR W1 và tái hiện merge resolutions theo báo cáo trước khi chốt nhánh nhóm; Nguyên cross-review W1, Việt/Phong đánh giá advisory, Châu/nhóm giữ các gate model/reviewer/live. T19 vẫn Partial cho các gate đó. Không tạo GitHub review, merge remote hoặc deploy.
+**Kết luận tại lượt kiểm chứng local (lịch sử):** đề xuất **Approve PR #1 `1d294b3`**; local full regression đã xanh. Remote `integration/stage3` vẫn chưa có W1 nên chưa được gán Pass từ lượt local này. Việt cần nhận/review PR W1 và tái hiện merge resolutions theo báo cáo trước khi chốt nhánh nhóm; Nguyên cross-review W1, Việt/Phong đánh giá advisory, Châu/nhóm giữ các gate model/reviewer/live. T19 vẫn Partial cho các gate đó. Không tạo GitHub review, merge remote hoặc deploy.
 
 Phần bên dưới là **lịch sử bản ghép `311409d`**, gồm 147/153 và Request changes tại thời điểm cũ; kết luận hiện hành ở mục cập nhật này.
 
@@ -91,7 +233,7 @@ Evidence portable: [validation](evidence/w1-w4-integration/validation.json), [oc
 
 Hai ảnh đã xem trực tiếp và có [caption/hash](evidence/w1-w4-integration/manifest.json): [care + paid v1](evidence/w1-w4-integration/combined-care-snapshot.png), [public review](evidence/w1-w4-integration/combined-public-review.png). [Lifecycle DB](evidence/w1-w4-integration/combined-lifecycle.json), [capacity race](evidence/w1-w4-integration/capacity-race.json), [reset outcome không token](evidence/w1-w4-integration/reset-outcome.json). Harness/config chạy thật lưu `.txt` cùng evidence để reviewer đối chiếu; không nhập thành test W1.
 
-### INT-TEST-01 — Medium — Fixture W2 làm bão hòa capacity trong suite gộp
+### INT-TEST-01 — Medium — Lịch sử lỗi fixture tại 311409d; đã đóng ở bản tích hợp bàn giao
 
 - **Owner xử lý:** Nguyên (fixtures N2/N3) và Việt (integration runner/isolation); phối hợp Phong xác nhận matching. Chưa có bằng chứng lỗi capacity engine của Phong hoặc mất tiến độ W1.
 - **Vị trí:** [`n2.spec.ts:16`](https://github.com/Vitchann/PetBacker-academic-clone/blob/a4cf878a6108755744b6bc4d16855d99d2079a79/tests/e2e/n2.spec.ts#L16), [`n3.spec.ts:17`](https://github.com/Vitchann/PetBacker-academic-clone/blob/a4cf878a6108755744b6bc4d16855d99d2079a79/tests/e2e/n3.spec.ts#L17): helper `fixture()` ghi trực tiếp booking Confirmed dùng chung listing seed, thiếu cleanup cho từng fixture; afterAll ở dòng 68/69 chỉ disconnect DB. `tests/e2e/prepare-db.ts:15` chỉ dọn một lần trước toàn invocation. `jobs.ts::listingMatches/usableListings` và `matching.ts::fitsCapacity` là nơi từ chối đúng điều kiện sau khi dữ liệu tích lũy.
@@ -147,7 +289,7 @@ UC28 và UC34–40 không giao code. UC07 local reset không chứng minh delive
 
 Harness reviewer ngoài source chạy lại CR01–06 trên bản ghép và bổ sung INT07–09. INT07 giữ v1/300000 VND khi v2 đổi items nhưng cùng tổng, Pending chặn payment/cancel, reconcile success rồi text/photo care → complete → review → public listing; kiểm tra DB/ACL/review unique. INT08 chỉ thay mật khẩu của account fixture mới trong DB disposable, không thay tài khoản/credentials demo hoặc config; token chỉ đọc từ server log private, không đưa vào evidence tracked. INT09 dùng hai Owner khác nhau, mỗi người hai pet với listing capacity hai: chỉ một thanh toán/booking Confirmed/Hired. Đây là kiểm chứng bổ sung, không sửa module W4/W3/W2.
 
-## Giới hạn nghiệm thu
+## Giới hạn nghiệm thu bản local — lịch sử
 
 Kết quả local không thay cross-review theo phân công, model/UML/ERD sign-off, review bảo mật dependency, công bố PR hoặc deploy/live acceptance. **T19 còn Partial** cho các gate đó, kể cả khi mọi kiểm tra tích hợp local đạt. Không tự sửa lỗi nghiệp vụ module của thành viên khác; nếu phát hiện phải ghi owner/bằng chứng và dừng phần phụ thuộc.
 

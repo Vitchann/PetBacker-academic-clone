@@ -1,0 +1,25 @@
+{
+  "id": "L11",
+  "title": "Read hired booking in an independent Backer browser session",
+  "startedAt": "2026-12-19T14:00:55.435Z",
+  "url": "https://petbacker-academic-clone.vercel.app",
+  "bookingId": "94289fe4-4dd5-41ca-957e-6779669c1040",
+  "reuses": "Existing isolated live acceptance booking; no quote/payment/request actions repeated",
+  "mutations": "Login session only, no business-data writes",
+  "status": "Pass",
+  "actual": {
+    "http": 200,
+    "heading": "Pet Boarding booking",
+    "participant": "Backer sees correct Owner",
+    "uiMilestone": "Scheduled",
+    "persistedStatus": "Confirmed",
+    "quotationVersion": 1,
+    "amount": "300000.00",
+    "currency": "VND",
+    "dimensions": {
+      "width": 1440,
+      "scroll": 1440
+    }
+  },
+  "endedAt": "2026-12-19T14:01:01.877Z"
+}

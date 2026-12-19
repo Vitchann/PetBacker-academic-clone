@@ -1,6 +1,8 @@
 # W1 — Clean clone, migration and test runbook
 
-Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Chưa push branch local; cho tới khi Châu cho phép push/tạo PR, clone remote không tự có các commit W1 chưa công bố. Chỉ dùng checkout/commit chính xác được bàn giao, không dùng main cũ để tái lập kết quả W1.
+Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã merged; snapshot được review có head `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
+
+**Trạng thái hiện hành:** W1 đã push/PR #4 merged; D-01, I-01/11 conflict và INT-TEST-01 đã xử lý. T00–T18 Done; T19 Partial chỉ còn model/report/RTM và final group sign-off. Sau reset production do Việt xác nhận, cả ba demo account đã đạt login/vai trò/session/logout; LIVE-CONFIG-01 Closed. Provenance Closed; Prisma 6/advisory accepted known risk giữ nguyên. Không chạy lại clean clone hoặc suite đã nhận. Xem handoff/evidence mới.
 
 ## 1. Chuẩn bị
 
@@ -12,16 +14,19 @@
 
 ## 2. Lấy source đúng phiên bản
 
-Sau khi branch đã được Châu cho phép công bố:
+Source tích hợp cuối đã ở main; khi cần tái lập đúng bản bàn giao, clone riêng và pin commit đã đối chiếu:
 
 ```powershell
-git clone --branch web/chau-owner https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-W1
-Set-Location PetBacker-W1
+git clone --branch main https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-Stage3
+Set-Location PetBacker-Stage3
+git switch --detach c7585f2
 git status --short --branch
 git log -1 --oneline
 ```
 
-Khi còn offline/local-only, có thể clone từ repo local đã nhận, checkout commit local được ghi trong handoff. Đó là cách xác minh cài mới của đợt này; không phải tuyên bố branch đã ở origin. File `.env`, backup, session và trace không được clone kèm.
+Chỉ checkout `0bb77e6` khi cần snapshot functional review W1 lịch sử; đó không phải source integration cuối. Commit tài liệu W1 sau đó không thay runtime. Bằng chứng clean clone tại mục 7 là lượt lịch sử clone từ local ở `4ccf4c8`, giữ nguyên kết quả và nguồn đã đo. Không chạy lại clean clone/T00–T17 chỉ vì cập nhật tài liệu. File `.env`, backup, session và trace không được clone kèm.
+
+Lịch sử D-01 trước bàn giao chính thức: integration acceptance được ghi riêng trong [báo cáo integration, mục I-01](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote). Không gán kết quả local `bf83197` cho source resolve chính thức. Fetch mới thấy remote `6195f6e` chứa merge W1 `a529416`; đây là quan sát Git, không xác nhận thay Việt về trạng thái PR/approval hoặc nghiệm thu source cuối.
 
 ## 3. Cấu hình riêng, không ghi credentials vào tài liệu
 
@@ -37,7 +42,19 @@ Copy `.env.example` thành `.env` **chỉ trong clone mới** hoặc cấp envir
 
 `.env.example` có sample demo mặc định được kế thừa, không phải private deployment secret; audit đã phân loại riêng. Người vận hành kiểm tra cấu hình môi trường của mình; agent không đổi credentials/security config của repo hoặc demo.
 
-## 4. Install, migrate và seed DB trống
+## 4. Kiểm tra migration trước, phân biệt DB đang có dữ liệu và DB trống
+
+Với **DB local đã dùng trong W1**, không chạy nguyên block cài mới/seed bên dưới. Sau khi dependency đúng lockfile đã có, kiểm tra status bằng CLI cục bộ (không tải Prisma mới):
+
+```powershell
+& .\node_modules\.bin\prisma.cmd migrate status
+```
+
+Nếu đã Applied đủ thì dừng, không cần `npm run db:migrate`. Chỉ khi còn migration thiếu: backup custom ngoài repo, kiểm tra TOC/SHA-256, kiểm tra đúng DB/host rồi dùng `npm.cmd run db:migrate` (migrate deploy chỉ áp phần còn thiếu). Không chạy lại SQL của migration đã Applied, đổi migration đã bàn giao, `db:reset`, `migrate reset` hoặc `db:seed` trên DB demo có dữ liệu. Tên migration tăng dần là thứ tự cài mới; DB legacy đã có Pet Profile có thể nhận quotation sau đó, giữ nguyên lịch sử applied.
+
+**Trạng thái local đã xác minh ở lượt bổ sung:** `petbacker` và `petbacker_test` ban đầu thiếu quotation_versions, còn init/Pet Profile đã Applied. Sau backup, chỉ áp `20261218000000_quotation_versions`; hiện đủ ba migration, checksum khớp, 27 bảng mỗi DB giữ nguyên dữ liệu cột cũ. Không reset/reseed hoặc thao tác Render. [Evidence trước/sau và metadata backup](evidence/w1-live-final/local-migration-update.json). Không chạy migrate lại chỉ vì đọc runbook này.
+
+### Chỉ dành cho clone và DB mới trống
 
 Windows PowerShell dùng `.cmd` để tránh execution-policy của npm.ps1:
 
@@ -51,7 +68,7 @@ npm.cmd run lint
 npm.cmd test
 ```
 
-Seed chỉ chạy với DB local/test riêng được xác nhận là mới hoặc disposable. Bộ migrations: `20261216000000_init` → `20261218000000_quotation_versions` → `20261218010000_pet_profile`. Không đổi tên/nội dung để “sắp lại”, không tạo migration trùng. Có thể chạy `npx.cmd prisma migrate status` để kiểm tra applied list; không dùng migrate reset trên demo/DB dùng chung.
+Seed chỉ chạy với DB local/test riêng được xác nhận là mới hoặc disposable. Bộ migrations: `20261216000000_init` → `20261218000000_quotation_versions` → `20261218010000_pet_profile`. Không đổi tên/nội dung để “sắp lại”, không tạo migration trùng. Dùng CLI Prisma đã cài theo lockfile để kiểm tra applied list như hướng dẫn trên; không dùng migrate reset trên demo/DB dùng chung.
 
 Với DB đã có dữ liệu: dừng process ghi liên quan, dùng pg_dump custom qua connection profile riêng, giữ backup **ngoài repo**, kiểm tra `pg_restore --list`, phục hồi vào DB trống khác rồi thử deploy migration. Đợt này đã thử trên bản sao có Pet Profile applied trước quotation; deploy chỉ áp migration thiếu, giữ 27 bảng dữ liệu cũ. Không seed lại bản sao cần đối chiếu lịch sử; không ghi đè DB cần giữ. Rollback an toàn bằng restore sang một DB trống khác và xác minh trước chuyển ứng dụng, không sửa migration đã áp dụng.
 
@@ -81,4 +98,4 @@ Hoặc `npm.cmd run dev` khi cần phát triển, với DATABASE_URL riêng đã
 
 **Pass** tại `C:/Users/Windows/Documents/PetBacker-W1-clean-verify`, checkout code `4ccf4c8`, clone local không hardlink, không có node_modules/.next/.env ban đầu. DB mới `petbacker_w1_clean_clone_test`, env chỉ cấp cho child process. `npm ci`, migration, seed, build/typecheck/lint và 144 unit đều exit 0; ba migration đủ; 177 file runtime khớp; git status sạch, không tạo .env. Seed 9 user/11 listing/13 booking/14 payment. Home/API listings 200, bốn HCMC Pet Boarding, protected requests không có session trả 401. [Evidence](evidence/w1-final/clean-clone-validation.json). Không cộng thêm 101 E2E cho clean clone vì không chạy invocation E2E ở clone này.
 
-Npm install thành công nhưng audit trả **4 High package entries từ hai advisory** qua Prisma/config/deepmerge-ts/effect; xem handoff và [dependency audit](evidence/w1-final/dependency-audit.json). Chưa xác minh exploit path của app; không gọi đây là security acceptance. Không chạy audit fix/force upgrade hoặc approve install scripts. Việt/Phong đánh giá dependency trước chốt deployment; agent giữ package/lockfile/security config nguyên trạng.
+Npm install thành công nhưng audit trả **4 High package entries từ hai advisory** qua Prisma/config/deepmerge-ts/effect; xem handoff và [dependency audit](evidence/w1-final/dependency-audit.json). Chưa xác minh exploit path của app; không gọi đây là security acceptance. Không chạy audit fix/force upgrade hoặc approve install scripts. Việt đã xác nhận giữ Prisma 6 và chấp nhận risk; known risk giữ nguyên, chưa chứng minh exploit path của app. Quyết định nhằm giữ baseline tương thích đã nghiệm thu và tránh major upgrade ngoài phạm vi. Việt/Phong theo dõi risk; agent giữ package/lockfile/security config nguyên trạng. Xem quyết định mới trong handoff.

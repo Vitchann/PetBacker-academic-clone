@@ -1,0 +1,401 @@
+{
+  "baseline": "1a633bc",
+  "action": {
+    "startedAt": "2026-12-19T13:59:11.888Z",
+    "baseline": "1a633bc",
+    "command": "prisma migrate deploy, schema from new main worktree, child process local DATABASE_URL only",
+    "scope": "Two original loopback local DBs only, no reset/seed or Render operations",
+    "databases": [
+      {
+        "database": "petbacker",
+        "appliedBefore": [
+          "20261216000000_init",
+          "20261218010000_pet_profile"
+        ],
+        "pendingBefore": [
+          "20261218000000_quotation_versions"
+        ],
+        "backup": {
+          "file": "petbacker-2026-12-19T13-58-30-040Z.dump",
+          "privateDirectory": ".local/w1-live-final/local-migration-backups (not tracked)",
+          "sha256": "d016f39449bb987582478c5b982a480758383663d7296b05d56b34f3d5d8b7c0",
+          "bytes": 80159,
+          "tocVerified": true,
+          "reusedExistingVerifiedBackup": true
+        },
+        "oldDomainTables": 27,
+        "oldRowsPreserved": true,
+        "rows": [
+          {
+            "table": "AuthCredential",
+            "count": 9,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "BackerProfile",
+            "count": 6,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Booking",
+            "count": 13,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "CareUpdate",
+            "count": 2,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Conversation",
+            "count": 15,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Favorite",
+            "count": 2,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "InstantAvailability",
+            "count": 0,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "InstantBookingSetting",
+            "count": 0,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "JobDecline",
+            "count": 0,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingCarePolicy",
+            "count": 11,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingMedia",
+            "count": 47,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingPetPolicy",
+            "count": 31,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingRate",
+            "count": 17,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "MediaObject",
+            "count": 0,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Message",
+            "count": 6,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Payment",
+            "count": 14,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Pet",
+            "count": 7,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "PetMedia",
+            "count": 7,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Quotation",
+            "count": 15,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "QuotationItem",
+            "count": 17,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "RequestPet",
+            "count": 22,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Review",
+            "count": 9,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceCategory",
+            "count": 6,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceListing",
+            "count": 11,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceRequest",
+            "count": 21,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "SupportEnquiry",
+            "count": 1,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "User",
+            "count": 9,
+            "originalColumnDigestUnchanged": true
+          }
+        ],
+        "appliedAfter": [
+          "20261216000000_init",
+          "20261218010000_pet_profile",
+          "20261218000000_quotation_versions"
+        ],
+        "paymentBackfill": {
+          "payments": 14,
+          "snapshotted_nonfailed": 13,
+          "legacy_failed_null_pair": 1
+        }
+      },
+      {
+        "database": "petbacker_test",
+        "appliedBefore": [
+          "20261216000000_init",
+          "20261218010000_pet_profile"
+        ],
+        "pendingBefore": [
+          "20261218000000_quotation_versions"
+        ],
+        "backup": {
+          "file": "petbacker_test-2026-12-19T13-59-11-887Z.dump",
+          "privateDirectory": ".local/w1-live-final/local-migration-backups (not tracked)",
+          "sha256": "5c101e31368253fde8d13869a4744339cf15070e814e5a8903062ea78cd44af5",
+          "bytes": 7120757,
+          "tocVerified": true,
+          "reusedExistingVerifiedBackup": false
+        },
+        "oldDomainTables": 27,
+        "oldRowsPreserved": true,
+        "rows": [
+          {
+            "table": "AuthCredential",
+            "count": 81,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "BackerProfile",
+            "count": 21,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Booking",
+            "count": 78,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "CareUpdate",
+            "count": 5,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Conversation",
+            "count": 39,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Favorite",
+            "count": 4,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "InstantAvailability",
+            "count": 0,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "InstantBookingSetting",
+            "count": 1,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "JobDecline",
+            "count": 1,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingCarePolicy",
+            "count": 104,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingMedia",
+            "count": 93,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingPetPolicy",
+            "count": 217,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ListingRate",
+            "count": 202,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "MediaObject",
+            "count": 99,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Message",
+            "count": 12,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Payment",
+            "count": 35,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Pet",
+            "count": 95,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "PetMedia",
+            "count": 93,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Quotation",
+            "count": 86,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "QuotationItem",
+            "count": 37,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "RequestPet",
+            "count": 81,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "Review",
+            "count": 66,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceCategory",
+            "count": 6,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceListing",
+            "count": 104,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "ServiceRequest",
+            "count": 132,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "SupportEnquiry",
+            "count": 3,
+            "originalColumnDigestUnchanged": true
+          },
+          {
+            "table": "User",
+            "count": 94,
+            "originalColumnDigestUnchanged": true
+          }
+        ],
+        "appliedAfter": [
+          "20261216000000_init",
+          "20261218010000_pet_profile",
+          "20261218000000_quotation_versions"
+        ],
+        "paymentBackfill": {
+          "payments": 35,
+          "snapshotted_nonfailed": 27,
+          "legacy_failed_null_pair": 8
+        }
+      }
+    ],
+    "toolingRecovery": "Initial invocation stopped before DB work because the separate worktree has no node_modules. Reused the existing Prisma installation and identical config from root with explicit main schema; no dependency changes.",
+    "endedAt": "2026-12-19T13:59:18.029Z",
+    "status": "Pass"
+  },
+  "afterInspection": {
+    "checkedAt": "2026-12-19T14:00:21.574Z",
+    "baseline": "1a633bc",
+    "mode": "Read-only inspection, no migrate/reset/seed/backup needed",
+    "databases": [
+      {
+        "database": "petbacker",
+        "migrations": [
+          {
+            "name": "20261216000000_init",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          },
+          {
+            "name": "20261218000000_quotation_versions",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          },
+          {
+            "name": "20261218010000_pet_profile",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          }
+        ],
+        "missing": [],
+        "failedActive": 0
+      },
+      {
+        "database": "petbacker_test",
+        "migrations": [
+          {
+            "name": "20261216000000_init",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          },
+          {
+            "name": "20261218000000_quotation_versions",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          },
+          {
+            "name": "20261218010000_pet_profile",
+            "status": "Applied",
+            "checksumMatchesLocalFile": true
+          }
+        ],
+        "missing": [],
+        "failedActive": 0
+      }
+    ],
+    "action": "No migration command required; both quotation_versions and pet_profile already applied."
+  },
+  "scopeNote": "Only missing official quotation migration was deployed to two loopback local DBs after verified custom backups. Pet Profile not rerun. No reset/reseed or Render DB access. Prior W1 upgrade-copy evidence remains unchanged."
+}
