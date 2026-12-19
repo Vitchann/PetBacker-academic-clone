@@ -22,7 +22,6 @@
   <a href="docs/report.pdf.pdf">Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin)</a> ·
   <a href="docs/API.md">Tài liệu API</a> ·
   <a href="https://petbacker-academic-clone.vercel.app/api-docs">Swagger (bản đang chạy)</a> ·
-  <a href="docs/TAI_LIEU_DA_REVIEW.md">Tài liệu đã review</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
   <a href="#kịch-bản-demo-chính-khoảng-10-thao-tác-lớn">Kịch bản demo</a>
 </p>
@@ -66,7 +65,7 @@ Một tài khoản có thể vừa là Pet Owner vừa là Backer, đúng theo b
 
 ### Phạm vi
 
-Đã triển khai, đầy đủ hoặc một phần, **32 trong 33 use case** của Visitor, Pet Owner và Backer (UC-01 đến UC-33). Một số use case chỉ làm một phần, xem [mục 5](#5-cần-cải-thiện-và-làm-rõ-để-phát-triển-tiếp). Đây là mức triển khai, **không phải kết quả nghiệm thu**: từng use case được nghiệm thu riêng theo bảng RTM và bảng test web của nhóm.
+Đã triển khai, đầy đủ hoặc một phần, **32 trong 33 use case** của Visitor, Pet Owner và Backer (UC-01 đến UC-33). Một số use case chỉ làm một phần, xem [mục 5](#5-cần-cải-thiện-và-làm-rõ-để-phát-triển-tiếp). Đây là mức triển khai, **không phải kết quả nghiệm thu** từng use case.
 
 | Không làm | Lý do |
 |---|---|
@@ -127,7 +126,7 @@ Mật khẩu chung là giá trị `DEMO_PASSWORD` trong file `.env` (mặc đị
 | Mục | Giá trị |
 |---|---|
 | Bản demo | https://petbacker-academic-clone.vercel.app (Vercel). Trang Swagger: `/api-docs` |
-| Phiên bản | Nhánh `main`, commit `6195f6e` ngày 19/12/2026. Mã ứng dụng ở `ba90b60` (đã ghép W1, W2, W3, W4); các commit sau đó chỉ đổi tài liệu. Vercel tự deploy từ `main` |
+| Phiên bản | Nhánh `main`. Mã ứng dụng đã kiểm tra ở commit `ba90b60` (19/12/2026), các commit sau đó chỉ đổi tài liệu. Vercel tự deploy từ `main` |
 | Cơ sở dữ liệu | PostgreSQL của Render (Singapore), gói miễn phí, hết hạn khoảng giữa 01/2027. Đã áp đủ 3 migration ngày 19/12/2026 |
 | Migration, theo thứ tự | `20261216000000_init`, `20261218000000_quotation_versions`, `20261218010000_pet_profile` |
 
@@ -256,7 +255,7 @@ Phần này ghi lại những chỗ báo cáo không nói, nói khác nhau, ho�
 | UC-33 cho Backer đánh giá chủ nuôi, nhưng Bảng 3.6-6 nói đánh giá này nằm ngoài mô hình lưu trữ | Không làm phần đánh giá chủ nuôi |
 | STD-02 vẽ "Report issue" dẫn thẳng đến Cancelled, trong khi BR-07 yêu cầu báo tranh chấp trước rồi mới hủy | Báo tranh chấp **không** đổi trạng thái booking; hủy là thao tác riêng sau đó |
 | UC-24 nói đóng bài đăng sẽ xóa vĩnh viễn, R-08 yêu cầu giữ lịch sử giao dịch | Bài đăng biến mất khỏi trang công khai, lịch sử vẫn còn |
-| BR-05 cho sửa báo giá trước khi thuê, mục 3.6 nói các dòng báo giá cố định khi booking đã tham chiếu | Theo W5, Backer được sửa đến khi Hired nếu request còn hiệu lực. Mỗi lần trả giữ phiên bản báo giá, số tiền và tiền tệ đã xác nhận. Xem [hướng dẫn nâng cấp W3](docs/W3.md). |
+| BR-05 cho sửa báo giá trước khi thuê, mục 3.6 nói các dòng báo giá cố định khi booking đã tham chiếu | Backer được sửa báo giá đến khi request chuyển *Hired*. Mỗi lần thanh toán giữ phiên bản báo giá, số tiền và tiền tệ đã xác nhận. Xem phần thanh toán trong [docs/API.md](docs/API.md). |
 | Danh mục hình đánh số 3.2-1 đến 3.2-3, nội dung có 3.2-1 đến 3.2-7 | README dùng số trong nội dung |
 | Đoạn kết Bảng 4.1 nói 11 tác vụ đã xác minh, bảng chỉ có 9 dòng Passed và 4 dòng Not executed | Dùng số liệu trong bảng |
 
@@ -295,7 +294,7 @@ src/
   frontend/           component giao diện và hàm gọi API
   shared/             luật nghiệp vụ dùng chung, không phụ thuộc framework
 tests/unit, tests/e2e
-docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin), API, tài liệu đã review, hình ảnh
+docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin), API, hình ảnh
 ```
 
 ### Các trang
@@ -390,7 +389,7 @@ Test E2E dùng database riêng có tên kết thúc bằng `_test`, tự xóa v�
 
 E2E chạy bản build bằng `next start`, nên phải chạy `npm run build` lại sau mỗi lần đổi code, nếu không test sẽ chạy trên bản cũ. Trên Windows, tắt `npm run dev` trước khi build. Một lượt chạy đầy đủ mất khoảng 12 phút (một luồng, tuần tự).
 
-### Kết quả gần nhất (19/12/2026, bản gộp W1–W4, commit `ba90b60`)
+### Kết quả gần nhất (19/12/2026, commit `ba90b60`)
 
 Chạy trên máy cá nhân (Windows, PostgreSQL local, Chrome), E2E với database `_test` riêng. Các commit sau `ba90b60` chỉ đổi tài liệu và `public/openapi.json`, không đổi mã ứng dụng.
 
@@ -401,8 +400,6 @@ Chạy trên máy cá nhân (Windows, PostgreSQL local, Chrome), E2E với datab
 | Unit test | 190/190 đạt (13 file) | State machine, chính sách booking, ghép việc, sức chứa, tiền, ngày, dữ liệu vào, tóm tắt và nháp request |
 | E2E, một lượt chạy đầy đủ | 165/165 đạt, không bỏ qua, không chạy lại | Chạy tuần tự 12,5 phút, ba cỡ màn hình 1440, 768 và 390 px |
 
-Lần chạy đầu trên bản gộp có 1 ca lỗi (`BR-03` trong `quotation-versions.spec.ts`): test tạo thú cưng không có ảnh, trong khi W1 bắt buộc có ảnh. Đã sửa dữ liệu test (tải ảnh lên trước khi tạo pet), không nới lỏng kiểm tra nào, rồi chạy lại toàn bộ. Nguyên chạy độc lập bản gộp trước khi có W1 (`2dd67a3`) cho kết quả 88/88; Châu chạy bản ghép của mình cho kết quả 190 unit và 165 E2E.
-
 ### Đã test những gì
 
 | Nhóm file trong `tests/e2e` | Nội dung |
@@ -410,15 +407,11 @@ Lần chạy đầu trên bản gộp có 1 ca lỗi (`BR-03` trong `quotation-v
 | `flow`, `contact`, `accounts` | Trọn luồng từ tìm dịch vụ đến đánh giá với hai tài khoản ở 3 cỡ màn hình; Contact Now giữ đúng listing qua đăng nhập; chuyển hướng khi chưa đăng nhập rồi quay lại đúng trang; tài khoản hai vai trò dùng được cả hai nhóm màn hình |
 | `rules`, `workflows` | Quyền truy cập, chuyển trạng thái sai bị từ chối, bấm thanh toán hai lần chỉ tính một, không vượt sức chứa, hủy yêu cầu và hủy booking từng nhánh, tranh chấp rồi hủy rồi xin hoàn tiền, quản lý bài đăng, mật khẩu |
 | `quotation-versions`, `owner-quotation*`, `w4` | Phiên bản báo giá, `expectedVersion` và `expectedAmount`, thanh toán lỗi rồi thử lại, kết quả chờ rồi đối soát, gửi lặp kết quả, một booking mỗi request, hai người đặt chỗ cuối chỉ một người thành công, chặn hủy request khi còn lượt chờ |
-| `request-*`, `service-search`, `home-discovery`, `discovery-*`, `public-listings`, `favorites`, `pet-*` | W1: tìm kiếm và giữ bộ lọc, nháp tự lưu, Summary và Edit, gửi đích và gửi chung, hồ sơ pet, yêu thích |
-| `n1`, `n2`, `n3` | W2: tin nhắn, cập nhật chăm sóc có ảnh, hoàn tất, đóng booking và đánh giá, hủy booking, hỗ trợ và hoàn tiền (chỉ tiếp nhận) |
+| `request-*`, `service-search`, `home-discovery`, `discovery-*`, `public-listings`, `favorites`, `pet-*` | Tìm kiếm và giữ bộ lọc, nháp tự lưu, Summary và Edit, gửi đích và gửi chung, hồ sơ pet, yêu thích |
+| `n1`, `n2`, `n3` | Tin nhắn, cập nhật chăm sóc có ảnh, hoàn tất, đóng booking và đánh giá, hủy booking, hỗ trợ và hoàn tiền (chỉ tiếp nhận) |
 | `layout` | Mọi màn hình ở 360, 390, 768 và 1440 px: không tràn ngang, không lỗi trình duyệt |
 
 Test token đặt lại mật khẩu hết hạn và dùng lại nằm trong `tests/e2e/w4.spec.ts`.
-
-### Kiểm tra bản Vercel (19/12/2026, sau khi gộp)
-
-Đã kiểm tra bằng tay sau khi áp migration lên Render và deploy: trang chủ, tìm kiếm, chi tiết listing, `/api-docs`; đăng nhập `owner@petcare.test` rồi mở Profile, My Pets, Requests, so sánh báo giá (có nhãn phiên bản) và trang Book service and pay. Chưa bấm thanh toán trên bản Vercel, chưa thử vai Backer và màn hình hẹp trên bản Vercel.
 
 ### Đối chiếu Bảng 4.1 của báo cáo
 
@@ -439,7 +432,7 @@ Cột "Khảo sát" là kết quả trên PetBacker thật. Cột "Prototype" l�
 - Nút chia sẻ và xin giới thiệu (UC-26) chỉ kiểm tra mở và sao chép liên kết, không gửi gì thật.
 - Chưa kiểm tra tải lớn, bảo mật chuyên sâu, và trình duyệt ngoài Chrome.
 - Bộ E2E chỉ chạy trên máy với CSDL `_test` riêng, chưa chạy trên bản Vercel.
-- `npm audit` báo 4 lỗ hổng mức cao, cùng một chuỗi phụ thuộc của công cụ dòng lệnh Prisma (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`). Cách sửa duy nhất là nâng Prisma lên bản chính 7, nên chưa nâng. Nhóm chưa đánh giá mức ảnh hưởng thực tế khi chạy.
+- `npm audit` báo 4 lỗ hổng mức cao, cùng một chuỗi phụ thuộc của công cụ dòng lệnh Prisma (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`). Cách sửa duy nhất là nâng Prisma lên bản chính 7, nên chưa nâng.
 
 ---
 
