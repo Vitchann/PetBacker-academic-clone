@@ -2,6 +2,8 @@
 
 **Cập nhật cuối:** PR #4 đã merged vào integration, merge commit a529416 có trong main 1a633bc; cả bốn PR merged đã xác minh qua GitHub API. Không mở PR W1 trùng hoặc approve/merge lại. T18 Done; T19/live/advisory xem báo cáo integration. a4b8582 docs được chuẩn bị chuyển riêng trên branch handoff, chưa push main.
 
+**INT-TEST-01 và 11 conflict đã xử lý** trên bản tích hợp `ba90b60` theo bàn giao Việt; không còn việc resolve/isolation phải làm lại. Các ghi chú merge/draft phía dưới giữ làm lịch sử theo source. Kết quả Backer Jobs/send quote/payment đã có, bổ sung L11 chỉ đọc UI Booking Pass; local đã kiểm tra và chỉ migrate quotation còn thiếu sau backup, không reset/reseed.
+
 **Lịch sử PR đã mở:** [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4), `web/chau-owner` → `integration/stage3`, snapshot được review head `0bb77e6` / base `2dd67a3`. Branch đã push thường. Theo kết quả Nguyên do Châu cung cấp, functional cross-review **76/76 unit và 11/11 UI/API/DB Pass**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Không đồng nhất với GitHub Approve hoặc integration acceptance; [I-01 bàn giao Việt](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote). Title/body dưới đây giữ làm nội dung draft lịch sử, không phải yêu cầu mở PR trùng.
 
 Lịch sử: cơ chế phê duyệt tự động từng chặn lệnh lấy Git credential để gọi GitHub API, trả “blocked by policy”; agent không gửi thao tác tạo PR/comment/approve. PR #4 hiện đã tồn tại theo thông tin Châu, nên chặn cũ không còn là blocker mở PR. Không lấy credential, tạo PR trùng hoặc đổi security config trong lượt này.
@@ -73,8 +75,9 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 - [x] Châu xác nhận base `integration/stage3`, head `web/chau-owner`; diff/source và file nhạy cảm đã audit.
 - [x] Đã được phép và push thường `web/chau-owner`; PR #4 đã mở đúng base.
 - [x] Nguyên functional cross-review W1 Pass trên `0bb77e6`: 76 unit và 11 UI/API/DB độc lập; GitHub approval chưa được xác nhận.
-- [ ] Việt/Phong review shared files, migration/contract, nhận bản integration đã kiểm chứng.
-- [ ] Merge/deploy/live acceptance chỉ sau phê duyệt đúng trách nhiệm.
+- [x] Việt đã bàn giao integration, INT-TEST-01/11 conflict được xử lý và migration/contract source đã đối chiếu; advisory Việt/Phong vẫn tách riêng.
+- [x] Việt xác nhận merge/deploy và áp migration Render; agent không thực hiện lại.
+- [ ] Châu/nhóm chốt live acceptance và ngoại lệ credential/advisory/model; không coi deployment hoặc merged là tự động Pass mọi gate.
 
 ## Merge notes W1–W4
 

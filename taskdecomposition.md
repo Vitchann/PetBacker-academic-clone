@@ -431,6 +431,8 @@ Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục
 
 ## 9. T19 · Phần Châu kiểm tra sau khi ghép
 
+**Bổ sung theo xác nhận Việt:** INT-TEST-01 Closed, 11 conflict I-01 Resolved trên ba90b60; main mới 1a633bc là baseline docs. Không chạy lại Jobs/send quote/mock payment đã Pass; bổ sung đọc Booking qua UI Backer L11 **1/1 Pass**, không phát hiện lỗi mới. Kiểm tra migration local thấy quotation_versions thiếu ở hai DB gốc; đã backup xác minh và deploy duy nhất migration đó, giữ Pet Profile, 27 bảng mỗi DB nguyên dữ liệu cột cũ, không reset/reseed/Render. Cả ba migration Applied/checksum đúng. Evidence bổ sung tại docs/evidence/w1-live-final/local-migration-update.json và backer-booking-followup.json; trạng thái T18 Done/T19 Partial không đổi vì credential seed/advisory/sign-off còn riêng.
+
 **Kết quả cuối: Partial.** Main 1a633bc chứa đủ bốn PR; I-01 source đã Việt resolve và bàn giao tại ba90b60. Runtime/test/schema/migration giống ba90b60 ở cả 6195f6e và 1a633bc. Integration 190/190 unit, 165/165 E2E, build/typecheck/lint Pass do Việt bàn giao/README, không gán thành lượt chạy mới của Châu. Live Vercel Châu 9 nhóm Pass, 1 Blocked: mật khẩu demo local/documented không đăng nhập được seed Owner; Owner/Backer test mới, Pet/request/quotation/payment/reconcile/cancel đều Pass ở 1440/390. T19 chưa Done vì credential seed, provenance SHA độc lập và các sign-off/ngoại lệ còn riêng. Báo cáo và evidence trong docs/W1_W4_LOCAL_INTEGRATION.md, docs/evidence/w1-live-final/. Không chạy lại T00–T17 hoặc full regression, không truy cập DB Render trực tiếp/approve/merge/deploy/push main.
 
 Đây là phần nghiệm thu web của Châu. Có thể hoàn thành PR W1 trước khi bản ghép sẵn sàng.

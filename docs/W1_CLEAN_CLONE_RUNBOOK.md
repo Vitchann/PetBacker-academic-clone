@@ -42,7 +42,19 @@ Copy `.env.example` thành `.env` **chỉ trong clone mới** hoặc cấp envir
 
 `.env.example` có sample demo mặc định được kế thừa, không phải private deployment secret; audit đã phân loại riêng. Người vận hành kiểm tra cấu hình môi trường của mình; agent không đổi credentials/security config của repo hoặc demo.
 
-## 4. Install, migrate và seed DB trống
+## 4. Kiểm tra migration trước, phân biệt DB đang có dữ liệu và DB trống
+
+Với **DB local đã dùng trong W1**, không chạy nguyên block cài mới/seed bên dưới. Sau khi dependency đúng lockfile đã có, kiểm tra status bằng CLI cục bộ (không tải Prisma mới):
+
+```powershell
+& .\node_modules\.bin\prisma.cmd migrate status
+```
+
+Nếu đã Applied đủ thì dừng, không cần `npm run db:migrate`. Chỉ khi còn migration thiếu: backup custom ngoài repo, kiểm tra TOC/SHA-256, kiểm tra đúng DB/host rồi dùng `npm.cmd run db:migrate` (migrate deploy chỉ áp phần còn thiếu). Không chạy lại SQL của migration đã Applied, đổi migration đã bàn giao, `db:reset`, `migrate reset` hoặc `db:seed` trên DB demo có dữ liệu. Tên migration tăng dần là thứ tự cài mới; DB legacy đã có Pet Profile có thể nhận quotation sau đó, giữ nguyên lịch sử applied.
+
+**Trạng thái local đã xác minh ở lượt bổ sung:** `petbacker` và `petbacker_test` ban đầu thiếu quotation_versions, còn init/Pet Profile đã Applied. Sau backup, chỉ áp `20261218000000_quotation_versions`; hiện đủ ba migration, checksum khớp, 27 bảng mỗi DB giữ nguyên dữ liệu cột cũ. Không reset/reseed hoặc thao tác Render. [Evidence trước/sau và metadata backup](evidence/w1-live-final/local-migration-update.json). Không chạy migrate lại chỉ vì đọc runbook này.
+
+### Chỉ dành cho clone và DB mới trống
 
 Windows PowerShell dùng `.cmd` để tránh execution-policy của npm.ps1:
 
@@ -56,7 +68,7 @@ npm.cmd run lint
 npm.cmd test
 ```
 
-Seed chỉ chạy với DB local/test riêng được xác nhận là mới hoặc disposable. Bộ migrations: `20261216000000_init` → `20261218000000_quotation_versions` → `20261218010000_pet_profile`. Không đổi tên/nội dung để “sắp lại”, không tạo migration trùng. Có thể chạy `npx.cmd prisma migrate status` để kiểm tra applied list; không dùng migrate reset trên demo/DB dùng chung.
+Seed chỉ chạy với DB local/test riêng được xác nhận là mới hoặc disposable. Bộ migrations: `20261216000000_init` → `20261218000000_quotation_versions` → `20261218010000_pet_profile`. Không đổi tên/nội dung để “sắp lại”, không tạo migration trùng. Dùng CLI Prisma đã cài theo lockfile để kiểm tra applied list như hướng dẫn trên; không dùng migrate reset trên demo/DB dùng chung.
 
 Với DB đã có dữ liệu: dừng process ghi liên quan, dùng pg_dump custom qua connection profile riêng, giữ backup **ngoài repo**, kiểm tra `pg_restore --list`, phục hồi vào DB trống khác rồi thử deploy migration. Đợt này đã thử trên bản sao có Pet Profile applied trước quotation; deploy chỉ áp migration thiếu, giữ 27 bảng dữ liệu cũ. Không seed lại bản sao cần đối chiếu lịch sử; không ghi đè DB cần giữ. Rollback an toàn bằng restore sang một DB trống khác và xác minh trước chuyển ứng dụng, không sửa migration đã áp dụng.
 

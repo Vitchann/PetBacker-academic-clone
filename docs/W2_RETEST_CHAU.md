@@ -2,6 +2,8 @@
 
 Ngày 19/12/2026. Báo cáo bổ sung cho cross-review ban đầu trên `c23a6bd1d4436ea671af839dfa30875793937c3e`, không xóa hoặc viết lại kết quả Request changes lịch sử. Chỉ thực hiện local; chưa comment, submit review hay approve PR.
 
+**Trạng thái hiện hành theo bàn giao chính thức Việt:** **INT-TEST-01 đã xử lý trên bản tích hợp `ba90b60`**, full regression Việt 190/190 unit và 165/165 E2E Pass; 11 conflict đã resolve và main hiện `1a633bc` có cùng runtime. PR #1 đã merged, không còn yêu cầu resolve isolation hoặc Approve PR đang mở. Kết quả độc lập tại `a4cf878`/`1d294b3` và local `bf83197` bên dưới giữ nguyên theo từng commit; các đoạn Request changes/147/153 là lịch sử `311409d`, không là blocker hiện tại. Xem [nghiệm thu cuối integration/live](W1_W4_LOCAL_INTEGRATION.md#nghiệm-thu-cuối-trên-main-và-vercel--19122026). Không chạy lại cross-review hoặc suite đã hoàn thành.
+
 ## Cập nhật PR #1 — 1d294b3
 
 Sau fetch, `refs/pull/1/head` khớp branch `web/nguyen-service`: **`1d294b36cf33b59702f2a1e7288edf44116ac7e4`**. Diff từ `a4cf878` chỉ gồm ba spec N1/N2/N3, helper `w2-fixtures.ts`, tài liệu và evidence; **không có thay đổi `src`/schema/migration/package**. Các sửa sản phẩm F01–F03 giữ nguyên.
