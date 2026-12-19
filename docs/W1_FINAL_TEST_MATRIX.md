@@ -59,6 +59,17 @@ Không chạy lại W01–W34 hoặc unit/full E2E; các dòng trên vẫn là k
 LIVE-CONFIG-01 còn mở: ba ca login Fail bằng credential được cung cấp; vai trò/logout Blocked. Chưa đủ căn cứ quy thành lỗi runtime; Việt cần xác minh credential/seed live. Deployment provenance Closed bằng evidence GitHub/Vercel và Việt xác nhận; [evidence demo riêng](evidence/w1-live-final/demo-accounts-followup.json), [provenance](evidence/w1-live-final/deployment-provenance-followup.json). RTM W1 trong handoff giữ nguyên mã UC/FR/BR/W/TC, chỉ bổ sung trạng thái dependency live này; RTM/UML nhóm vẫn cần owner đồng bộ.
 
 
-## Retest credential mới Việt xác nhận — 19/12/2026, 21:47 (+07:00)
+## Lịch sử retest credential mới Việt xác nhận — 19/12/2026, 21:47 (+07:00)
 
 Ba UI login riêng: Owner **Fail 400**, Backer **Fail 400**, both **Fail 400**; vai trò/session/logout đều **Blocked**. Một API control Owner riêng **400 VALIDATION** xác nhận server từ chối cùng credential; không gộp invocation hoặc tăng số test W1. LIVE-CONFIG-01 chưa đóng. [Evidence UI](evidence/w1-live-final/demo-accounts-retest.json), [API control](evidence/w1-live-final/demo-login-api-control.json), [ảnh/captions/hash](evidence/w1-live-final/manifest.json). W01–W34, W1 144 unit/101 E2E và integration 190 unit/165 E2E giữ nguyên. Advisory đã được Việt chấp nhận như known risk, không phải kết quả test/security review mới; RTM/model Stage 3 vẫn do owner đồng bộ.
+
+
+## LIVE-CONFIG-01 — Closed sau reset production, 19/12/2026
+
+| Tài khoản | Login | Vai trò/màn hình đọc | Session | Logout và chặn protected read |
+|---|---|---|---|---|
+| owner@petcare.test | Pass 200 | Pass: Pets/Requests/Favorites | Pass, đúng Owner | Pass; Profile → login, API 401 |
+| backer@petcare.test | Pass 200 | Pass: Jobs/own Listings | Pass, đúng Backer | Pass; Profile → login, API 401 |
+| both@petcare.test | Pass 200 | Pass: Pets/Requests và Jobs/own Listings | Pass, cả hai nhóm độc lập | Pass; Profile → login, API 401 |
+
+Đây là kết luận theo từng account: Owner từ invocation A; Backer/both từ B sau sửa phạm vi locator trùng footer trong harness. A cũng xác minh ba session đồng thời đúng danh tính và logout độc lập. Không cộng A/B, assertion hoặc lần chụp ảnh thành số test/suite mới. Scope phân quyền theo matrix hiện hành: đúng màn hình và danh tính/context, protected-read sau logout; không thay kết quả record-level ACL regression đã nhận. [Evidence và nguồn từng invocation](evidence/w1-live-final/demo-accounts-after-reset.json), [ảnh/caption/hash](evidence/w1-live-final/manifest.json). W01–W34, W1 144 unit/101 E2E và integration 190 unit/165 E2E giữ nguyên. T19 Partial chỉ còn đồng bộ model/report/RTM và final group sign-off; W1 functional acceptance hoàn tất.

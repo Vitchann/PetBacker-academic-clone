@@ -2,7 +2,7 @@
 
 Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã merged; snapshot được review có head `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
 
-**Trạng thái hiện hành:** W1 đã push/PR #4 merged; D-01, I-01/11 conflict và INT-TEST-01 đã xử lý. T00–T18 Done/T19 Partial theo handoff. Provenance Closed; retest ba demo bằng credential mới vẫn 400, LIVE-CONFIG-01 mở. Việt giữ Prisma 6/chấp nhận advisory known risk; không chạy lại clean clone hoặc nâng cấp. Review PR #5 APPROVED thật tại f128b3d, không gán cho delta docs mới.
+**Trạng thái hiện hành:** W1 đã push/PR #4 merged; D-01, I-01/11 conflict và INT-TEST-01 đã xử lý. T00–T18 Done; T19 Partial chỉ còn model/report/RTM và final group sign-off. Sau reset production do Việt xác nhận, cả ba demo account đã đạt login/vai trò/session/logout; LIVE-CONFIG-01 Closed. Provenance Closed; Prisma 6/advisory accepted known risk giữ nguyên. Không chạy lại clean clone hoặc suite đã nhận. Xem handoff/evidence mới.
 
 ## 1. Chuẩn bị
 

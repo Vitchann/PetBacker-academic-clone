@@ -1,6 +1,6 @@
 # W1 — PR draft and reviewer checklist
 
-**Trạng thái hiện hành:** PR #5 hiện có, open/unmerged; GitHub ghi APPROVED thật của Vitchann tại f128b3d, trước head 807abdd và cập nhật mới. Chỉ push bổ sung cùng nhánh, không tạo PR/approve/merge. D-01/I-01/INT-TEST-01 đã xử lý, provenance Closed. Việt giữ Prisma 6/chấp nhận known risk; T19 Partial chỉ còn LIVE-CONFIG-01 (credential mới vẫn 400), model/report sync và final group sign-off. Các kết quả trước/sau resolve của Nguyên và từng invocation live giữ riêng.
+**Trạng thái hiện hành:** Chỉ cập nhật PR #5 hiện có; review APPROVED của Vitchann tại f128b3d vẫn là snapshot lịch sử, Việt cần xem delta docs mới trước khi merge. LIVE-CONFIG-01 Closed sau retest reset production, provenance Closed; D-01/I-01/INT-TEST-01 đã xử lý. W1 functional acceptance hoàn tất; T19 Partial chỉ còn model/report/RTM và final group sign-off. Prisma 6/advisory accepted known risk không đổi; agent không approve/merge/deploy.
 
 **INT-TEST-01 và 11 conflict đã xử lý** trên bản tích hợp `ba90b60` theo bàn giao Việt; không còn việc resolve/isolation phải làm lại. Các ghi chú merge/draft phía dưới giữ làm lịch sử theo source. Kết quả Backer Jobs/send quote/payment đã có, bổ sung L11 chỉ đọc UI Booking Pass; local đã kiểm tra và chỉ migrate quotation còn thiếu sau backup, không reset/reseed.
 
@@ -77,7 +77,8 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 - [x] Nguyên functional cross-review W1 Pass trên `0bb77e6`: 76 unit và 11 UI/API/DB độc lập; GitHub approval chưa được xác nhận.
 - [x] Việt đã bàn giao integration, INT-TEST-01/11 conflict được xử lý và migration/contract source đã đối chiếu; advisory Việt/Phong vẫn tách riêng.
 - [x] Việt xác nhận merge/deploy và áp migration Render; agent không thực hiện lại.
-- [ ] Việt xử lý LIVE-CONFIG-01 còn mở sau retest credential mới; nhóm chốt model/report và final sign-off. Advisory đã được Việt chấp nhận như known risk, không nâng cấp trong phiên này.
+- [x] LIVE-CONFIG-01: ba demo account sau reset production Pass login/vai trò/session/logout; evidence lịch sử giữ riêng.
+- [ ] Việt review delta docs PR #5; nhóm đồng bộ model/report/RTM và final group sign-off. Advisory đã accepted known risk, không mở lại phát triển W1.
 
 ## Merge notes W1–W4
 
