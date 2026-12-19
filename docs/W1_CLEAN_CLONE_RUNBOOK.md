@@ -1,8 +1,8 @@
 # W1 — Clean clone, migration and test runbook
 
-Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã mở với head được review `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
+Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã merged; snapshot được review có head `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
 
-**Cập nhật cuối:** PR #4 đã merged; main 1a633bc chứa đủ source W1–W4, runtime như ba90b60. a4b8582 chưa có trong main, nên D-01 được chuyển đúng phần docs lên branch handoff riêng; bằng chứng clean clone mục 7 giữ nguyên. Xem [nghiệm thu cuối](W1_W4_LOCAL_INTEGRATION.md#nghiệm-thu-cuối-trên-main-và-vercel--19122026): integration Việt 190/165 Pass; live Châu 9 Pass/1 Blocked. Không chạy runbook migrate/seed/E2E này trên Vercel/Render; mật khẩu seed live cần nhận riêng, không suy từ mặc định local.
+**Trạng thái hiện hành:** branch W1 đã push, PR #4 đã merged cùng ba PR còn lại; D-01 đã đồng bộ trong gói tài liệu này. INT-TEST-01 Closed và 11 conflict đã resolve; Nguyên đóng I-01 trên 6195f6e, build/typecheck/lint Pass, 81 unit W1 / 41 unit W2 / 14 independent / 17 regression Pass theo từng invocation riêng. Baseline docs main c7585f2, runtime như ba90b60; không cherry-pick lại source W1. T18 Done/T19 Partial chỉ cho năm gate được ghi ở handoff. Evidence clean clone mục 7 và live giữ nguyên, không chạy lại.
 
 ## 1. Chuẩn bị
 
@@ -19,7 +19,7 @@ Source tích hợp cuối đã ở main; khi cần tái lập đúng bản bàn 
 ```powershell
 git clone --branch main https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-Stage3
 Set-Location PetBacker-Stage3
-git switch --detach 1a633bc
+git switch --detach c7585f2
 git status --short --branch
 git log -1 --oneline
 ```

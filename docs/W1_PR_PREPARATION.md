@@ -1,6 +1,6 @@
 # W1 — PR draft and reviewer checklist
 
-**Cập nhật cuối:** PR #4 đã merged vào integration, merge commit a529416 có trong main 1a633bc; cả bốn PR merged đã xác minh qua GitHub API. Không mở PR W1 trùng hoặc approve/merge lại. T18 Done; T19/live/advisory xem báo cáo integration. a4b8582 docs được chuẩn bị chuyển riêng trên branch handoff, chưa push main.
+**Trạng thái hiện hành:** W1 đã push và PR #4 đã merged vào integration, merge commit a529416 có trong main mới nhất c7585f2; cả bốn PR merged đã được xác minh. D-01 đồng bộ trong nhánh handoff/chau-final-acceptance; PR tài liệu nhắm main để Việt review, không mở PR W1 trùng. T18 Done, T19 Partial chỉ cho credential seed/deployment provenance/advisory review/model/final group sign-off. I-01 đã được Nguyên đóng trên 6195f6e; các invocation 81 W1 unit / 41 W2 unit / 14 independent / 17 regression và build/typecheck/lint Pass giữ riêng với lịch sử/live.
 
 **INT-TEST-01 và 11 conflict đã xử lý** trên bản tích hợp `ba90b60` theo bàn giao Việt; không còn việc resolve/isolation phải làm lại. Các ghi chú merge/draft phía dưới giữ làm lịch sử theo source. Kết quả Backer Jobs/send quote/payment đã có, bổ sung L11 chỉ đọc UI Booking Pass; local đã kiểm tra và chỉ migrate quotation còn thiếu sau backup, không reset/reseed.
 

@@ -1,10 +1,14 @@
 # W1 — Final handoff and report source
 
-Châu · Team Leader / W1 · ngày 19/12/2026 · source W1 `web/chau-owner`; gói nghiệm thu cuối trên `handoff/chau-final-acceptance` từ main `1a633bc`.
+Châu · Team Leader / W1 · ngày 19/12/2026 · source W1 `web/chau-owner`; gói nghiệm thu cuối trên `handoff/chau-final-acceptance` từ main mới nhất `c7585f2`.
 
 Bản này tổng hợp implementation thực tế để dùng viết final report; không thay thế sign-off của reviewer hoặc nghiệm thu bản deploy. Mốc được Châu xác nhận trước T17: `4ccf4c8` (T14–T16), giữ baseline T00–T13 `f91f36a`. Kết quả T17, clean-clone và T19 được chốt ở mục E/I; không dùng kết quả W1 để mặc định nghiệm thu W1–W4.
 
-**Nghiệm thu cuối 19/12/2026:** main đã fetch tại `1a633bc` (thêm README sau `6195f6e`), runtime/test/schema/migration không đổi từ `ba90b60`. Bốn PR đã merged theo GitHub API và ancestry; PR #4 merge vào integration rồi có trong main. W1 `a4b8582` chỉ có trên branch W1, nên phần docs còn thiếu đã được áp riêng lên worktree `handoff/chau-final-acceptance` từ main; không cherry-pick lại source hoặc ghi đè README/API/OpenAPI của Việt.
+**Trạng thái hiện hành — 19/12/2026:** tài liệu dựa trên main `c7585f2` (commit mới chỉ sửa README); runtime/test/schema/migration giữ nguyên. Branch W1 đã push, PR #1–#4 đã merged. **D-01 đã đồng bộ trạng thái; INT-TEST-01 Closed; I-01/11 conflict Resolved.** Nguyên đóng I-01 trên `6195f6e`: build/typecheck/lint Pass, **81/81 unit W1**, **41/41 unit W2**, **14/14 independent**, **17/17 regression** trong các invocation riêng theo bàn giao được Châu xác nhận. Không cộng thành một bộ test, không thay kết quả lịch sử hoặc live. [Evidence reviewer sau resolve](evidence/w1-live-final/nguyen-post-resolve-review.json).
+
+**T18 Done; T19 Partial** chỉ cho năm gate: **credential seed, deployment provenance, advisory review, model sign-off và final group sign-off**. Kết quả live đã nhận 9 Pass/1 Blocked và L11 bổ sung 1/1 Pass giữ nguyên. Chỉ retest seed khi Việt cung cấp credential được phép; phiên cập nhật tài liệu này không chạy test, runtime, migration/reset DB hoặc deploy. Nhánh `handoff/chau-final-acceptance` được công bố bằng push thường và PR tài liệu vào main để Việt review; không force-push hoặc merge.
+
+**Lịch sử lượt nghiệm thu đã nhận (main 1a633bc):** main đã fetch tại `1a633bc` (thêm README sau `6195f6e`), runtime/test/schema/migration không đổi từ `ba90b60`. Bốn PR đã merged theo GitHub API và ancestry; PR #4 merge vào integration rồi có trong main. W1 `a4b8582` chỉ có trên branch W1, nên phần docs còn thiếu đã được áp riêng lên worktree `handoff/chau-final-acceptance` từ main; không cherry-pick lại source hoặc ghi đè README/API/OpenAPI của Việt.
 
 **T18 Done:** commit/push W1, PR #4 và cross-review chức năng đã hoàn tất, PR đã merged. **T19 Partial:** integration chính thức của Việt 190/190 unit, 165/165 E2E Pass; live của Châu **9 nhóm Pass, 1 Blocked**. Không cộng các bộ test khác tác giả/source/invocation. Blocked là đăng nhập tài khoản seed bằng mật khẩu được tài liệu hóa; live trả 400 VALIDATION, chưa có credential production riêng. Owner/Backer test mới đăng nhập và hoàn tất các luồng chính thành công. SHA deployment chỉ được Việt bàn giao, chưa xác minh độc lập qua marker công khai. Giữ gate advisory/model/final group sign-off.
 
@@ -259,7 +263,7 @@ Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modul
 
 ## I. Final status, commits và việc Châu cần xử lý
 
-T00–T18 Done trong phạm vi tương ứng: W1 đã nghiệm thu, functional review Pass, PR #4 đã merged; không diễn giải thành một thao tác Approve mới. **T19 Partial:** I-01 source conflict đã được Việt resolve và bàn giao ở `ba90b60`; integration chính thức 190 unit/165 E2E Pass theo Việt/README. Live Châu 9 Pass/1 Blocked; còn credential seed, provenance SHA độc lập và advisory/model/final group sign-off. Gói tài liệu cuối được chuẩn bị trên branch riêng từ main, chưa push/merge/deploy thêm.
+T00–T18 Done trong phạm vi tương ứng; PR W1 đã merged và cross-review chức năng đạt. **T19 Partial** chỉ cho credential seed, deployment provenance, advisory review, model và final group sign-off. Nguyên đã đóng I-01 ở 6195f6e với build/typecheck/lint, 81 unit W1, 41 unit W2, 14 independent và 17 regression Pass trong các invocation riêng. Gói docs trên handoff/chau-final-acceptance dựa main c7585f2 được chuyển qua PR tài liệu để Việt review; không thực hiện merge/deploy.
 
 **INT-TEST-01 Closed và 11 conflict I-01 Resolved trên bản tích hợp `ba90b60` theo Việt**, 190 unit/165 E2E Pass; main `1a633bc` cùng runtime. `bf83197` là lượt local đóng gate trước đó, còn 147/153 tại `311409d` giữ như lịch sử. Không có sửa runtime hoặc migration source. Các kiểm tra live Backer Jobs/gửi quotation và mock payment/post-payment đã Pass ở L03/L05/L06–L08, không chạy lại. Bổ sung duy nhất L11 đọc Booking bằng UI Backer độc lập **1/1 Pass**, giữ riêng với live 9 Pass/1 Blocked cũ; [evidence](evidence/w1-live-final/backer-booking-followup.json). Hai file untracked ban đầu giữ nguyên, không push main/merge/deploy.
 
