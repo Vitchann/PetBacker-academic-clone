@@ -47,17 +47,26 @@ describe("booking policy", () => {
     expect(canComplete(booking(), now).allowed).toBe(true);
     expect(canPostUpdate(booking({ status: "Completed" }), now).allowed).toBe(false);
   });
+  it.each([
+    ["before start", { starts_at: h(1) }, false],
+    ["at start", { starts_at: now }, true],
+    ["just before end", { ends_at: new Date(now.getTime() + 1) }, true],
+    ["at end", { ends_at: now }, false],
+    ["after end", { ends_at: h(-1) }, false],
+  ] as const)("limits care updates to the booked period: %s", (_label, period, allowed) => {
+    expect(canPostUpdate(booking(period), now).allowed).toBe(allowed);
+  });
   it("allows closure after completion or after the booked period", () => {
     expect(canClose(booking(), now).allowed).toBe(false);
     expect(canClose(booking({ ends_at: h(-1) }), now).allowed).toBe(true);
     expect(canClose(booking({ status: "Completed" }), now).allowed).toBe(true);
     expect(canClose(booking({ status: "Cancelled" }), now).allowed).toBe(false);
   });
-  it("limits disputes to the service and two days after completion", () => {
+  it("checks dispute intake status without inventing a 48-hour BR-10 deadline", () => {
     expect(canReportDispute(booking({ starts_at: h(1) }), now).allowed).toBe(false);
     expect(canReportDispute(booking(), now).allowed).toBe(true);
     expect(canReportDispute(booking({ status: "Completed", completed_at: h(-48) }), now).allowed).toBe(true);
-    expect(canReportDispute(booking({ status: "Completed", completed_at: h(-48.1) }), now).allowed).toBe(false);
+    expect(canReportDispute(booking({ status: "Completed", completed_at: h(-48.1) }), now).allowed).toBe(true);
   });
   it("requires a reported dispute before cancelling a running service over one", () => {
     const owner = { requester: "owner" as const, reason: "dispute" as const };

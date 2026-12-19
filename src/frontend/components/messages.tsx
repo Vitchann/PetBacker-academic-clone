@@ -3,16 +3,16 @@
 import clsx from "clsx";
 import { Camera, ChevronLeft, MessageCircle, SendHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConversationDto, ThreadEntry } from "@/backend/services/messages";
 import { api, useAction } from "@/frontend/lib/api";
+import { usePolledData } from "@/frontend/lib/use-polled-data";
 import { dayKey, formatDate, formatShort, formatTime } from "@/shared/dates";
 import { UpdateDialog } from "./booking-actions";
 import { Avatar, Button, EmptyState, LinkButton, Notice, StatusBadge } from "./ui";
 
-const POLL_MS = 4000;
-
-export function ConversationList({ conversations, activeId }: { conversations: ConversationDto[]; activeId?: string }) {
+export function ConversationList({ conversations: initial, activeId }: { conversations: ConversationDto[]; activeId?: string }) {
+  const { data: conversations } = usePolledData(initial, "/conversations");
   if (!conversations.length) {
     return (
       <EmptyState icon={MessageCircle} title="No conversations yet" action={<LinkButton href="/services">Find a service</LinkButton>}>
@@ -47,22 +47,14 @@ export function ConversationList({ conversations, activeId }: { conversations: C
 
 /** UC-13. New messages arrive by polling while the page is visible. */
 export function Thread({ initial }: { initial: { conversation: ConversationDto; entries: ThreadEntry[] } }) {
-  const [{ conversation: c, entries }, setThread] = useState(initial);
+  const { data: { conversation: c, entries }, refresh } = usePolledData(initial, `/conversations/${initial.conversation.id}/messages`);
   const [body, setBody] = useState("");
   const [posting, setPosting] = useState(false);
   const { run, pending, error } = useAction();
   const scroller = useRef<HTMLDivElement>(null);
+  const sending = useRef(false);
+  const draftRevision = useRef(0);
   const id = initial.conversation.id;
-
-  const refresh = useCallback(async () => {
-    const next = await api<{ conversation: ConversationDto; entries: ThreadEntry[] }>("GET", `/conversations/${id}/messages`).catch(() => null);
-    if (next) setThread(next);
-  }, [id]);
-
-  useEffect(() => {
-    const timer = setInterval(() => document.visibilityState === "visible" && refresh(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [refresh]);
 
   const count = entries.length;
   useEffect(() => {
@@ -70,14 +62,16 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
   }, [count]);
 
   function send() {
-    if (!body.trim() || pending) return;
-    run(
+    if (!body.trim() || sending.current) return;
+    sending.current = true;
+    const sentRevision = draftRevision.current;
+    void run(
       () => api("POST", `/conversations/${id}/messages`, { body }),
       () => {
-        setBody("");
-        refresh();
+        if (draftRevision.current === sentRevision) setBody("");
+        void refresh();
       },
-    );
+    ).finally(() => { sending.current = false; });
   }
 
   const isOwner = c.role === "owner";
@@ -104,7 +98,7 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
               Book it
             </LinkButton>
           )}
-          {!isOwner && c.bookingId && c.milestone === "In service" && (
+          {c.canPostUpdate && c.bookingId && (
             <Button size="sm" onClick={() => setPosting(true)}>
               <Camera className="size-4" aria-hidden />
               Job update
@@ -152,7 +146,7 @@ export function Thread({ initial }: { initial: { conversation: ConversationDto; 
               rows={1}
               maxLength={4000}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={(e) => { draftRevision.current++; setBody(e.target.value); }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();

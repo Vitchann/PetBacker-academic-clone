@@ -216,7 +216,8 @@ async function participantBooking(t: Tx, user: SessionUser, id: string): Promise
   return { b, role };
 }
 
-const disputeReported = (b: BookingRow) => b.enquiries.some((e) => e.enquiry_type === ENQUIRY.Dispute);
+// BR-07: only the booking Owner's notice about this very booking qualifies.
+const disputeReported = (b: BookingRow) => b.enquiries.some((e) => e.enquiry_type === ENQUIRY.Dispute && e.booking_id === b.booking_id && e.user_id === b.request.owner_id);
 
 export async function getBooking(user: SessionUser, id: string) {
   const { b, role } = await participantBooking(db, user, id);
@@ -265,7 +266,7 @@ export async function getBooking(user: SessionUser, id: string) {
       postUpdate: decision(isOwner ? never : canPostUpdate(b, now)),
       close: decision(isOwner ? canClose(b, now) : never),
       dispute: decision(isOwner ? canReportDispute(b, now) : never),
-      cancel: decision({ allowed: b.status === "Confirmed", reason: "Only a paid, confirmed booking can be cancelled." }),
+      cancel: decision({ allowed: b.status === "Confirmed" && paid, reason: "Only a paid, confirmed booking can be cancelled." }),
       refund: decision({ allowed: isOwner && paid }),
     },
   };
@@ -314,6 +315,7 @@ export async function closeBooking(user: SessionUser, id: string, input: { ratin
 
 export async function cancelBooking(user: SessionUser, id: string, input: { reason: CancelReason; details: string }) {
   return mutate(user, id, "any", async (t, b, role) => {
+    if (!b.payments.some((p) => p.status === "Succeeded")) throw new DomainError("INVALID_STATE", "Only a paid, confirmed booking can be cancelled.");
     const outcome = cancellationOutcome(b, { requester: role, reason: input.reason, disputeReported: disputeReported(b) });
     if (!outcome.allowed) throw new DomainError(outcome.needsDispute ? "RULE" : "INVALID_STATE", outcome.reason);
     const status = transition("booking", b.status, "cancel");
@@ -341,7 +343,7 @@ export async function postUpdate(user: SessionUser, id: string, input: { body: s
 export async function listPaidBookings(user: SessionUser) {
   const now = new Date();
   const rows = await db.booking.findMany({
-    where: { request: { owner_id: user.id }, confirmed_at: { not: null } },
+    where: { request: { owner_id: user.id }, payments: { some: { status: "Succeeded" } } },
     include: { request: { include: { category: true } }, quotation: { include: { listing: { include: { backer: { include: { user: true } } } } } }, review: true },
     orderBy: { starts_at: "desc" },
   });

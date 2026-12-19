@@ -1,12 +1,10 @@
 "use client";
 
-import clsx from "clsx";
-import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { BookingDetail } from "@/backend/services/bookings";
 import { api, useAction } from "@/frontend/lib/api";
-import { formatDateTime } from "@/shared/dates";
+import { CompleteDialog, ReviewDialog } from "./booking-completion";
 import { Dialog, useToast } from "./overlays";
 import { PhotoUploader } from "./photo-uploader";
 import { Button, Card, Field, FieldError, LinkButton, Notice, Textarea } from "./ui";
@@ -24,6 +22,7 @@ export function BookingActions({ booking: b }: { booking: BookingDetail }) {
       <h2 className="mb-4 text-lg">Manage booking</h2>
       <div className="grid gap-3">
         {b.can.complete.allowed && <Button onClick={() => setOpen("complete")}>Complete job</Button>}
+        {b.role === "backer" && b.status === "Completed" && <Button variant="outline" onClick={() => setOpen("complete")}>Review Pet Owner (demo)</Button>}
         {b.can.postUpdate.allowed && (
           <Button variant="outline" onClick={() => setOpen("update")}>
             Post job update
@@ -53,8 +52,8 @@ export function BookingActions({ booking: b }: { booking: BookingDetail }) {
       </div>
       {waiting && <p className="mt-4 text-sm text-muted">{waiting}</p>}
 
-      <CompleteDialog b={b} open={open === "complete"} onClose={close} />
-      <ReviewDialog b={b} open={open === "close"} onClose={close} />
+      <CompleteDialog key={`complete-${b.id}`} b={b} open={open === "complete"} onClose={close} />
+      <ReviewDialog key={`review-${b.id}`} b={b} open={open === "close"} onClose={close} />
       <CancelDialog b={b} open={open === "cancel"} onClose={close} />
       <UpdateDialog bookingId={b.id} ownerName={b.owner.name} open={open === "update"} onClose={close} />
     </Card>
@@ -63,108 +62,6 @@ export function BookingActions({ booking: b }: { booking: BookingDetail }) {
 
 type DialogProps = { b: BookingDetail; open: boolean; onClose: () => void };
 
-/** UC-33 */
-function CompleteDialog({ b, open, onClose }: DialogProps) {
-  const router = useRouter();
-  const toast = useToast();
-  const { run, pending, error } = useAction();
-  return (
-    <Dialog open={open} onClose={onClose} title="Complete this job?">
-      <div className="space-y-4">
-        {!b.ended && <Notice tone="warn">The booked period runs until {formatDateTime(b.endsAt)}. Only continue if the service has already finished.</Notice>}
-        <p className="text-muted">This records that the service is finished. {b.owner.name} can then close the booking and review you.</p>
-        {error && <Notice tone="error">{error}</Notice>}
-        <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-          <Button variant="quiet" onClick={onClose}>
-            Not yet
-          </Button>
-          <Button
-            pending={pending}
-            onClick={() =>
-              run(
-                () => api("POST", `/bookings/${b.id}/complete`),
-                () => {
-                  toast("Job marked as completed");
-                  onClose();
-                  router.refresh();
-                },
-              )
-            }
-          >
-            The service is finished
-          </Button>
-        </div>
-      </div>
-    </Dialog>
-  );
-}
-
-/** UC-15: confirm closure first, then write the review. Both are saved together. */
-function ReviewDialog({ b, open, onClose }: DialogProps) {
-  const router = useRouter();
-  const toast = useToast();
-  const { run, pending, error, fields, setFields } = useAction();
-  const [confirmed, setConfirmed] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const leave = () => {
-    setConfirmed(false);
-    onClose();
-  };
-  return (
-    <Dialog open={open} onClose={leave} title={confirmed ? `Review ${b.backer.name}` : "Complete and close this booking?"}>
-      {!confirmed ? (
-        <>
-          <p className="text-muted">Closing confirms that the service took place. You cannot cancel the booking afterwards. Next, you will rate {b.backer.name}.</p>
-          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Button variant="quiet" onClick={leave}>
-              Stop
-            </Button>
-            <Button onClick={() => setConfirmed(true)}>Confirm closure</Button>
-          </div>
-        </>
-      ) : (
-        <form
-          noValidate
-          className="space-y-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!rating) return setFields({ rating: "Choose a rating." });
-            run(
-              () => api("POST", `/bookings/${b.id}/close`, { rating, comment }),
-              () => {
-                toast("Booking closed. Thank you for your review!");
-                leave();
-                router.refresh();
-              },
-            );
-          }}
-        >
-          {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
-          <fieldset>
-            <legend className="mb-1 text-sm font-semibold">Your rating</legend>
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className="rounded-lg p-1.5 focus-within:outline-3 focus-within:outline-brand/50">
-                  <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" aria-label={`${n} ${n === 1 ? "star" : "stars"}`} />
-                  <Star className={clsx("size-9", n <= rating ? "fill-[#f5a623] text-[#f5a623]" : "text-muted/50")} aria-hidden />
-                </label>
-              ))}
-            </div>
-            <FieldError name="rating" error={fields.rating} />
-          </fieldset>
-          <Field label="Your review" name="comment" optional error={fields.comment}>
-            <Textarea id="comment" maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} />
-          </Field>
-          <Button type="submit" pending={pending} className="w-full">
-            Submit review and close booking
-          </Button>
-        </form>
-      )}
-    </Dialog>
-  );
-}
-
 /** UC-17: the branch depends on who cancels, when, and why. */
 function CancelDialog({ b, open, onClose }: DialogProps) {
   const router = useRouter();
@@ -172,6 +69,7 @@ function CancelDialog({ b, open, onClose }: DialogProps) {
   const { run, pending, error, fields, setFields } = useAction();
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
+  const sending = useRef(false);
   const isOwner = b.role === "owner";
   const needsDispute = isOwner && b.started && reason === "dispute" && !b.disputeReported;
   const options = [
@@ -191,16 +89,18 @@ function CancelDialog({ b, open, onClose }: DialogProps) {
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
+          if (sending.current) return;
           const missing = { ...(!reason && { reason: "Choose a reason." }), ...(!details.trim() && { details: "Tell the other person why." }) };
           if (Object.keys(missing).length) return setFields(missing);
-          run(
+          sending.current = true;
+          void run(
             () => api("POST", `/bookings/${b.id}/cancel`, { reason, details }),
             () => {
               toast("Booking cancelled");
               onClose();
               router.refresh();
             },
-          );
+          ).finally(() => { sending.current = false; });
         }}
       >
         {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
@@ -253,6 +153,8 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
   const { run, pending, error, fields } = useAction();
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const submitting = useRef(false);
   return (
     <Dialog open={open} onClose={onClose} title="Job update">
       <form
@@ -260,7 +162,9 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
         className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
-          run(
+          if (uploading || submitting.current) return;
+          submitting.current = true;
+          void run(
             () => api("POST", `/bookings/${bookingId}/updates`, { body, mediaRef: photos[0] ?? null }),
             () => {
               toast(`Update posted for ${ownerName}`);
@@ -270,15 +174,15 @@ export function UpdateDialog({ bookingId, ownerName, open, onClose, onPosted }: 
               onPosted?.();
               router.refresh();
             },
-          );
+          ).finally(() => { submitting.current = false; });
         }}
       >
         {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
         <Field label="How is the pet doing?" name="update-body" error={fields.body}>
           <Textarea id="update-body" maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} error={fields.body} />
         </Field>
-        <PhotoUploader id="update-photo" label="Photo" value={photos} onChange={setPhotos} max={1} error={fields.mediaRef} />
-        <Button type="submit" pending={pending} className="w-full">
+        <PhotoUploader id="update-photo" label="Photo" value={photos} onChange={setPhotos} onBusyChange={setUploading} max={1} error={fields.mediaRef} />
+        <Button type="submit" pending={pending} disabled={uploading} className="w-full">
           Post update
         </Button>
       </form>

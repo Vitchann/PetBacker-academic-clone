@@ -331,12 +331,15 @@ UC-15, UC-17, UC-32, UC-33 · SEQ-04, SEQ-06 · STD-02
 
 | Thao tác | Điều kiện |
 |---|---|
-| Đăng cập nhật | Booking *Confirmed* và đã tới giờ bắt đầu |
-| Hoàn thành | Booking *Confirmed* và đã tới giờ bắt đầu |
-| Đóng và đánh giá | Booking *Completed*, hoặc *Confirmed* nhưng đã hết thời gian đặt |
-| Hủy | Booking *Confirmed*. Chủ nuôi hủy vì tranh chấp khi dịch vụ đang diễn ra thì phải báo tranh chấp trước (BR-07) |
+| Đăng cập nhật | Booking *Confirmed* và `starts_at <= now < ends_at` (Stage 3 N1, quy tắc P) |
+| Hoàn thành | Booking *Confirmed*, `now >= starts_at`; Backer xác nhận dịch vụ đã xong, có cảnh báo nếu trước `ends_at` (N2/P) |
+| Đóng và đánh giá | Booking *Completed*, hoặc *Confirmed* với `now >= ends_at`; không thêm điều kiện phải chờ Backer Complete (N2/P) |
+| Hủy | Participant của booking *Confirmed* đã có payment *Succeeded*. Owner hủy vì tranh chấp sau start phải có notice đúng Owner/booking trước (BR-07, P) |
 
 - `GET` trả kèm trường `can`, cho biết người gọi đang làm được gì và lý do nếu không được. Giao diện dùng trường này để hiện nút, còn server vẫn kiểm tra lại khi thực hiện.
+- UC-15 giữ màn hình xác nhận closure rồi nhập rating/comment theo S17. Chỉ lần gửi review hợp lệ mới lưu closure và Owner → Backer Review trong cùng transaction; lỗi lưu rollback toàn bộ. Review tối đa một bản ghi/booking; author/Backer được suy ra từ quan hệ booking, không nhận từ client. Gửi lặp hoặc Complete đến sau Closed trả 409, không ghi lại hoặc hạ trạng thái.
+- UC-33 sau Complete thành công mở bước review Pet Owner minh họa theo S18, ghi rõ không lưu/công khai. Bước này không gọi API ghi dữ liệu và không thông báo payout. Trạng thái Completed có thể mở lại minh họa; các giá trị minh họa không được giữ sau reload.
+- Guard thời gian Complete và hai đường `Confirmed/Completed → Closed` là quy ước website P. Tài liệu S17/S18 không xác minh thứ tự giữa hai actor, tính độc lập hoặc việc bỏ qua/bắt buộc review của PetBacker thật. N2 giữ guard Complete hiện có theo xác nhận nhóm, không tự bắt chờ `ends_at`.
 - `treatment` là câu mô tả cách xử lý tiền theo báo cáo. API **không** tính số tiền hoàn và không hoàn tiền.
 
 ## Trò chuyện
@@ -366,7 +369,7 @@ UC-18, UC-19, UC-21
 |---|---|---|
 | `general` | `type`: `General enquiry`, `Account and profile`, `Request or booking`, `Listing and jobs` | Đã đăng nhập |
 | `refund` | `bookingId` | Là chủ nuôi của booking đã thanh toán |
-| `dispute` | `bookingId` | Là chủ nuôi; dịch vụ đang diễn ra, hoặc trong vòng 2 ngày sau khi hoàn thành |
+| `dispute` | `bookingId` | Owner only; intake policy P allows a started Confirmed booking, Completed or Closed. BR-10 is displayed; no automatic deadline calculation. |
 
 Cả ba dạng đều cần `title`, `message`, và có thể kèm `attachmentRef`.
 
@@ -421,3 +424,11 @@ Gửi tranh chấp hoặc yêu cầu hoàn tiền **không** làm đổi trạng
 | 7 | Backer | `POST /bookings/{id}/updates` | |
 | 8 | Backer | `POST /bookings/{id}/complete` | Booking *Completed* |
 | 9 | Owner | `POST /bookings/{id}/close` | Booking *Closed*, có đánh giá |
+
+## Stage 3 N3: intake and cancellation conventions (P)
+
+- UC-17 requires a successful stored payment and Confirmed booking, with participant authorization and a request-row lock. Owner complaint/dispute cancellation after start requires a Service dispute notice from this Owner for this booking (BR-07). Other cancellation branches do not acquire this notice requirement. Payment, request and quotation history remain unchanged. UC-16 request cancellation stays separate (BR-08).
+- UC-18 records a refund request for consideration, separately from cancellation. Receipt does not imply a decision, amount or payment refund.
+- UC-19 uses SupportEnquiry with booking context (Owner only per the report). Reporting alone does not cancel the booking or resolve a dispute. BR-10 says the Owner may open a dispute within two days after job completion; this is not an investigation or refund deadline. The demo displays this rule without deadline enforcement: timezone, boundaries and business timestamps remain unverified. In particular, completed_at is also written during Owner closure and is not used as proof of actual job completion. No 48-hour conversion, Closed/review or scheduled-end proxy is applied. Intake eligibility is a demo convention P, not evidence of real-platform enforcement.
+- UC-21 GET /enquiries returns only the authenticated author's records, ignoring client user/booking query selectors. No ticket detail endpoint is exposed. A new support screenshot upload is private to its uploader; ownership is checked when attaching, and media authorization remains on GET /media. The form preserves drafts on errors, blocks accidental overlapping submissions and waits for an in-progress screenshot upload. Separate intentional enquiries are not deduplicated by their content.
+- No new entity/enum, schema/migration, refund processing or staff-resolution workflow is introduced. Website verification is independent of the Stage 2 application survey.
