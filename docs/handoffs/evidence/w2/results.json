@@ -1,175 +1,335 @@
 {
-  "recordedAt": "2026-12-18T16:39:55.072Z",
-  "runtimeBase": "c23a6bd1d4436ea671af839dfa30875793937c3e",
-  "verification": "W2 source hashes match the isolated integration snapshot and are rechecked before commit. Test reports are separate invocations, never one aggregated run.",
-  "reproductionBeforeFix": {
-    "runtime": "c23a6bd1d4436ea671af839dfa30875793937c3e",
-    "n1Failed": 2,
-    "n2Failed": 1,
-    "observations": {
-      "F01": "Two CareUpdate records persisted for one synchronous double submit.",
-      "F02": "A successful response cleared the newer draft B.",
-      "F03": "The database was Closed with one Review while the old dialog remained open after losing the response."
-    }
-  },
-  "standalone": {
-    "database": "localhost:55432/petbacker_w2_review_test",
-    "n1": {
-      "passed": 17,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:21:19.064Z",
-      "durationMs": 108496
-    },
-    "n2": {
-      "passed": 15,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:23:08.862Z",
-      "durationMs": 76132
-    },
-    "n3": {
-      "passed": 16,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:24:26.932Z",
-      "durationMs": 77957
-    },
-    "unit": {
-      "passed": 71,
-      "failed": 0
-    },
-    "build": 0,
-    "typecheck": 0,
-    "lint": 0
-  },
-  "integration": {
-    "commit": "7f4777f1d0514e5d24bbc836b92a697c8eb86e35",
-    "buildSnapshot": "7f4777f1d0514e5d24bbc836b92a697c8eb86e35",
-    "buildToTestDiff": "none",
-    "latestMainVerified": "f7fda25718623cecae447cdcfe448a793051ac02",
-    "mergeOrder": [
-      "6d2b24cf143c006b16bf8e8eaba5670e776fe26f",
-      "27b769d71824a4080d62b22c1933a2dd0d7f8f9c",
-      "156d5c6d18a6cf76f3e7ed4551fe678835f3ff80",
-      "c23a6bd1d4436ea671af839dfa30875793937c3e",
-      "b1d82b3f13a17fbdaeffcf9e3b49e229473b1e7d",
-      "075baf60a0d47c64a8c4e20cb836554ba50193d2",
-      "f7fda25718623cecae447cdcfe448a793051ac02"
-    ],
-    "database": "localhost:55432/petbacker_w2_contract_test",
-    "n1": {
-      "passed": 17,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:35:36.188Z",
-      "durationMs": 94835
-    },
-    "n2": {
-      "passed": 15,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:37:12.930Z",
-      "durationMs": 65698
-    },
-    "n3": {
-      "passed": 16,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:38:19.874Z",
-      "durationMs": 58390
-    },
-    "paymentVersion": {
-      "passed": 2,
-      "failed": 0,
-      "skipped": 0,
-      "flaky": 0,
-      "startedAt": "2026-12-18T16:39:19.517Z",
-      "durationMs": 15275
-    },
-    "unit": {
-      "passed": 79,
-      "failed": 0
-    },
-    "build": 0,
-    "typecheck": 0,
-    "lint": 0
-  },
-  "migrations": [
-    {
-      "migration_name": "20261216000000_init",
-      "checksum": "876a61c3494600c59bcb7fcf86de58211cfa55b72937aa5f23e577a1f1b5dd59"
-    },
-    {
-      "migration_name": "20261218000000_quotation_versions",
-      "checksum": "d8e7dfefc0252ae49b6ea8f53d78895495d5330e70530eccdea8742cca1706e4"
-    },
-    {
-      "migration_name": "20261218010000_pet_profile",
-      "checksum": "46102b691956d0eaad9cf45bd30bdcda5ae84c4b48d62b3747ed7e87febc867d"
-    }
-  ],
-  "fixtureContract": {
-    "n2SnapshotsVerified": 21,
-    "n3SnapshotsVerified": 23,
-    "snapshotPairsMatch": true,
-    "missingPairRejectedBy": "Payment_version_pair",
-    "negativeProbeRolledBack": true,
-    "petProfileNullableColumnsVerified": [
-      "behavior",
-      "birthdate",
-      "clinic",
-      "health",
-      "sex"
-    ],
-    "payHelperUsesViewedQuotationVersion": true,
-    "directPayCallsInW2Suites": 0
-  },
-  "configGuard": [
-    {
-      "target": "non-local _test",
-      "rejected": true,
-      "exitCode": 1
-    },
-    {
-      "target": "local without _test suffix",
-      "rejected": true,
-      "exitCode": 1
-    }
-  ],
-  "demoUnchanged": {
-    "base": {
-      "tables": 28,
-      "unchanged": true,
-      "measurementSha256": "909fd03f8ffd1836f0b0fd5b79ae46733b2c335322dcfc91186e3565ab9d8e46"
+  "recordedAt": "2026-12-19T08:10:38.768Z",
+  "scope": "W2 fixture isolation only; independent reconstruction, not the original Viet run",
+  "previousVerification": {
+    "commit": "a4cf878a6108755744b6bc4d16855d99d2079a79",
+    "results": "https://github.com/Vitchann/PetBacker-academic-clone/blob/a4cf878/docs/handoffs/evidence/w2/results.json",
+    "standalone": {
+      "n1": 17,
+      "n2": 15,
+      "n3": 16,
+      "unit": 71
     },
     "integration": {
-      "tables": 28,
-      "unchanged": true,
-      "measurementSha256": "909fd03f8ffd1836f0b0fd5b79ae46733b2c335322dcfc91186e3565ab9d8e46"
+      "n1": 17,
+      "n2": 15,
+      "n3": 16,
+      "unit": 79,
+      "paymentVersion": 2
+    },
+    "note": "Historical separate invocations preserved in the linked commit; not counted as this full run."
+  },
+  "integration": {
+    "baselineMerge": "92b54678e3ba83e2500fd202a1140d1e15f7c6a8",
+    "fixedSnapshot": "d866f16651b06cc93a4ac72d60a376babfad2ed9",
+    "mergeOrder": [
+      "f7fda25718623cecae447cdcfe448a793051ac02",
+      "a4cf878a6108755744b6bc4d16855d99d2079a79",
+      "c503aaed129ff83ae6cce93d75e8017d2dad619d",
+      "5486ed34e7848f5875f30b7c24e9e37cd041d533",
+      "156d5c6d18a6cf76f3e7ed4551fe678835f3ff80"
+    ],
+    "method": "Independent reconstruction; original Viet merge SHA/CLI not supplied",
+    "uncommitted": "",
+    "textSha256": {
+      "tests/e2e/n1.spec.ts": "b53616b9f7208eb500b1a4fc492ef01615b153517fb0f3909efa748bf26ab298",
+      "tests/e2e/n2.spec.ts": "df7eadd51cd5697ea255c56a4364b4ebff620792e2b6971e7b8e36c4fecb195f",
+      "tests/e2e/n3.spec.ts": "2de4d1530bf86d8ad048adaaceeb03516bf2156af09c38b216410b7d66321fac",
+      "tests/e2e/w2-fixtures.ts": "a5fcc9d86e3b00a25a784f257ad2ea05ad73fe7fa349ebe0a19b6d85558d9819"
     }
   },
-  "w2TextSha256": {
+  "database": "localhost:55432/petbacker_w2_isolation_merge_test",
+  "build": {
+    "snapshot": "92b54678e3ba83e2500fd202a1140d1e15f7c6a8",
+    "exitCode": 0,
+    "productDiffToFixed": "none; only the four test/helper files changed"
+  },
+  "commands": {
+    "baseline": {
+      "action": "full",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T07:42:07.658Z",
+      "exitCode": 1,
+      "argv": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "--config",
+        "playwright.config.ts",
+        "--trace",
+        "off",
+        "--reporter",
+        "list,json"
+      ]
+    },
+    "w2": {
+      "action": "w2",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T07:59:02.777Z",
+      "exitCode": 0,
+      "argv": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "--config",
+        "playwright.w2.config.ts"
+      ]
+    },
+    "full": {
+      "action": "full",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T08:03:07.872Z",
+      "exitCode": 0,
+      "argv": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "--config",
+        "playwright.config.ts",
+        "--trace",
+        "off",
+        "--reporter",
+        "list,json"
+      ]
+    }
+  },
+  "baseline": {
+    "passed": 73,
+    "failed": 4,
+    "skipped": 0,
+    "flaky": 0,
+    "startedAt": "2026-12-19T07:42:08.946Z",
+    "durationMs": 429057,
+    "failedCases": [
+      {
+        "file": "flow.spec.ts",
+        "title": "owner and Backer complete a booking from discovery to review",
+        "project": "tablet-768",
+        "status": "unexpected",
+        "startedAt": "2026-12-19T07:48:35.962Z"
+      },
+      {
+        "file": "flow.spec.ts",
+        "title": "owner and Backer complete a booking from discovery to review",
+        "project": "mobile-390",
+        "status": "unexpected",
+        "startedAt": "2026-12-19T07:48:56.304Z"
+      },
+      {
+        "file": "rules.spec.ts",
+        "title": "invalid transitions are rejected",
+        "project": "desktop-1440",
+        "status": "unexpected",
+        "startedAt": "2026-12-19T07:47:43.504Z"
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "UC-17, UC-18, UC-19: dispute first, then cancel, then request a refund",
+        "project": "desktop-1440",
+        "status": "unexpected",
+        "startedAt": "2026-12-19T07:48:05.644Z"
+      }
+    ],
+    "seedListing": {
+      "id": "8bbb7784-e459-4633-b48c-fd954269744e",
+      "title": "Happy Paws Boarding",
+      "capacity": 4,
+      "status": "Listed"
+    },
+    "peakOccupiedPets": 9,
+    "w2BookingsLeft": 48,
+    "n1UpdatesOnSeed": 8
+  },
+  "nonFinalAttempt": {
+    "path": "w2-run/w2/results.json",
+    "passed": 48,
+    "failed": 1,
+    "cause": "Expired-dialog test expected an existing CareUpdate from the shared seed; now creates its own real prior update and asserts the Owner can still read it.",
+    "cleanup": {
+      "scopes": 50,
+      "bookings": 67,
+      "allIsolatedBeforeCleanup": true,
+      "allResidualCountsZero": true
+    }
+  },
+  "w2": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "startedAt": "2026-12-19T07:59:04.130Z",
+    "durationMs": 243479,
+    "projects": {
+      "n1": 18,
+      "n2": 15,
+      "n3": 16
+    },
+    "config": "playwright.w2.config.ts",
+    "workers": 1,
+    "cleanup": {
+      "scopes": 50,
+      "bookings": 67,
+      "allIsolatedBeforeCleanup": true,
+      "allResidualCountsZero": true
+    }
+  },
+  "full": {
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "startedAt": "2026-12-19T08:03:09.095Z",
+    "durationMs": 443002,
+    "config": "playwright.config.ts",
+    "projects": [
+      "desktop-1440",
+      "tablet-768",
+      "mobile-390"
+    ],
+    "workers": 1,
+    "affectedCases": [
+      {
+        "file": "flow.spec.ts",
+        "title": "owner and Backer complete a booking from discovery to review",
+        "project": "tablet-768",
+        "status": "expected",
+        "startedAt": "2026-12-19T08:09:44.481Z"
+      },
+      {
+        "file": "flow.spec.ts",
+        "title": "owner and Backer complete a booking from discovery to review",
+        "project": "mobile-390",
+        "status": "expected",
+        "startedAt": "2026-12-19T08:10:08.742Z"
+      },
+      {
+        "file": "rules.spec.ts",
+        "title": "invalid transitions are rejected",
+        "project": "desktop-1440",
+        "status": "expected",
+        "startedAt": "2026-12-19T08:08:52.406Z"
+      },
+      {
+        "file": "workflows.spec.ts",
+        "title": "UC-17, UC-18, UC-19: dispute first, then cancel, then request a refund",
+        "project": "desktop-1440",
+        "status": "expected",
+        "startedAt": "2026-12-19T08:09:10.985Z"
+      }
+    ],
+    "lastW2End": "2026-12-19T08:08:31.040Z",
+    "affectedCasesRunAfterW2WithoutReset": true,
+    "cleanup": {
+      "scopes": 50,
+      "bookings": 67,
+      "allIsolatedBeforeCleanup": true,
+      "allResidualCountsZero": true
+    }
+  },
+  "capacityAfter": {
+    "phase": "fixed",
+    "database": "localhost:55432/petbacker_w2_isolation_merge_test",
+    "listing": {
+      "id": "b67ed489-bb1c-45e4-afb4-ff13e91f1077",
+      "title": "Happy Paws Boarding",
+      "capacity": 4,
+      "status": "Listed"
+    },
+    "period": {
+      "start": "2026-12-18T17:00:00.000Z",
+      "end": "2026-12-21T02:00:00.000Z"
+    },
+    "peakConfirmedOrPendingHeldPets": 1,
+    "oneMorePetFits": true,
+    "legacyW2Bookings": [],
+    "seedN1Updates": 0,
+    "newW2Remaining": {
+      "users": 0,
+      "listings": 0,
+      "requests": 0
+    }
+  },
+  "checks": {
+    "typecheck": {
+      "action": "typecheck",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T08:00:23.258Z",
+      "exitCode": 0,
+      "argv": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    },
+    "lint": {
+      "action": "lint",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T08:00:35.442Z",
+      "exitCode": 0,
+      "argv": [
+        "node_modules/eslint/bin/eslint.js",
+        "."
+      ]
+    },
+    "unit": {
+      "action": "unit",
+      "project": "D:\\PTTK-HTTT\\.local\\worktrees\\w2-fixture-isolation",
+      "testDatabase": "petbacker_w2_isolation_merge_test",
+      "startedAt": "2026-12-19T07:53:46.699Z",
+      "exitCode": 0,
+      "argv": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "demo": {
+    "tables": 28,
+    "countsAndContentDigestsUnchanged": true
+  },
+  "fixtureContract": {
+    "usesSeedListingBookingPetOrActors": false,
+    "listingStatus": "Paused",
+    "capacityPerPrivateListing": 1,
+    "location": "Unique per scope",
+    "version": "Read from the newly created quotation; its actual items determine booking/payment amount and currency",
+    "paymentVersionPair": "Set together from that quotation when the versioned schema is present",
+    "cleanup": "Per-test finally, own graph IDs only, FK order; closes contexts before deletion; verifies 14 residual counts",
+    "failurePath": "Intentional failure removes its graph while another live scope remains readable",
+    "timeCoverage": "Running Care Update; past completion/closure; future/expired/invalid-state guards preserved"
+  },
+  "preservedProductSha256": {
     "src/frontend/components/booking-actions.tsx": "505550fb698e739634a24136bbc1ad1f3f878b1fe3c89fd04b22aa84cca78ef2",
     "src/frontend/components/messages.tsx": "010e6e7d26cd11eeeda908e75140ca11704cce8b339f953df54339d268af5c49",
     "src/frontend/components/booking-completion.tsx": "25dc2701b4473188bf8c0d1c02b0e62d36a8c77ea4fdd93f7db4850109d09f92",
     "src/frontend/components/account.tsx": "cf610aba101c2793e28ee546edae3af2270159b1bc064717b866e26a9220c406",
     "src/app/support/page.tsx": "b35c902190fbada2895eb1fa14451fc31241090719a77cb063f31173dcf6bff9",
-    "src/shared/constants.ts": "6e2d7f87af017a88c2582d2ec0367df6d17a052d56aa18cd0575765ebb8fbd80",
-    "tests/e2e/n1.spec.ts": "8e80963ee5a5cdae8c594c641ec3b8b4bf242ea83b406423eefd296a79385eff",
-    "tests/e2e/n2.spec.ts": "d31c1babf458b79af964323c79d61c2350e58a207ef8ad7cdf7b2de0e444f89a",
-    "tests/e2e/n3.spec.ts": "15448da0e56474fe5edcc2c56d5b4b1933a4989cfc399c02d0d3decb3d969faa",
-    "playwright.w2.config.ts": "2dd4ce68f5f69f634b7ae653cd9ddaaf6fed61ceba5fca6ced1cf93be992193a"
+    "src/shared/constants.ts": "6e2d7f87af017a88c2582d2ec0367df6d17a052d56aa18cd0575765ebb8fbd80"
   },
   "unchangedDecisions": [
-    "BR-10 display only, no deadline enforcement",
-    "Care Update starts_at <= now < ends_at",
-    "Quotation rollback/version behavior remains owned by Phong/W4"
-  ]
+    "F01/F02/F03 product fixes retained; Chau review threads left open",
+    "No product policy, schema, migration, payment or concurrency config changes",
+    "BR-10 display only; Care Update starts_at <= now < ends_at; quotation behavior remains Phong/W4 ownership",
+    "No demo/Vercel writes, reset, seed or deployment; Stage 2 survey unchanged"
+  ],
+  "evidence": {
+    "localRoot": "D:/PTTK-HTTT/.local/verification/stage3-w2-isolation",
+    "baselineReport": "baseline/full/results.json",
+    "finalW2Report": "w2-final/w2/results.json",
+    "finalFullReport": "fixed/full/results.json",
+    "audits": [
+      "baseline/capacity-audit.json",
+      "fixed/capacity-audit.json",
+      "w2-final/w2/fixture-audit",
+      "fixed/fixture-audit"
+    ],
+    "images": [
+      "f02-draft.png",
+      "f03-recovery.png"
+    ]
+  },
+  "limitation": "Original Viet merge SHA and CLI not supplied. Reconcile and rerun relevant differences when available."
 }
