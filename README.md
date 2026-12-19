@@ -21,8 +21,8 @@
 <p align="center">
   <a href="docs/report.pdf.pdf">Báo cáo Object-Oriented Analysis and Design (Phân tích thiết kế hệ thống thông tin)</a> ·
   <a href="docs/API.md">Tài liệu API</a> ·
+  <a href="https://petbacker-academic-clone.vercel.app/api-docs">Swagger (bản đang chạy)</a> ·
   <a href="docs/TAI_LIEU_DA_REVIEW.md">Tài liệu đã review</a> ·
-  <a href="docs/handoffs/W2_Nguyen.md">Bàn giao W2 — Nguyên</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
   <a href="#kịch-bản-demo-chính-khoảng-10-thao-tác-lớn">Kịch bản demo</a>
 </p>
@@ -66,7 +66,7 @@ Một tài khoản có thể vừa là Pet Owner vừa là Backer, đúng theo b
 
 ### Phạm vi
 
-Đã làm **32 trong 33 use case** của Visitor, Pet Owner và Backer (UC-01 đến UC-33). Một số use case chỉ làm một phần, xem [mục 5](#5-cần-cải-thiện-và-làm-rõ-để-phát-triển-tiếp).
+Đã triển khai, đầy đủ hoặc một phần, **32 trong 33 use case** của Visitor, Pet Owner và Backer (UC-01 đến UC-33). Một số use case chỉ làm một phần, xem [mục 5](#5-cần-cải-thiện-và-làm-rõ-để-phát-triển-tiếp). Đây là mức triển khai, **không phải kết quả nghiệm thu**: từng use case được nghiệm thu riêng theo bảng RTM và bảng test web của nhóm.
 
 | Không làm | Lý do |
 |---|---|
@@ -121,6 +121,35 @@ Mật khẩu chung là giá trị `DEMO_PASSWORD` trong file `.env` (mặc đị
 | `owner@petcare.test` | Mai Tran | Pet Owner có request và booking ở mọi trạng thái |
 | `backer@petcare.test` | Linh Pham | Backer có bài đăng, việc mới và booking đang chạy |
 | `both@petcare.test` | Alex Le | Một tài khoản có cả hai vai trò |
+
+### Bản đang chạy và cấu hình
+
+| Mục | Giá trị |
+|---|---|
+| Bản demo | https://petbacker-academic-clone.vercel.app (Vercel). Trang Swagger: `/api-docs` |
+| Phiên bản | Nhánh `main`, commit `6195f6e` ngày 19/12/2026. Mã ứng dụng ở `ba90b60` (đã ghép W1, W2, W3, W4); các commit sau đó chỉ đổi tài liệu. Vercel tự deploy từ `main` |
+| Cơ sở dữ liệu | PostgreSQL của Render (Singapore), gói miễn phí, hết hạn khoảng giữa 01/2027. Đã áp đủ 3 migration ngày 19/12/2026 |
+| Migration, theo thứ tự | `20261216000000_init`, `20261218000000_quotation_versions`, `20261218010000_pet_profile` |
+
+Biến môi trường (xem [.env.example](.env.example), không đưa giá trị thật vào Git):
+
+| Biến | Bắt buộc | Tác dụng |
+|---|---|---|
+| `DATABASE_URL` | Có | Chuỗi kết nối PostgreSQL 14+. `npm run db:local` tự tạo cho bản chạy trên máy |
+| `SESSION_SECRET` | Có | Khóa ký cookie phiên |
+| `APP_URL` | Có | Địa chỉ gốc, dùng trong liên kết chia sẻ và liên kết đặt lại mật khẩu |
+| `DEMO_PASSWORD` | Có khi nạp dữ liệu | Mật khẩu chung của các tài khoản demo. Hãy đặt giá trị riêng trước khi nạp dữ liệu cho bản công khai |
+| `PASSWORD_RESET_LINK_LOG` | Không | Liên kết đặt lại mật khẩu được ghi vào log khi chạy trên máy, không ghi trên Vercel trừ khi đặt `1` |
+| `TEST_DATABASE_URL` | Khi chạy E2E | Database riêng, tên **kết thúc bằng `_test`**, bị xóa và nạp lại mỗi lần chạy |
+
+**Dữ liệu mẫu** (sau `npm run db:seed` trên database trống): 9 người dùng, 11 bài đăng, 7 thú cưng, 22 yêu cầu, 15 báo giá, 13 booking, 14 lượt thanh toán, 9 đánh giá, 15 hội thoại, 1 yêu cầu hỗ trợ. Ngày trong dữ liệu mẫu tính theo thời điểm nạp.
+
+**Giới hạn đã biết:**
+- Thanh toán chỉ mô phỏng, không có tiền thật, không lưu thông tin thẻ.
+- Không gửi email thật và không có đăng nhập mạng xã hội.
+- Ảnh lưu trong PostgreSQL, tìm kiếm lọc trong bộ nhớ, chat hỏi lại server mỗi 4 giây.
+- Bản Vercel dùng gói miễn phí và database sẽ hết hạn; chưa có giới hạn số lần gọi API.
+- Bộ E2E chỉ chạy trên máy với database `_test`. Không chạy `npm run db:reset` hoặc E2E trên database demo hay database của Vercel.
 
 ---
 
@@ -279,12 +308,12 @@ docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích
 | `/backers/[id]` | Hồ sơ công khai của Backer | UC-04 |
 | `/register`, `/login` | Đăng ký, đăng nhập bằng email | UC-05, 06 |
 | `/forgot-password`, `/reset-password` | Đặt lại mật khẩu | UC-07 |
-| `/pets`, `/pets/new`, `/pets/[id]` | Danh sách, thêm, sửa, xóa thú cưng | UC-08 |
+| `/pets`, `/pets/new`, `/pets/[id]` | Danh sách, thêm, sửa, xóa thú cưng. Thông tin phụ (giới tính, ngày sinh, phòng khám, sức khỏe, tính cách) không bắt buộc | UC-08 |
 | `/favorites` | Bài đăng đã lưu | UC-09 |
 | `/requests` | Danh sách yêu cầu và booking của chủ nuôi | UC-12 |
 | `/requests/new` | Tạo yêu cầu từng bước, tự lưu nháp | UC-10, 11 |
 | `/requests/[id]` | Chi tiết, so sánh báo giá, hủy yêu cầu | UC-12, 16 |
-| `/quotations/[id]/book` | Xem chi phí, điều khoản, thanh toán mô phỏng | UC-14 |
+| `/quotations/[id]/book` | Xem chi phí theo đúng phiên bản báo giá, điều khoản, thanh toán mô phỏng (thành công, lỗi, chờ rồi đối soát) | UC-14 |
 | `/bookings/[id]` | Trung tâm của một booking: cập nhật, hoàn thành, đóng, đánh giá, hủy | UC-15, 17, 32, 33 |
 | `/jobs` | Việc phù hợp với Backer, dạng danh sách hoặc lịch | UC-29 |
 | `/jobs/[id]` | Job Summary, quan tâm, từ chối, gửi và sửa báo giá | UC-29, 30, 31 |
@@ -293,6 +322,7 @@ docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích
 | `/listings/new`, `/listings/[id]/edit` | Tạo và sửa bài đăng, giá, ảnh, Instant Booking | UC-22, 23, 27 |
 | `/profile`, `/profile/settings` | Hồ sơ, đổi tên, giới thiệu, đổi mật khẩu, đăng xuất | UC-20 |
 | `/support`, `/support/new` | Hỏi hỗ trợ, yêu cầu hoàn tiền, báo tranh chấp | UC-18, 19, 21 |
+| `/api-docs` | Trang Swagger gọi thử API, sinh từ `docs/API.md` | Tài liệu |
 
 ### File nên đọc trước
 
@@ -357,6 +387,8 @@ npm run test:e2e      # E2E, cần TEST_DATABASE_URL (db:local đã tạo sẵn)
 ```
 
 Test E2E dùng database riêng có tên kết thúc bằng `_test`, tự xóa và nạp lại mỗi lần chạy, nên không ảnh hưởng dữ liệu demo.
+
+E2E chạy bản build bằng `next start`, nên phải chạy `npm run build` lại sau mỗi lần đổi code, nếu không test sẽ chạy trên bản cũ. Trên Windows, tắt `npm run dev` trước khi build. Một lượt chạy đầy đủ mất khoảng 12 phút (một luồng, tuần tự).
 
 ### Kết quả gần nhất (19/12/2026, bản gộp W1–W4, commit `ba90b60`)
 
