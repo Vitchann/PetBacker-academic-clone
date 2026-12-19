@@ -1,6 +1,6 @@
 # W1 — Clean clone, migration and test runbook
 
-Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Chưa push branch local; cho tới khi Châu cho phép push/tạo PR, clone remote không tự có các commit W1 chưa công bố. Chỉ dùng checkout/commit chính xác được bàn giao, không dùng main cũ để tái lập kết quả W1.
+Đối tượng: reviewer/nhóm tích hợp. Đọc cùng [final handoff](W1_FINAL_HANDOFF.md) và [API](API.md). Branch `web/chau-owner` đã push; [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã mở với head được review `0bb77e6`, base lúc review `2dd67a3` trên `integration/stage3`. Theo kết quả Nguyên do Châu cung cấp ngày 19/12/2026, functional cross-review đạt **76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không phát hiện lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer riêng, không cộng vào baseline T17 hoặc coi là integration acceptance.
 
 ## 1. Chuẩn bị
 
@@ -12,7 +12,7 @@
 
 ## 2. Lấy source đúng phiên bản
 
-Sau khi branch đã được Châu cho phép công bố:
+Branch đã công bố; clone và kiểm tra đúng commit cần tái lập:
 
 ```powershell
 git clone --branch web/chau-owner https://github.com/Vitchann/PetBacker-academic-clone.git PetBacker-W1
@@ -21,7 +21,9 @@ git status --short --branch
 git log -1 --oneline
 ```
 
-Khi còn offline/local-only, có thể clone từ repo local đã nhận, checkout commit local được ghi trong handoff. Đó là cách xác minh cài mới của đợt này; không phải tuyên bố branch đã ở origin. File `.env`, backup, session và trace không được clone kèm.
+Để tái lập snapshot functional review, checkout `0bb77e6` sau khi clone; commit tài liệu sau đó không thay runtime. Bằng chứng clean clone tại mục 7 là lượt lịch sử clone từ local ở `4ccf4c8`, giữ nguyên kết quả và nguồn đã đo. Không chạy lại clean clone/T00–T17 chỉ vì cập nhật tài liệu. File `.env`, backup, session và trace không được clone kèm.
+
+Integration acceptance được ghi riêng trong [báo cáo integration, mục I-01](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote). Không gán kết quả local `bf83197` cho source resolve chính thức. Fetch mới thấy remote `6195f6e` chứa merge W1 `a529416`; đây là quan sát Git, không xác nhận thay Việt về trạng thái PR/approval hoặc nghiệm thu source cuối.
 
 ## 3. Cấu hình riêng, không ghi credentials vào tài liệu
 

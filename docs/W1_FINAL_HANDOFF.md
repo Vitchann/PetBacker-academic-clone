@@ -4,7 +4,9 @@ Châu · Team Leader / W1 · ngày 19/12/2026 · branch `web/chau-owner`.
 
 Bản này tổng hợp implementation thực tế để dùng viết final report; không thay thế sign-off của reviewer hoặc nghiệm thu bản deploy. Mốc được Châu xác nhận trước T17: `4ccf4c8` (T14–T16), giữ baseline T00–T13 `f91f36a`. Kết quả T17, clean-clone và T19 được chốt ở mục E/I; không dùng kết quả W1 để mặc định nghiệm thu W1–W4.
 
-**Cập nhật bàn giao mới nhất:** đã push thường W1 `360fb06` lên [web/chau-owner](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner), base PR do Châu xác nhận là `integration/stage3`. PR draft/compare link ở [W1_PR_PREPARATION.md](W1_PR_PREPARATION.md). W1 runtime giữ nguyên, không chạy lại T17/clean clone hoặc tạo lại ảnh/RTM. W2 `1d294b3` reviewer **3/3 Pass**; local full assembly `bf83197` **165/165 E2E**, **190/190 unit**, build/typecheck/lint Pass; **INT-TEST-01 Closed**. Remote integration `2dd67a3` thiếu W1, không được gán kết quả local. [Evidence cập nhật](evidence/w1-w4-integration/latest-validation.json).
+**Cập nhật D-01 — 19/12/2026:** W1 đã push thường đến `0bb77e6` lên [web/chau-owner](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner); [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4) đã mở, head được review `0bb77e6`, base lúc review `2dd67a3` (`integration/stage3`). Theo kết quả Nguyên do Châu cung cấp: **functional cross-review Pass, 76/76 unit và 11/11 kiểm chứng UI/API/DB độc lập**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Không diễn giải thành GitHub Approve hoặc integration acceptance. W1 runtime giữ nguyên; không chạy lại T17/clean clone, chụp lại ảnh hoặc tạo lại RTM.
+
+Kết quả lịch sử giữ riêng: W2 `1d294b3` reviewer **3/3 Pass**; local full assembly `bf83197` **165/165 E2E**, **190/190 unit**, build/typecheck/lint Pass; **INT-TEST-01 Closed trên bản local đó**. `2dd67a3` chưa có W1 tại thời điểm kiểm thử. Fetch mới thấy integration/main đã đến `6195f6e`, có merge W1 `a529416`; chưa dùng các số local để xác nhận source remote mới. [Evidence đã nhận](evidence/w1-w4-integration/latest-validation.json), [I-01: đối chiếu 11 file và bàn giao Việt](W1_W4_LOCAL_INTEGRATION.md#i-01--bàn-giao-conflict-và-đối-chiếu-remote).
 
 ## A. Implementation overview
 
@@ -251,11 +253,11 @@ Clean clone local code `4ccf4c8` cài mới thành công, không copy node_modul
 
 ## I. Final status, commits và việc Châu cần xử lý
 
-T00–T16 và T17 Done trong phạm vi W1, giữ kết quả đã được Châu xác nhận. **T18 Partial:** local package và push thường hoàn tất; PR/reviewer approval còn Pending. Base PR đã xác nhận `integration/stage3`; chưa tạo PR vì lệnh lấy Git credential cho GitHub API bị auto-review chặn “blocked by policy”, xem PR draft/compare link. **T19 Partial:** W2 mới và local full regression Pass, còn cross-review W1, nhánh integration chính thức, model/dependency sign-off và deploy/live acceptance.
+T00–T16 và T17 Done trong phạm vi W1, giữ kết quả đã được Châu xác nhận. **T18:** package, push, mở PR #4 và functional cross-review đã hoàn tất; chưa có xác nhận GitHub approval nên không tự đánh toàn task Done. D-01 cập nhật tài liệu trong commit sau `0bb77e6`, không đổi snapshot code được review. Việc GitHub API helper của agent bị chặn ở lượt trước là lịch sử; không còn là blocker mở PR vì PR #4 đã tồn tại. **T19 Partial:** W2 và local full regression Pass; I-01/acceptance của source resolve chính thức thuộc Việt/Châu, model/dependency sign-off và deploy/live acceptance còn riêng.
 
 **INT-TEST-01 đã đóng trên `bf83197`**, thay kết luận 147/153 lịch sử. Không có sửa runtime W1, migration hoặc module nghiệp vụ thành viên khác. Hai file untracked ban đầu giữ nguyên; no force-push/main merge/remote integration merge/deploy.
 
-Ref cuối đã fetch/đối chiếu: W2 `1d294b3`, W3 `5486ed3`, main `f7fda25`, W4 `c503aae`, remote integration `2dd67a3`, W1 đã push `360fb06` và commit báo cáo sau đó (xem HEAD). Main riêng chưa có expectedVersion đầy đủ; contract chính thức đã có trong remote integration và local full assembly.
+Refs tại lượt full local đã nhận: W2 `1d294b3`, W3 `5486ed3`, main `f7fda25`, W4 `c503aae`, integration `2dd67a3`; giữ nguyên evidence gắn với các ref đó. Lượt D-01 fetch thấy integration/main `6195f6e`, merge `a529416` có parents `2dd67a3` và `0bb77e6`, thêm fixture fix `ba90b60` và API docs `6195f6e`. Chỉ đối chiếu đọc, không checkout/resolve/push source integration hoặc main.
 
 Mốc commit trước T17: xem [W1_QUOTATION_INTEGRATION_RESULTS.md](W1_QUOTATION_INTEGRATION_RESULTS.md). [Phụ lục commit đầy đủ](evidence/w1-final/commits.json) lưu toàn bộ W1 từ `6d2b24c` đến mốc đóng gói, không chỉ những commit mới nhất. `89e2420` là commit T17 (evidence/RTM/screenshot). Các commit T18–T19 được cập nhật sau từng phần thực hiện; commit chốt tài liệu cuối xem git log.
 
@@ -281,17 +283,16 @@ Commit mới trên W1: `89e2420` T17, `1d79906` T18 local handoff/clean clone, `
 | T15 | Revision/payment consent/snapshot | Done phạm vi W1; dependency đã kiểm chứng |
 | T16 | Request cancellation | Done, đã được Châu xác nhận |
 | T17 | Final W1 testing | **Done**, 144 unit/101 E2E mới |
-| T18 | Commit/handoff/PR | **Partial**: package/push xong, base đã xác nhận; PR/reviewer Pending |
-| T19 | Cross-review/integration acceptance | **Partial**: latest W2 3/3 và local full 165/165 Pass; official integration/model/dependency/live gates còn Pending |
+| T18 | Commit/handoff/PR | **Partial**: package/push/PR #4/functional review Pass; GitHub approval chưa được xác nhận |
+| T19 | Cross-review/integration acceptance | **Partial**: W1 functional review, W2 retest và local full Pass; I-01/official integration/model/dependency/live acceptance còn tách riêng |
 
 Tổng thể **18 task Done (T00–T17), 2 Partial (T18–T19)**. Không còn acceptance criterion Blocked của T14–T16 trong phạm vi W1 đã được nghiệm thu. Không đánh dấu Đợt 5 hoặc toàn Stage 3 Done từ kết quả này.
 
 | Việc còn lại cần Châu/nhóm khi online | Người/phạm vi |
 |---|---|
-| Mở PR W1 từ draft/compare link, base `integration/stage3` đã được Châu xác nhận; branch đã push | Châu; GitHub API auth helper bị auto-review chặn, chưa tạo PR |
-| Review W1 và xác nhận fixes nếu có | Nguyên theo phân công; self-test không thay cross-review |
+| PR #4 đã mở, W1 functional review Pass; xem D-01 và quyết định review/approval chính thức | Châu/Nguyên; không tự submit Approve |
 | Xem báo cáo retest F01–F03 rồi quyết định review PR #1 | Châu; không auto-approve/comment |
-| Nhận/review W1 vào integration chính thức, giữ các merge resolutions và chốt source | Việt tích hợp, Nguyên review W1; INT-TEST-01 đã đóng trên local full source, không cần sửa lại fixture |
+| I-01: chốt source resolve và kiểm thử phần bị ảnh hưởng trước integration acceptance | Việt phụ trách; 11 file và invariant đã đối chiếu trong báo cáo integration, không resolve/push trùng |
 | Deploy commit đã duyệt, Châu kiểm tra URL live và chốt Stage 3 | Việt deploy + Châu nghiệm thu; chưa dùng local Pass thay live evidence |
 | Đồng bộ delta report/model/RTM/Change Log và final package | Đúng owner từng model; dùng mục G làm input, không sửa survey status |
 

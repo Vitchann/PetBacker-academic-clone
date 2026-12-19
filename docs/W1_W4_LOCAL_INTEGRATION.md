@@ -1,6 +1,34 @@
 # W1–W4 — Kiểm chứng bản ghép local của Châu
 
-## Cập nhật source cuối — 19/12/2026
+## I-01 — Bàn giao conflict và đối chiếu remote
+
+**Cập nhật 19/12/2026:** Châu cung cấp functional cross-review W1 của Nguyên trên [PR #4](https://github.com/Vitchann/PetBacker-academic-clone/pull/4), head `0bb77e6`, base lúc review `2dd67a3`: **76/76 unit, 11/11 UI/API/DB độc lập Pass**, không có lỗi chức năng W1 chặn review trong phạm vi đã kiểm tra. Đây là kết quả reviewer được bàn giao, không phải suite chạy lại bởi agent hoặc integration acceptance.
+
+Thông tin I-01 bàn giao nêu 11 file conflict do Việt xử lý. Fetch đọc mới nhất thấy `origin/integration/stage3` và `origin/main` ở **`6195f6e84380db69c5bde1183ebf95277d213da0`**, chứa merge **`a529416`** (parents `2dd67a3`, `0bb77e6`), fixture fix `ba90b60`, rồi API/OpenAPI docs `6195f6e`. PR #4 head qua Git ref vẫn `0bb77e6`. `git show --remerge-diff a529416` xác định đúng 11 file bên dưới. Quan sát ancestry không xác nhận PR đã merge/approve trên GitHub hoặc Việt đã bàn giao source cuối. Agent không tạo merge, resolve hoặc push source nào vào integration/main.
+
+Đối chiếu source remote `6195f6e` với local **`bf83197` đã Pass 165/165** (giữ nguyên worktree/checkpoint):
+
+| File conflict | Kết quả đối chiếu và điểm phải giữ |
+|---|---|
+| `docs/API.md` | Remote bổ sung lỗi 400/404/409/422 và rule payment đã chốt; giữ expectedVersion/amount, snapshot cũ, request-wide Pending/reconcile. Không lấy prose cũ ghi đè contract mới |
+| `docs/W3.md` | Khớp local; giữ phạm vi và bàn giao W3 |
+| `src/app/requests/[id]/page.tsx` | Khớp local: dùng Owner quotation component của W1; bỏ QuoteCard cũ trùng, giữ đúng request/Backer/version và trạng thái action |
+| `src/app/services/[id]/page.tsx` | Remote đọc query một lần qua readQuery và đưa preview Notice lên trước Back to results. Giữ returnTo đã kiểm tra, Listed-only Contact, public preview không Save/Contact listing của chính mình |
+| `src/backend/schemas.ts` | Khớp local: giữ Decimal input string/number tối đa hai decimals của base, expectedVersion; đồng thời strict Pet/photo, partial draft và expectedReview của W1 |
+| `src/backend/services/bookings.ts` | Khớp local và base `2dd67a3`: giữ `Prisma.Decimal.equals` ở initial/reused attempt, W2 participant ACL/paid/state guards, snapshot quotation/version/items/amount/currency và idempotency; không thay bằng so chuỗi `toFixed(2)` |
+| `src/backend/services/jobs.ts` | Khớp local: giữ matching/policy của W3, current-version items và revision chỉ trước Hired; W1 cancellation/visibility không bị bỏ |
+| `src/backend/services/requests.ts` | Chỉ đổi thứ tự import. Giữ expectedReview dưới request lock, partial-date merge, Listed-only target lock, ownership, lifecycle, Pending/Succeeded cancellation guards và history |
+| `src/frontend/components/photo-uploader.tsx` | Khớp local: giữ cả `disabled` của W1 và `onBusyChange` của W2; không ghi đè mất một prop |
+| `tests/e2e/quotation-versions.spec.ts` | Khớp local sau `ba90b60`: fixture có ảnh Owner-owned, giữ same-total revision/Pending/snapshot/retry assertions và các ca W3 |
+| `tests/e2e/rules.spec.ts` | Khớp local: giữ Failed cho phép revision và stale consent 409; không bỏ assertion để ghép Pass |
+
+So toàn bộ `src`, `tests`, `prisma`, package/lockfile và Playwright config: chỉ khác **hai file source** là service page và thứ tự import requests nêu trên; test/schema/migrations/dependencies không đổi. Checkout, messages/support, completion/closure/paid cancellation và payment engine khớp local. Không tạo schema/migration hoặc sửa module thành viên khác.
+
+**Gate tiếp theo thuộc Việt/Châu:** chốt commit resolve chính thức và xác nhận kết quả integration gắn đúng commit. Với diff hiện quan sát, ưu tiên kiểm tra public preview (own listing không Save/Contact) và Back to results giữ query/context; nếu source cuối có thêm delta thì mở rộng kiểm tra đúng phần ảnh hưởng và regression cần thiết. Không chạy lại T00–T17/full cross-review vì D-01, không gán 165/165 của `bf83197` cho `6195f6e`, không tự đánh I-01/integration acceptance Done. Không có lượt test mới, ảnh/RTM hoặc DB thao tác nào trong cập nhật tài liệu này.
+
+**Nội dung sẵn để Châu gửi Việt (chưa gửi):** Nguyên đã functional review PR #4/0bb77e6 Pass 76 unit + 11 UI/API/DB. Mình đã đối chiếu 11 conflict với local bf83197: Decimal idempotency, W2 ACL/paid guards/snapshot và W1 expectedReview/lifecycle/cancel đều được giữ trong source remote hiện thấy 6195f6e. Chỉ còn delta service preview/query/Notice và import order so với bản local đã test; chi tiết từng file trong mục I-01. Nhờ Việt xác nhận source resolve cuối và evidence integration đúng commit; Châu không resolve/push trùng hoặc coi functional review thay integration acceptance.
+
+## Kiểm chứng local đã nghiệm thu — 19/12/2026
 
 | Source đã fetch/xác minh | Commit và kết luận ancestry |
 |---|---|
