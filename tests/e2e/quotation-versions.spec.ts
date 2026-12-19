@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BACKER, closeSessions, iso, ok, payment, quoteFor, session, submittedRequest } from "./helpers";
+import { BACKER, closeSessions, iso, ok, payment, quoteFor, session, submittedRequest, uploadPetPhoto } from "./helpers";
 
 test.afterEach(async ({ browser }) => closeSessions(browser));
 
@@ -88,7 +88,7 @@ test("BR-03: check directed pets on submit and after the policy changes", async 
   const { api: backer } = await session(browser, { email: "bao@petcare.test" });
   const listing = (await ok(owner("GET", "/listings?category=Pet+Boarding"))).items.find((l: { title: string }) => l.title === "Cozy Cat Home");
   for (const [species, weightBand] of [["Bird", "1-5kg"], ["Cat", "20-40kg"]]) {
-    const pet = await ok(owner("POST", "/pets", { name: "Test pet", species, weightBand, photos: [] }));
+    const pet = await ok(owner("POST", "/pets", { name: "Test pet", species, weightBand, photos: [await uploadPetPhoto(owner)] }));
     const draft = await ok(owner("POST", "/requests", {
       category: "Pet Boarding", location: "Ho Chi Minh City", startsAt: iso(97), endsAt: iso(99), pickupRequired: false,
       targetListingId: listing.id, petIds: [pet.id],
