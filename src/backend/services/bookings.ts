@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { canClose, canComplete, canPostUpdate, canReportDispute, cancellationOutcome, hasStarted, type CancelReason } from "@/shared/booking-policy";
 import { ENQUIRY } from "@/shared/constants";
 import { DomainError } from "@/shared/errors";
@@ -88,6 +88,7 @@ type PayInput = { attemptKey: string; method: string; outcome: GatewayOutcome; e
 
 export async function payForQuotation(user: SessionUser, quotationId: string, input: PayInput) {
   const first = await ownQuotation(db, user, quotationId);
+  const expectedAmount = new Prisma.Decimal(input.expectedAmount);
 
   // 1. Create or reuse the pending booking and record the attempt before calling the gateway.
   const attempt = await tx(async (t) => {
@@ -95,7 +96,7 @@ export async function payForQuotation(user: SessionUser, quotationId: string, in
     const repeated = await t.payment.findUnique({ where: { attempt_key: input.attemptKey }, include: { booking: true } });
     if (repeated) {
       if (repeated.booking.request_id !== first.request_id) throw new DomainError("CONFLICT", "This payment attempt belongs to another booking.");
-      if (repeated.quotation_id !== quotationId || repeated.quotation_version !== input.expectedVersion || repeated.amount.toFixed(2) !== input.expectedAmount) {
+      if (repeated.quotation_id !== quotationId || repeated.quotation_version !== input.expectedVersion || !repeated.amount.equals(expectedAmount)) {
         throw new DomainError("CONFLICT", "This attempt key is already in use for different charges.");
       }
       return { id: repeated.payment_id, repeated: true };
@@ -111,7 +112,7 @@ export async function payForQuotation(user: SessionUser, quotationId: string, in
     if (reason) throw new DomainError("RULE", reason);
     if (r.target_listing_id && q.listing_id !== r.target_listing_id) throw new DomainError("RULE", "This quotation is for a different listing.");
     const total = quotationTotal(q.items, q.currency);
-    if (q.version !== input.expectedVersion || total !== input.expectedAmount) {
+    if (q.version !== input.expectedVersion || !expectedAmount.equals(total)) {
       throw new DomainError("CONFLICT", "The Backer changed this quotation while you were reviewing it. Check the new charges before paying.");
     }
     if (r.booking?.payments.some((p) => p.status === "Pending")) {

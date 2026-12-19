@@ -290,7 +290,7 @@ UC-14 · SEQ-03 · **Không có tiền thật, không nhận thông tin thẻ.**
 | `attemptKey` | Mã do client tự tạo cho mỗi lần thử, 16 đến 128 ký tự. Gửi lại cùng mã thì chỉ xử lý **một lần** |
 | `method` | `Demo card`, `Demo e-wallet`, `Demo bank transfer` |
 | `outcome` | Kết quả muốn mô phỏng: `success`, `failure`, `unresolved` |
-| `expectedAmount` | Tổng tiền người dùng đang thấy. Khác tổng hiện tại thì trả 409 |
+| `expectedAmount` | Tổng tiền đã xem, dạng chuỗi thập phân hoặc số, tối đa 2 chữ số sau dấu chấm. `150000` và `"150000.00"` tương đương cả khi gửi lại cùng `attemptKey`. Sai số tiền hoặc phiên bản trả 409. |
 | `expectedVersion` | Bắt buộc. Số nguyên dương từ `GET /quotations/{quotationId}`. Nếu phiên bản đã đổi, trả 409 kể cả khi tổng tiền bằng nhau. Tải lại và yêu cầu xác nhận trước khi thử lại. |
 
 Kết quả khi thành công:

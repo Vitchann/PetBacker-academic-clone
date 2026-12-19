@@ -75,7 +75,9 @@ export const paySchema = z.object({
   attemptKey: z.string().min(16).max(128),
   method: z.enum(PAYMENT_METHODS, { error: "Choose a payment method." }),
   outcome: z.enum(MOCK_OUTCOMES),
-  expectedAmount: z.string(),
+  // Match DECIMAL(12,2) without rounding a different charge into a match.
+  expectedAmount: z.union([z.string(), z.number()]).transform(String)
+    .pipe(z.string().regex(/^\d{1,10}(?:\.\d{1,2})?$/, "Enter a valid amount with at most two decimals.")),
   expectedVersion: z.number().int().positive(),
   agreeTerms: z.literal(true, { error: "Agree to the terms before paying." }),
 });

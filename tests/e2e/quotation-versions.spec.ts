@@ -5,6 +5,27 @@ const revised = (quantity: number, unitAmount: number) => ({
   items: [{ itemType: "Pet Boarding", unit: "night", quantity, unitAmount }],
 });
 
+test("R-04: equivalent decimal amounts reuse one payment, different charges conflict", async ({ browser }) => {
+  const { api: owner } = await session(browser, { register: "Decimal Owner" });
+  const { api: backer } = await session(browser, { email: BACKER });
+  const id = await submittedRequest(owner, { start: iso(112), end: iso(114) });
+  const q = await quoteFor(backer, id, "75000");
+  const path = `/quotations/${q.id}`;
+  const body = payment(q);
+  expect(q.total).toBe("150000.00");
+  const pay = (expectedAmount: string | number) => owner("POST", path + "/pay", { ...body, expectedAmount });
+  const first = await ok(pay("150000"));
+  expect(first.paymentStatus).toBe("Succeeded");
+  for (const amount of ["150000.00", "150000.0", "150000", 150000]) {
+    expect(await ok(pay(amount))).toEqual(first);
+  }
+  expect((await pay("150000.01")).status).toBe(409);
+  expect((await owner("POST", path + "/pay", { ...body, expectedVersion: q.version + 1 })).status).toBe(409);
+  expect((await pay("150000.001")).status).toBe(400);
+  expect((await pay("invalid")).status).toBe(400);
+  expect((await ok(owner("GET", path))).payments).toHaveLength(1);
+});
+
 test("BR-05: same total still needs review, pending success accepts the original lines", async ({ browser }) => {
   const { api: owner, page } = await session(browser, { register: "Version Owner" });
   const { api: backer } = await session(browser, { email: BACKER });
