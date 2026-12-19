@@ -48,12 +48,12 @@ Raw evidence và command timestamps của T17 ở `.local/w1-final-acceptance/`;
 
 ## Live/demo follow-up — 19/12/2026
 
-Không chạy lại W01–W34 hoặc unit/full E2E; các dòng trên vẫn là kết quả T17 tại source W1. UC-05 login/session (W4 dependency), UC-08/11 và màn hình W3 chỉ được kiểm tra đọc trong lượt bổ sung này, không tạo TC khảo sát hoặc tăng số W1 test.
+Không chạy lại W01–W34 hoặc unit/full E2E; các dòng trên vẫn là kết quả T17 tại source W1. Lượt bổ sung chỉ thực hiện ba login UC-05 (W4 dependency); cả ba bị từ chối nên chưa mở được màn hình Owner UC-08/11, W3 hoặc kiểm tra logout/session. Không tạo TC khảo sát hoặc tăng số W1 test.
 
 | Tài khoản | Kết quả lượt bổ sung | Phạm vi |
 |---|---|---|
-| owner@petcare.test | Blocked | Chưa thực thi; chờ mật khẩu Vercel chính thức qua file riêng |
-| backer@petcare.test | Blocked | Chưa thực thi; chờ mật khẩu Vercel chính thức qua file riêng |
-| both@petcare.test | Blocked | Chưa thực thi; chờ mật khẩu Vercel chính thức qua file riêng |
+| owner@petcare.test | Fail | Login HTTP 400; vai trò/logout/phiên Blocked; screenshot đã xóa và che password |
+| backer@petcare.test | Fail | Login HTTP 400; vai trò/logout/phiên Blocked; screenshot đã xóa và che password |
+| both@petcare.test | Fail | Login HTTP 400; vai trò/logout/phiên Blocked; screenshot đã xóa và che password |
 
-LIVE-CONFIG-01 còn Blocked; không gán Fail cho ứng dụng khi chưa có credential. Deployment provenance Closed bằng evidence GitHub/Vercel và Việt xác nhận; [evidence demo riêng](evidence/w1-live-final/demo-accounts-followup.json), [provenance](evidence/w1-live-final/deployment-provenance-followup.json). RTM W1 trong handoff giữ nguyên mã UC/FR/BR/W/TC, chỉ bổ sung trạng thái dependency live này; RTM/UML nhóm vẫn cần owner đồng bộ.
+LIVE-CONFIG-01 còn mở: ba ca login Fail bằng credential được cung cấp; vai trò/logout Blocked. Chưa đủ căn cứ quy thành lỗi runtime; Việt cần xác minh credential/seed live. Deployment provenance Closed bằng evidence GitHub/Vercel và Việt xác nhận; [evidence demo riêng](evidence/w1-live-final/demo-accounts-followup.json), [provenance](evidence/w1-live-final/deployment-provenance-followup.json). RTM W1 trong handoff giữ nguyên mã UC/FR/BR/W/TC, chỉ bổ sung trạng thái dependency live này; RTM/UML nhóm vẫn cần owner đồng bộ.

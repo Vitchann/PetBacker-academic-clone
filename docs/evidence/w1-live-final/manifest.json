@@ -29,6 +29,39 @@
       "capturedAt": "2026-12-19T13:50:20.509Z",
       "sha256": "0549bae77361e007eb316373ef3dfe2004bc9c1c97902facdb19a8af4c2b6c58",
       "provenance": "Live Vercel; exact Git SHA not independently exposed; synthetic acceptance data only."
+    },
+    {
+      "file": "demo-owner-failure.png",
+      "account": "owner@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:41:56.363Z",
+      "sha256": "f63faba7300933aa3e1e23b1e286faf4bc9eb2bf7c4b648733f27f5d14950326",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-backer-failure.png",
+      "account": "backer@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:41:58.468Z",
+      "sha256": "521993cb53333313437c64f8fa7756807ed8ef036024432e09afd77b36173113",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-both-failure.png",
+      "account": "both@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T14:42:00.241Z",
+      "sha256": "63869dd88e8699c2a7cf758a492445527077334b679eccdb46cb81148f7b7193",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
     }
   ],
   "reviewedVisually": true,
@@ -42,14 +75,14 @@
     },
     {
       "file": "demo-accounts-followup.json",
-      "status": "Blocked",
+      "status": "Fail",
       "invocation": "Separate from original live and L11; no sum of invocations",
       "scope": "Read-only demo login/session/role pages",
-      "sha256": "f9694a349feba8dc1ebd7c4a7119714b5b123c32f412727f6d4192c6bae6a60b"
+      "sha256": "16a8067987c709d324bf5854f4f9d6a57b390a4a14b867d8e5b3567e1af26529"
     }
   ],
   "finalPublicationCheck": {
-    "checkedAt": "2026-12-19T14:41:26.212Z",
+    "checkedAt": "2026-12-19T14:43:45.516Z",
     "base": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
     "existingDocumentationPR": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5",
     "runtimeDiffEmpty": true,
@@ -59,8 +92,8 @@
     "D01CurrentStatusFiles": 6,
     "D01StaleCurrentStatuses": [],
     "historicalFiguresAndResultsPreserved": true,
-    "testsRun": "None; no unit/full E2E or previously accepted live flows repeated",
-    "demoSupplement": "Not executed; official credential file unavailable",
+    "testsRun": "Only the three official demo login attempts; no unit/full E2E or previously accepted live flows repeated",
+    "demoSupplement": "Three login Fail HTTP 400; role/session/logout checks Blocked",
     "databaseOperations": "None",
     "deploymentOperations": "None"
   }
