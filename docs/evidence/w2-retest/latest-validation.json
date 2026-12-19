@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-19",
+  "head": "1d294b36cf33b59702f2a1e7288edf44116ac7e4",
+  "previousHead": "a4cf878a6108755744b6bc4d16855d99d2079a79",
+  "runtimeDiff": "",
+  "reviewer": {
+    "cases": [
+      "CR01 / F01",
+      "CR02 / F02",
+      "CR06 / F03"
+    ],
+    "stats": {
+      "startTime": "2026-12-19T12:06:37.107Z",
+      "duration": 40972.844000000005,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "checks": [
+      {
+        "name": "reviewer-three",
+        "executable": "C:\\Program Files\\nodejs\\node.exe",
+        "args": [
+          "node_modules/@playwright/test/cli.js",
+          "test",
+          "--config",
+          "C:/Users/Windows/Documents/PetBacker-Stage3-final-evidence/w2/independent.config.cjs",
+          "--grep",
+          "CR01|CR02|CR06"
+        ],
+        "start": "2026-12-19T12:06:35.381Z",
+        "end": "2026-12-19T12:07:18.118Z",
+        "exit": 0
+      }
+    ],
+    "harnessSHA256": "dc8224ec9cb02544855e81402b22a67621c01102dc939dd2bb4daa0b2a6e4ae1",
+    "adaptation": "Original reviewer assertions retained; only paths/private DB guard adjusted and screenshot calls removed. Only CR01/CR02/CR06 selected.",
+    "newScreenshots": 0,
+    "databaseFacts": {
+      "F01": {
+        "posts": 1,
+        "persistedUpdates": 1
+      },
+      "F02": {
+        "firstSaved": 1,
+        "nextSaved": 0,
+        "newDraftRetained": true
+      },
+      "F03": {
+        "status": "Closed",
+        "posts": 1,
+        "verificationReads": 1,
+        "reviewRows": 1,
+        "rating": 5
+      }
+    }
+  },
+  "fixtureGate": {
+    "integrationHead": "bf83197a38ceda31554a809cfb7d0ae3dc414dde",
+    "fullE2E": 165,
+    "passed": 165,
+    "audits": {
+      "scopes": 50,
+      "isolatedAll": true,
+      "residualZeroAll": true,
+      "tests": [
+        "UC-32: the service expires while an update dialog is open; backend rejects it and both entry points close",
+        "W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching",
+        "F03: committed closure with lost response recovers the saved review without reposting",
+        "UC-17: concurrent participant cancellations have one winner and preserve the first result",
+        "UC-17: outsiders and non-hired Backers cannot cancel by changed ID or API",
+        "UC-15: actual Review unique-constraint failure rolls back booking state and the UI can retry",
+        "F03: an uncommitted failed closure keeps the draft and allows an explicit retry",
+        "UC-17: invalid status/unpaid/validation requests do not mutate bookings or payments",
+        "F02: A success response preserves a newer draft B",
+        "UC-15: validation failure leaves status/review untouched; valid input ignores forged reviewer and subject",
+        "UC-17: Owner personal/other and hired Backer before/after-start branches require no dispute notice",
+        "UC-13: conversation list receives new previews without a manual reload",
+        "UC-13/32: outsiders and a competing Backer cannot read or write the hired conversation or booking",
+        "BR-07: wrong booking, wrong author and general tickets cannot substitute for this Owner's dispute notice",
+        "UC-32: failed update keeps the dialog and draft without a success toast or saved record",
+        "UC-32: status, time and media ownership are enforced by the backend",
+        "UC-21: Owner and Backer submit support with optional screenshots; concurrent UI submit issues one POST",
+        "UC-32: Backer posts a real photo from booking and chat; Owner sees it after reload and polling",
+        "UC-33: complete job then illustrate reviewing the Owner without any saved review",
+        "F02: editing back to the same text is still a new draft",
+        "F01: Care Update failure releases the synchronous lock and a retry can save",
+        "UC-15: S17 confirmation then review closes a Confirmed booking and appears publicly on the right Backer",
+        "UC-13: two sessions exchange messages, preserve separate identical sends and reload without duplicates",
+        "UC-21: private screenshots and ticket lists remain restricted to their author after reload and ID tampering",
+        "UC-17: a cancellation racing Complete cannot overwrite a terminal or completed state",
+        "BR-07/UC-19/18: notice then cancellation then refund intake are three separate stored actions",
+        "UC-21: wait for screenshot upload; validation/server/network failures retain draft and attachment",
+        "UC-17/BR-08: Owner cancellation before service preserves paid history and differs from request cancellation",
+        "UC-18/19: only the booking Owner can create contextual intakes; client user/type fields are ignored",
+        "F02: A failure response preserves a newer draft B",
+        "BR-10: display the opening rule without enforcing 48h or treating Closed/end/review as job completion",
+        "N2: policy P rejects invalid states and early actions without adding an ends_at wait to Complete",
+        "UC-13: repeated submits during one in-flight send create only one message",
+        "UC-32: private image is not served from a previous participant's browser cache after logout",
+        "F03: unavailable reconciliation keeps the draft and only a GET check can unlock recovery",
+        "UC-15: repeated form submits during one pending request save one review",
+        "UC-21: backend validates type/title/message/booking/ref and never saves invalid submissions",
+        "UC-32: cannot submit while its photo is still uploading",
+        "UC-17: hired Backer cancels through the booking UI without a refund or account-review success claim",
+        "UC-33: a stale Complete dialog after Owner closure cannot show the review illustration as success",
+        "UC-33: simultaneous UI clicks issue only one pending Complete request",
+        "N2: concurrent and repeated API requests have one effect and cannot downgrade Closed",
+        "UC-17: failed send preserves reason/details; two simultaneous submits send one request",
+        "UC-13: a late polling snapshot cannot remove a newly sent message",
+        "F01: two synchronous Care Update submits persist one request and record",
+        "UC-13: HTTP and network send failures retain the draft, show an error and persist nothing",
+        "N2: backend rejects wrong roles, outsiders and anonymous callers for both actions",
+        "N2: close HTTP/network failure is not reported as success",
+        "N2: complete HTTP/network failure is not reported as success",
+        "W2 isolation: failed scope cleanup preserves another scope and excludes live fixtures from matching"
+      ]
+    },
+    "remaining": {
+      "users": 0,
+      "listings": 0,
+      "requests": 0
+    },
+    "seedListing": {
+      "capacity": 4,
+      "display_status": "Listed"
+    }
+  },
+  "recommendation": "Approve (proposal for Chau; no GitHub review submitted)",
+  "rawEvidence": "C:/Users/Windows/Documents/PetBacker-Stage3-final-evidence/w2",
+  "priorEvidence": "validation.json remains the accepted a4cf878 record"
+}

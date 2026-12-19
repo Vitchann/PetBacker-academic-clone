@@ -1,5 +1,39 @@
 # W1–W4 — Kiểm chứng bản ghép local của Châu
 
+## Cập nhật source cuối — 19/12/2026
+
+| Source đã fetch/xác minh | Commit và kết luận ancestry |
+|---|---|
+| W1 đã push origin/web/chau-owner | `360fb061b0cc05c87257f51ab38b775369a2af47`; runtime vẫn mốc đã được nghiệm thu |
+| W2 PR #1 | `1d294b36cf33b59702f2a1e7288edf44116ac7e4`, sửa isolation, giữ F01–F03 |
+| W3 PR #3 / phong | `5486ed34e7848f5875f30b7c24e9e37cd041d533` |
+| Main / W4 nền | `f7fda25718623cecae447cdcfe448a793051ac02`; branch W4 thêm docs/API tại `c503aae` |
+| Remote integration/stage3 | `2dd67a37fe4d445193c697d41ec1550e8c400b37`: chứa W2/W3/W4/Pet Profile/main nêu trên, **chưa có W1** |
+| Bản ghép đủ W1–W4 được kiểm thử | **`bf83197a38ceda31554a809cfb7d0ae3dc414dde`**, branch local `integration/chau-stage3-updated`, cùng worktree cũ |
+
+Không chạy E2E rồi gán kết quả local cho remote `2dd67a3`. Bản local giữ các xử lý conflict W1 đã review ở `311409d`, merge checkpoint W1 đã push thành `d510d4e`, rồi merge remote integration mới thành `bf83197`. Lượt merge mới chỉ conflict `docs/API.md`: nhận mô tả Decimal/expectedAmount và version chính thức, giữ các phần W1 khác. Runtime services/checkout/schema/migrations auto-merge; không sửa code thành viên khác để làm Pass.
+
+### Đối chiếu contract W3/W4
+
+- `5486ed3` so với `27b769d`: `expectedAmount` nhận string/number thập phân tối đa hai chữ số, chuyển chuỗi rồi so bằng `Prisma.Decimal.equals` ở cả initial pay và reused attempt. `150000`, `150000.0`, `150000.00` cùng giá trị; lệch amount/version vẫn 409, quá hai decimals/invalid trả 400. Có một test R-04 mới; không thêm/đổi migration hoặc checkout.
+- Main `f7fda25` riêng lẻ có pending/reconcile/retry nhưng chưa gửi expectedVersion. Remote integration đã có checkout version-aware từ W3/W4: expectedVersion/expectedAmount, request-wide Pending, giữ attemptKey khi outcome chưa rõ, paid quotation/version/items/amount/currency snapshot và reconcile success/failure. Không dùng checkout legacy trên main để ghi đè W1.
+- W1 hiện gửi expectedAmount dạng chuỗi hợp lệ và expectedVersion đúng contract, nên **không cần sửa source W1**. Schema/migrations đúng ba file đã nghiệm thu; không tạo migration trùng, không chạy lại upgrade acceptance đã có vì migration source không đổi.
+- Giữ motion/control styling bàn giao trên main trong bản ghép thử; không dựng lại UI, screenshot hoặc RTM. Lockfile/dependencies không đổi, tái sử dụng node_modules riêng của worktree; Prisma generate/build/typecheck/lint đều chạy lại trên source ghép mới.
+
+DB mới sạch `petbacker_stage3_final_test`, local 55432; prepare-db chỉ migrate/truncate/seed DB này một lần đầu full invocation. DB demo/test gốc được snapshot read-only trước/sau. Cụm local có sẵn đã được khởi động lại, không init/reset hoặc sửa env/credentials. Raw evidence mới: `C:/Users/Windows/Documents/PetBacker-Stage3-final-evidence`.
+
+**Kết quả mới: Pass local regression.** Build/typecheck/lint, **190/190 unit (13 files)** và **165/165 E2E trong một full invocation**, 0 fail/skip; desktop/tablet/mobile. Owner discovery→request→quotation→payment, same-total revision, Pending→reconcile success/failure→retry/cancel và các regression W1–W4 đều có trong suite. Playwright tự tạo/quản lý browser; không dùng phiên Chrome cá nhân. [Evidence mới](evidence/w1-w4-integration/latest-validation.json).
+
+**INT-TEST-01: Closed trên `bf83197`.** Đọc DB sau suite: **50 fixture scopes**, tất cả isolated trước cleanup, **14 nhóm residual mỗi scope đều 0**; toàn DB không còn user/listing/request fixture W2. Happy Paws vẫn Listed/capacity **4**. Các invariant cancelled-paid, duplicate booking/success/review và snapshot mismatch đều **0**. Không tăng seed capacity, retry, skip hoặc nới assertion. Source integration sạch sau suite; root W1 177 source/config/test files vẫn khớp baseline được nghiệm thu.
+
+**Migration/DB protection:** DB sạch áp dụng đúng init → `20261218000000_quotation_versions` → `20261218010000_pet_profile`, cả ba source giữ nguyên. DB demo và test gốc đều 28 bảng có digest/count trước–sau khớp; `.env` và hai file untracked ban đầu giữ nguyên. Không reset DB demo. Lần khởi động đầu phát hiện PostgreSQL local đã dừng, khởi động lại cluster có sẵn; chưa test nào chạy trước đó. Không đổi ứng dụng hoặc dependency để khắc phục.
+
+**Kết luận hiện tại:** đề xuất **Approve PR #1 `1d294b3`**; local full regression đã xanh. Remote `integration/stage3` vẫn chưa có W1 nên chưa được gán Pass từ lượt local này. Việt cần nhận/review PR W1 và tái hiện merge resolutions theo báo cáo trước khi chốt nhánh nhóm; Nguyên cross-review W1, Việt/Phong đánh giá advisory, Châu/nhóm giữ các gate model/reviewer/live. T19 vẫn Partial cho các gate đó. Không tạo GitHub review, merge remote hoặc deploy.
+
+Phần bên dưới là **lịch sử bản ghép `311409d`**, gồm 147/153 và Request changes tại thời điểm cũ; kết luận hiện hành ở mục cập nhật này.
+
+---
+
 Ngày 19/12/2026. Worktree `C:/Users/Windows/Documents/PetBacker-W1-W4-integration`, branch `integration/chau-stage3-local`. Đây là thử tích hợp riêng, không nhập các merge vào `web/chau-owner`, không merge main hoặc remote. Source W1 được bảo toàn.
 
 ## Source tham gia
@@ -117,4 +151,4 @@ Harness reviewer ngoài source chạy lại CR01–06 trên bản ghép và bổ
 
 Kết quả local không thay cross-review theo phân công, model/UML/ERD sign-off, review bảo mật dependency, công bố PR hoặc deploy/live acceptance. **T19 còn Partial** cho các gate đó, kể cả khi mọi kiểm tra tích hợp local đạt. Không tự sửa lỗi nghiệp vụ module của thành viên khác; nếu phát hiện phải ghi owner/bằng chứng và dừng phần phụ thuộc.
 
-**Kết luận bản ghép: Request changes cho gate integration test / T19 Partial.** Chưa nghiệm thu full W1–W4 vì INT-TEST-01; độc lập W1 và W2 F01–F03 giữ kết quả Pass. Không thực hiện review GitHub, merge main, push hoặc deploy. Việc tiếp theo: Nguyên/Việt sửa isolation, Phong review matching/capacity/migrations, chạy lại full suite cùng source cuối; Châu xem evidence và reviewer sign-off, sau đó Việt mới triển khai khi được phép và Châu kiểm tra URL live.
+**Kết luận lịch sử bản ghép `311409d` (được thay bằng cập nhật đầu báo cáo): Request changes cho gate integration test / T19 Partial.** Chưa nghiệm thu full W1–W4 vì INT-TEST-01; độc lập W1 và W2 F01–F03 giữ kết quả Pass. Không thực hiện review GitHub, merge main, push hoặc deploy. Việc tiếp theo: Nguyên/Việt sửa isolation, Phong review matching/capacity/migrations, chạy lại full suite cùng source cuối; Châu xem evidence và reviewer sign-off, sau đó Việt mới triển khai khi được phép và Châu kiểm tra URL live.

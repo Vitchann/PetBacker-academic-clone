@@ -1,6 +1,8 @@
 # W1 — PR draft and reviewer checklist
 
-**Local preparation; chưa gửi GitHub.** T18 tổng thể Partial vì acceptance gốc còn push, mở PR và Nguyên review. Theo yêu cầu offline, không tự thực hiện các bước này. Châu chọn nhánh tích hợp đích cùng Việt; không mặc định target main. Nội dung dưới có thể copy sau khi Châu kiểm tra commit cuối và gói T19.
+**Đã được Châu cho phép push và xác nhận nhánh đích `integration/stage3`.** Đã push thường `web/chau-owner` tại `360fb06`, không force. [Branch W1](https://github.com/Vitchann/PetBacker-academic-clone/tree/web/chau-owner). [Mở PR với đúng base/head](https://github.com/Vitchann/PetBacker-academic-clone/compare/integration/stage3...web/chau-owner?expand=1). T18 vẫn Partial vì PR/reviewer approval chưa hoàn tất; title/body/checklist được chuẩn bị dưới đây.
+
+Cơ chế phê duyệt tự động chặn lệnh lấy thông tin xác thực Git để gọi GitHub API, chỉ trả “blocked by policy”; không có thao tác tạo PR/comment/approve nào được gửi. Không tìm cách vượt chặn hoặc đổi credential/security config. Châu có thể dùng compare link trên và nội dung đã chuẩn bị; branch đích đã xác định, không cần hỏi lại.
 
 ## Suggested title
 
@@ -40,12 +42,12 @@ Clean-clone runbook: docs/W1_CLEAN_CLONE_RUNBOOK.md.
 Payment/care/completion/support remain prototype scope; no real money moves.
 This W1 PR does not by itself establish full W1–W4 or deployment acceptance.
 
-Local integration 311409d passed build/typecheck/lint and 190 unit tests, but its
-single full E2E invocation finished 147/153 with six setup failures. W2 fixture
-bookings saturated shared listing capacity (INT-TEST-01); Nguyen/Viet need to fix
-test isolation and rerun the full suite. Nine independent integration checks on a
-fresh DB passed. W2 F01-F03 passed independent retest at a4cf878. These results are
-separate from W1's 101/101 and do not convert the combined suite into Pass.
+Latest local full integration bf83197 (W1 360fb06, W2 1d294b3, W3 5486ed3,
+remote integration 2dd67a3 including W4/main) passed 165/165 E2E in one invocation,
+190/190 unit, build/typecheck/lint. INT-TEST-01 is closed: all 50 W2 fixture scopes
+cleaned up, seed listing capacity remains 4. Three independent F01-F03 reviewer
+cases passed on 1d294b3. Remote integration itself lacks W1 and was not executed;
+these are local assembly results. No W1 runtime change or T17 rerun was needed.
 
 Known dependency finding: npm audit reports four High package entries through the
 Prisma/config chain from two advisories (deepmerge-ts/effect). Application-route
@@ -65,9 +67,9 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 - [x] Commit T00–T16 được bảo toàn; T17 có full run mới và portable validation, 18 ảnh có English captions.
 - [x] Migration source nguyên bản; Pet Profile không bị mất, chưa reset/migrate demo gốc.
 - [x] Tracked audit không có private connection/session secret, backup hoặc raw trace; sample config kế thừa được phân loại riêng.
-- [ ] Xem kết quả clean clone và local integration/retest mới trong handoff.
-- [ ] Chọn đúng source tip, base/target branch và kiểm tra whole PR diff trước công bố.
-- [ ] Châu cho phép push, sau đó người được chỉ định push/create PR.
+- [x] Châu đã xác nhận clean clone; latest local integration/retest có evidence mới trong handoff.
+- [x] Châu xác nhận base `integration/stage3`, head `web/chau-owner`; diff/source và file nhạy cảm đã audit.
+- [x] Đã được phép và đã push thường `web/chau-owner`; không force. PR chưa tạo, xem compare link và lý do ở đầu tài liệu.
 - [ ] Nguyên cross-review W1; fixes thuộc W1 được retest trước reviewer approval.
 - [ ] Việt/Phong review shared files, migration/contract, nhận bản integration đã kiểm chứng.
 - [ ] Merge/deploy/live acceptance chỉ sau phê duyệt đúng trách nhiệm.
@@ -86,3 +88,9 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 | Tests/config | Giữ đủ assertion W1, handed version tests và W2 focused regressions. Fixtures phải cung cấp owner-owned photo và expectedVersion đúng contract, không nới validation để test Pass |
 
 Thông tin W2 retest và integration source/commit/conflict cuối ở T19; chỉ nhập source vào integration worktree riêng, không merge thử vào W1/main.
+
+## Tin nhắn ngắn để Châu gửi nhóm (chưa gửi)
+
+**Việt:** W1 đã push `web/chau-owner`, PR draft nhắm `integration/stage3`. Remote integration `2dd67a3` còn thiếu W1; bản ghép local `bf83197` đạt 165/165 E2E, 190/190 unit, build/typecheck/lint. INT-TEST-01 đã đóng bằng audit cleanup DB. Nhờ Việt review/nhận W1 và giữ các merge resolutions đã ghi; chưa merge/deploy tự động.
+
+**Nguyên:** Retest `1d294b3` F01–F03 đạt 3/3 reviewer cases; full bản ghép 165/165, 50 fixture scopes sạch, capacity vẫn 4. Đề xuất Approve PR #1; Châu quyết định submit review. Nhờ Nguyên cross-review W1 theo PR draft và báo các finding trước khi chốt nhánh nhóm.

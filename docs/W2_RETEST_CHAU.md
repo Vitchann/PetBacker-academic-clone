@@ -2,6 +2,16 @@
 
 Ngày 19/12/2026. Báo cáo bổ sung cho cross-review ban đầu trên `c23a6bd1d4436ea671af839dfa30875793937c3e`, không xóa hoặc viết lại kết quả Request changes lịch sử. Chỉ thực hiện local; chưa comment, submit review hay approve PR.
 
+## Cập nhật PR #1 — 1d294b3
+
+Sau fetch, `refs/pull/1/head` khớp branch `web/nguyen-service`: **`1d294b36cf33b59702f2a1e7288edf44116ac7e4`**. Diff từ `a4cf878` chỉ gồm ba spec N1/N2/N3, helper `w2-fixtures.ts`, tài liệu và evidence; **không có thay đổi `src`/schema/migration/package**. Các sửa sản phẩm F01–F03 giữ nguyên.
+
+Đã tái sử dụng worktree detached `PetBacker-W2-retest`, build sản phẩm a4cf878 còn phù hợp vì runtime không đổi; DB mới `petbacker_w2_chau_updated_test` trên local 55432. Chạy đúng ba ca reviewer cũ **CR01/CR02/CR06: 3/3 Pass**, 41 giây trong một invocation. Giữ nguyên assertion POST/row/draft/GET verification/review unique; chỉ đổi DB guard/path và bỏ lệnh chụp ảnh, không tạo lại bộ screenshot đã nghiệm thu. Không chạy lại toàn bộ cross-review hay T17.
+
+Fixture mới dùng UUID/actor/listing/request/quotation/booking riêng cho từng test, listing Paused và location riêng từ khi tạo, không tham gia directory/matching của seed. `finally` đóng contexts trước cleanup theo FK, chỉ xóa graph sở hữu rồi assert 14 nhóm residual bằng 0. Ca mới mô phỏng failure còn kiểm tra graph khác không bị xóa. Scope N3 ticket count chuyển sang actor riêng, không làm nhẹ validation assertion.
+
+**Regression gate INT-TEST-01: Closed trên bản ghép local `bf83197`.** Một full invocation **165/165 E2E Pass**, 0 fail/skip; build/typecheck/lint và **190/190 unit Pass**. 50 fixture scopes có audit isolated trước cleanup và 14 nhóm residual đều 0; seed Happy Paws vẫn Listed/capacity 4. Không đổi capacity, retry, skip hoặc assertion. Ba reviewer cases trên `1d294b3` **3/3 Pass**. [Evidence mới](evidence/w2-retest/latest-validation.json), [gate tích hợp](W1_W4_LOCAL_INTEGRATION.md). **Đề xuất Approve PR #1 tại `1d294b3`**; đây là đề xuất cho Châu, chưa submit review/approve.
+
 ## Source và phạm vi
 
 - PR [#1](https://github.com/Vitchann/PetBacker-academic-clone/pull/1), branch `web/nguyen-service`, head mới `a4cf878a6108755744b6bc4d16855d99d2079a79`. `git ls-remote origin refs/pull/1/head` và ref branch sau fetch cùng hash. Không dùng nội dung trang PR cache cũ để suy head hiện hành.
@@ -53,13 +63,17 @@ Source verification: 137 runtime/config/test/schema files có hash; git diff so 
 
 **Kết luận local:** F01–F03 **đã sửa và retest Pass** trên đúng head `a4cf878`; không còn ba finding Medium này trong snapshot retest. Không phát hiện finding Critical/High/Medium/Low mới thuộc W2 trong phạm vi trên. Không suy rộng thành audit toàn bộ hệ thống hoặc nghiệm thu deploy. Advisory dependencies trong [handoff W1](W1_FINAL_HANDOFF.md) là finding tooling chung, không được đóng bởi retest W2.
 
-**Cập nhật từ bản ghép sau retest:** [INT-TEST-01 Medium](W1_W4_LOCAL_INTEGRATION.md) phát hiện fixtures N2/N3 không cleanup làm bão hòa capacity, khiến full suite ghép 147/153. Sáu execution lỗi Pass khi chạy riêng trên DB sạch, F01–F03 vẫn giữ Pass. Nguyên/Việt cần sửa isolation và retest full trước chốt integration. Vì vậy đề xuất Châu tiếp tục **Request changes cho gate tích hợp/test isolation**, không coi việc đóng F01–F03 là tự động approve PR.
+**Lịch sử — đã được thay bằng kết quả `1d294b3` ở đầu báo cáo:** [INT-TEST-01 Medium](W1_W4_LOCAL_INTEGRATION.md) phát hiện fixtures N2/N3 không cleanup làm bão hòa capacity, khiến full suite ghép 147/153. Sáu execution lỗi Pass khi chạy riêng trên DB sạch, F01–F03 vẫn giữ Pass. Nguyên/Việt cần sửa isolation và retest full trước chốt integration. Vì vậy đề xuất Châu tiếp tục **Request changes cho gate tích hợp/test isolation**, không coi việc đóng F01–F03 là tự động approve PR.
 
-## Nội dung sẵn để Châu nhận xét PR
+## Nhận xét cũ trên a4cf878 — giữ lịch sử
 
 > Đã retest head a4cf878 trên worktree và PostgreSQL test riêng. F01 (duplicate Care Update), F02 (draft tin nhắn mới bị xóa) và F03 (mất response sau closure commit) đều Pass bằng kiểm tra UI và DB thực. Bộ bàn giao 48/48, regression flow/layout/rules/workflows 22/22, harness reviewer cuối 6/6; unit 71/71 và build/typecheck/lint Pass. Các invocation được ghi riêng. Phạm vi BR-07/BR-10, report-only/cancellation/refund intake được giữ theo prototype đã thống nhất. Vui lòng dùng báo cáo W2_RETEST_CHAU.md và kết quả integration riêng khi quyết định review/merge; chưa có nghiệm thu live từ kết quả này.
 >
 > Còn INT-TEST-01 Medium trên bản ghép 311409d: fixture Confirmed N2/N3 dùng listing seed không cleanup tạo peak 9 pet trên capacity 4, làm sáu test sau lỗi ở setup. Full 147/153; chạy nguyên sáu execution lỗi cùng desktop đối chứng trên DB sạch đạt 7/7. Đề nghị Nguyên phối hợp Việt isolate/cleanup fixtures, giữ nguyên capacity guard/assertions và chạy lại full trước chốt integration. Chi tiết và ID DB trong W1_W4_LOCAL_INTEGRATION.md.
+
+## Nội dung mới để Châu gửi PR #1
+
+> Đã retest PR head 1d294b3: F01–F03 Pass cả ba ca reviewer độc lập (UI và DB). Runtime giữ nguyên fixes tại a4cf878. Fixture isolation mới đã qua full regression bản ghép W1–W4 bf83197: 165/165 E2E, 190/190 unit, build/typecheck/lint Pass; 50 scopes cleanup sạch, seed capacity vẫn 4. INT-TEST-01 được đóng trên source này. Đề xuất Approve trong phạm vi review W2; không thay nghiệm thu live hoặc các sign-off chung. Chi tiết W2_RETEST_CHAU.md và W1_W4_LOCAL_INTEGRATION.md.
 
 ## Quy tắc kết luận
 

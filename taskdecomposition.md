@@ -51,7 +51,7 @@ Nếu dùng Codex, mở thư mục gốc repo rồi giao từng nhóm task bằn
 - [x] **Đợt 2** · T06–T08 Pass local sau tích hợp migration Pet Phong `156d5c6`; đã gỡ toàn bộ Blocked Pet, giữ commit hiện có. Kết quả kiểm thử mới nhất ở cuối file. W07/W14 Hidden tiếp tục Pass.
 - [x] **Đợt 3** · T09–T13 đã nghiệm thu: 136/136 unit, 78/78 E2E Pass; giữ baseline `f91f36a`.
 - [x] **Đợt 4** · T14–T16: Pass phạm vi W1 ngày 19/12/2026 sau tích hợp chọn lọc source Phong 27b769d, 144/144 unit và 101/101 E2E. QV/PAY/INT-01 của W1 đã gỡ bằng kiểm thử thật; chưa nghiệm thu toàn bộ W1–W4, chưa nhập W2 PR #1 vào W1. T17–T19 xem Đợt 5.
-- [ ] **Đợt 5** · **Partial**: T17 Done (144 unit/101 E2E); T18 local package xong, PR/reviewer Pending; T19 W2 F01–F03 retest Pass, bản ghép full 147/153 do INT-TEST-01, probe riêng 9/9 và chẩn đoán 7/7. Cần Nguyên/Việt sửa isolation và retest full; chưa deploy/live sign-off.
+- [ ] **Đợt 5** · **Partial**: T17 Done (144 unit/101 E2E đã nhận, không chạy lại); T18 package/push xong, PR/reviewer Pending, base `integration/stage3` đã xác nhận; T19 latest W2 reviewer 3/3 và local full `bf83197` 165/165, 190 unit/build/typecheck/lint Pass, INT-TEST-01 Closed. Còn official integration/model/dependency/live sign-off.
 
 ### Bảng truy vết cá nhân
 
@@ -385,7 +385,7 @@ Nhân bản dòng mẫu cho từng ca. Dùng Pass, Fail, Blocked hoặc Chưa ch
 
 ## 8. T18 · Commit và PR cá nhân
 
-Châu đã xác nhận T17 144/144 unit, 101/101 E2E và build/typecheck/lint Pass; lần Chrome bị dừng trước đó do Châu vô tình kết thúc tiến trình trong Task Manager. Không chạy lại T17 khi source/config/test không đổi. Playwright tự quản lý browser/context độc lập với Chrome cá nhân. Đã fetch lại: W2 `a4cf878`, W3 `27b769d`, W4 `b1d82b3` chưa đổi; INT-TEST-01 vẫn chờ Nguyên/Việt sửa isolation, không phải lỗi browser. T18/T19 local package đã hoàn tất theo báo cáo cuối; các gate PR/reviewer/full integration/deploy chưa được đánh Done.
+Châu xác nhận T17 144/144 unit, 101/101 E2E và build/typecheck/lint Pass; Chrome interruption trước đó do Task Manager, không phải ứng dụng. W1 source giữ nguyên nên không chạy lại T17. Các ref mới W2 `1d294b3`, W3 `5486ed3`, main `f7fda25`, W4 `c503aae`, integration `2dd67a3` đã fetch/kiểm tra; INT-TEST-01 đã đóng sau full local regression mới.
 
 Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục đã đúng và đủ test. Không tạo commit rỗng để đạt số lượng.
 
@@ -408,7 +408,8 @@ Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục
 | T17 | `test(owner): cover request lifecycle and cross-account permissions` |
 
 - [x] Đã audit status/log/whole diff và dependency scope theo baseline 6d2b24c; chỉ add cụ thể tài liệu/evidence W1. Tracked scan không có private secret, backup/raw trace/session; hai file untracked ban đầu giữ nguyên. Clean clone thật source 4ccf4c8 install/migrate/seed/build/typecheck/lint/unit Pass, 177 source hash khớp, HTTP 200/401 đúng; xem `docs/W1_CLEAN_CLONE_RUNBOOK.md` và evidence.
-- [ ] **Pending — theo giới hạn offline:** push nhánh, tạo PR đúng base nhóm thống nhất và Nguyên reviewer approval chưa được phép thực hiện. Không tự thực thi lệnh push mẫu của task gốc. PR title/body/checklist đã soạn tại `docs/W1_PR_PREPARATION.md`; nếu có fix sau review phải retest.
+- [x] Đã được phép và push thường `web/chau-owner` tại `360fb06`; commit báo cáo tiếp theo xem HEAD. Châu xác nhận base `integration/stage3`. Audit 243 history blobs mới không có private secret/artifact; bảo toàn runtime W1 và hai file untracked.
+- [ ] PR/reviewer approval Pending: draft/compare link có ở `docs/W1_PR_PREPARATION.md`; lệnh lấy Git credential cho GitHub API bị auto-review chặn “blocked by policy”, chưa tạo PR hoặc gửi review.
 
 **T18 Partial ngày 19/12/2026:** local handoff A–I, RTM W01–W34, 18 ảnh/caption, migration/runbook/clean clone, full git/secret audit và PR draft đã chuẩn bị. Không đánh dấu toàn task Done vì còn remote/review gates. Known dependency finding: npm audit có 4 High package entries qua Prisma/config từ 2 advisories (deepmerge-ts/effect); chưa xác minh route exploit, chuyển Việt/Phong đánh giá, không auto-fix/upgrade/đổi security config. Handoff `docs/W1_FINAL_HANDOFF.md`, audit `docs/evidence/w1-final/dependency-audit.json`.
 
@@ -431,9 +432,9 @@ Chia commit theo thay đổi thực tế. Có thể gộp hoặc bỏ các mục
 
 Đây là phần nghiệm thu web của Châu. Có thể hoàn thành PR W1 trước khi bản ghép sẵn sàng.
 
-**T19 Partial ngày 19/12/2026.** Đã fetch/xác minh source mới, W2 PR head `a4cf878` có fixes F01–F03 và retest độc lập Pass (71 unit, handed 48/48, regression 22/22, reviewer 6/6). Không đăng review hoặc approve. Worktree `integration/chau-stage3-local` ghép W1 `1d79906`, Phong `27b769d`, Việt `b1d82b3`, W2 `a4cf878` thành `311409d`, giữ W1 riêng. Build/typecheck/lint/diff-check và 190 unit Pass; **full E2E 147/153 Pass, 6 Fail** do INT-TEST-01: fixture N2/N3 để lại peak 9 Confirmed pets trên capacity 4. Probe tích hợp mới 9/9 và chẩn đoán nguyên source sáu execution lỗi + desktop đối chứng 7/7 Pass trên DB riêng; không thay thế full gate. Không sửa code/assertion/config để làm Pass. Nguyên/Việt cần sửa isolation và chạy lại full; reviewer/model/deploy/live approval còn Pending. Ba migration chính thức nguyên bản, clean/upgrade đã kiểm chứng; DB demo gốc và hai file untracked ban đầu giữ nguyên. Chi tiết `docs/W1_FINAL_HANDOFF.md`, `docs/W2_RETEST_CHAU.md`, `docs/W1_W4_LOCAL_INTEGRATION.md`.
+**T19 Partial cập nhật ngày 19/12/2026.** Retest latest PR #1 `1d294b3` ba reviewer cases F01–F03 **3/3 Pass**, giữ fixes a4cf878. Remote integration `2dd67a3` chứa W2/W3/W4 mới nhưng thiếu W1; full source được ghép riêng tại `integration/chau-stage3-updated` / `bf83197` với W1 `360fb06`. **165/165 E2E trong một invocation**, 0 fail/skip; **190/190 unit**, build/typecheck/lint/diff-check Pass. INT-TEST-01 Closed: 50 fixture scopes cleanup sạch 14 nhóm, residual toàn DB 0, seed capacity vẫn 4. DB demo/test gốc 28 bảng digest/count giữ nguyên, ba migration chính thức không đổi. Không sửa W1 runtime, business module khác, dependency hoặc assertion. Đề xuất Approve PR #1, chưa submit; còn cross-review W1/official integration/model/dependency/live sign-off. Lịch sử full 147/153 và probe vẫn giữ riêng ở báo cáo cũ.
 
-Phần local đã thực hiện: cross-review/retest, tám file conflict trong worktree thử, clean install, full regression, independent vertical flows, inventory 30 UC M/M-L + UC07/26 E, evidence và merge notes. Các checkbox gốc dưới đây giữ chưa hoàn tất vì còn hành động PR/bản nhóm đã được duyệt/URL live và full integration test chưa xanh; không đánh dấu toàn task Done.
+Phần local đã thực hiện: cross-review/retest mới, merge resolutions trong worktree thử (lượt mới chỉ conflict docs/API.md), full regression xanh, DB audit và evidence cập nhật trong ba báo cáo hiện có. Các checkbox gốc dưới đây còn các hành động PR/bản nhóm được duyệt/URL live, không đánh dấu toàn task Done hoặc chạy lại công việc đã nhận.
 
 - [ ] Review W2 theo phân công. Kiểm tra đúng hội thoại, ảnh chăm sóc, review hiện công khai, hủy booking tách khỏi hủy request và báo vấn đề không tự hủy. Ghi lỗi vào PR liên quan, tránh sửa chồng module.
 - [ ] Dùng hai phiên Owner và Backer trên bản nhóm đã ghép với dữ liệu demo được phép sử dụng. Chạy tìm dịch vụ → tạo pet → Summary/Edit → Submit → nhận giá → chat → Book It → thanh toán mô phỏng → booking → cập nhật → hoàn thành → đóng và đánh giá. Chạy hủy trên request riêng. Kiểm tra lại ở màn hình hẹp.
