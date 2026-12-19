@@ -97,7 +97,7 @@ UC-05, UC-06, UC-07, UC-20
 | POST | `/account/password` | 🔒 | `currentPassword`, `password`, `confirmPassword` | `null` |
 
 - Mật khẩu mới dài 8 đến 72 ký tự.
-- Link đặt lại mật khẩu chỉ in ra log của server, có hiệu lực 30 phút và dùng một lần.
+- Không có email thật. Khi chạy trên máy hoặc khi test, link đặt lại mật khẩu được ghi ra log của server. Trên Vercel, link **không** được ghi vào log, trừ khi đặt `PASSWORD_RESET_LINK_LOG=1` để demo. Link có hiệu lực 30 phút và dùng một lần.
 
 ## Thú cưng
 

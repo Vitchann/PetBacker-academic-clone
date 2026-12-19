@@ -132,7 +132,7 @@ export function ForgotPasswordForm() {
       {sent ? (
         <div className="space-y-5">
           <Notice tone="success" title="Request received">
-            If that email belongs to an account, a reset link has been created. This prototype sends no email: the link is written to the server log and works for 30 minutes.
+            If that email belongs to an account, a reset link has been created. This prototype sends no email. On a local run the link is written to the server log and works for 30 minutes; the public demo does not log it.
           </Notice>
           <LinkButton href="/login" variant="outline" className="w-full">
             Back to log in
