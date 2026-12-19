@@ -1,6 +1,6 @@
 # W1 — PR draft and reviewer checklist
 
-**Trạng thái hiện hành:** W1 đã push và PR #4 đã merged vào integration, merge commit a529416 có trong main mới nhất c7585f2; cả bốn PR merged đã được xác minh. D-01 đồng bộ trong nhánh handoff/chau-final-acceptance; [PR tài liệu #5](https://github.com/Vitchann/PetBacker-academic-clone/pull/5) đã được Châu mở vào main để Việt review; chỉ push cập nhật nhánh này, không tạo PR trùng. T18 Done, T19 Partial chỉ cho LIVE-CONFIG-01 (Việt xác minh credential/seed live; Châu chỉ retest login/vai trò/logout khi có credential đúng), advisory review (Việt/Phong), đồng bộ UML/ERD/RTM/report Stage 3 (owner từng mô hình và nhóm), final group sign-off (Châu/nhóm). Deployment provenance đã đóng. I-01 đã được Nguyên đóng trên 6195f6e; các invocation 81 W1 unit / 41 W2 unit / 14 independent / 17 regression và build/typecheck/lint Pass giữ riêng với lịch sử/live.
+**Trạng thái hiện hành:** PR #5 hiện có, open/unmerged; GitHub ghi APPROVED thật của Vitchann tại f128b3d, trước head 807abdd và cập nhật mới. Chỉ push bổ sung cùng nhánh, không tạo PR/approve/merge. D-01/I-01/INT-TEST-01 đã xử lý, provenance Closed. Việt giữ Prisma 6/chấp nhận known risk; T19 Partial chỉ còn LIVE-CONFIG-01 (credential mới vẫn 400), model/report sync và final group sign-off. Các kết quả trước/sau resolve của Nguyên và từng invocation live giữ riêng.
 
 **INT-TEST-01 và 11 conflict đã xử lý** trên bản tích hợp `ba90b60` theo bàn giao Việt; không còn việc resolve/isolation phải làm lại. Các ghi chú merge/draft phía dưới giữ làm lịch sử theo source. Kết quả Backer Jobs/send quote/payment đã có, bổ sung L11 chỉ đọc UI Booking Pass; local đã kiểm tra và chỉ migrate quotation còn thiếu sau backup, không reset/reseed.
 
@@ -77,7 +77,7 @@ Cập nhật đoạn validation/commit cuối nếu source đổi sau gói này;
 - [x] Nguyên functional cross-review W1 Pass trên `0bb77e6`: 76 unit và 11 UI/API/DB độc lập; GitHub approval chưa được xác nhận.
 - [x] Việt đã bàn giao integration, INT-TEST-01/11 conflict được xử lý và migration/contract source đã đối chiếu; advisory Việt/Phong vẫn tách riêng.
 - [x] Việt xác nhận merge/deploy và áp migration Render; agent không thực hiện lại.
-- [ ] Châu/nhóm chốt live acceptance và ngoại lệ credential/advisory/model; không coi deployment hoặc merged là tự động Pass mọi gate.
+- [ ] Việt xử lý LIVE-CONFIG-01 còn mở sau retest credential mới; nhóm chốt model/report và final sign-off. Advisory đã được Việt chấp nhận như known risk, không nâng cấp trong phiên này.
 
 ## Merge notes W1–W4
 

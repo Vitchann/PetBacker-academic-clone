@@ -62,6 +62,39 @@
       "sha256": "63869dd88e8699c2a7cf758a492445527077334b679eccdb46cb81148f7b7193",
       "url": "https://petbacker-academic-clone.vercel.app/login",
       "provenance": "Separate official-demo login invocation; supplied credential rejected HTTP 400. Password cleared and masked before screenshot; visually inspected. No authenticated session established."
+    },
+    {
+      "file": "demo-retest-owner-failure.png",
+      "account": "owner@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:47:52.194Z",
+      "sha256": "5af9bd082581febf986677f2c50bf8a2114f97c24ef0f215c11b9ae73bd35aa2",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
+    },
+    {
+      "file": "demo-retest-backer-failure.png",
+      "account": "backer@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 1440,
+      "height": 1000,
+      "capturedAt": "2026-12-19T14:47:54.744Z",
+      "sha256": "e78a6918a7a05b76fc3a9ae6fa85012aacbe0f9b55fe2820863aea2443623643",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
+    },
+    {
+      "file": "demo-retest-both-failure.png",
+      "account": "both@petcare.test",
+      "caption": "Read-only demo acceptance failure; password fields cleared before capture.",
+      "width": 390,
+      "height": 844,
+      "capturedAt": "2026-12-19T14:47:56.673Z",
+      "sha256": "4c09915b353e200ab80391dac75be67b0a726abd5ed72c84c887804b007e3af7",
+      "url": "https://petbacker-academic-clone.vercel.app/login",
+      "provenance": "New corrected-credential retest; HTTP 400. Password cleared and masked; visually reviewed. Prior images retained."
     }
   ],
   "reviewedVisually": true,
@@ -79,10 +112,25 @@
       "invocation": "Separate from original live and L11; no sum of invocations",
       "scope": "Read-only demo login/session/role pages",
       "sha256": "16a8067987c709d324bf5854f4f9d6a57b390a4a14b867d8e5b3567e1af26529"
+    },
+    {
+      "file": "demo-accounts-retest.json",
+      "status": "Fail; LIVE-CONFIG-01 Open",
+      "sha256": "6de7b74e23ff14e92311c9037e00db6174d18803c18ebd3895f2b8b295251c1f"
+    },
+    {
+      "file": "demo-login-api-control.json",
+      "status": "400 VALIDATION; separate Owner API control",
+      "sha256": "80fd1c076c672f8c60142a6ebfaa0defefb862d447db008769cd105aa3f00232"
+    },
+    {
+      "file": "final-review-risk-decision.json",
+      "status": "Advisory accepted known risk; actual GitHub approval on f128b3d",
+      "sha256": "c00b89c65dedd01e97111a6502480811e602e7af75b43d1e4e8d77e478763b70"
     }
   ],
   "finalPublicationCheck": {
-    "checkedAt": "2026-12-19T14:43:45.516Z",
+    "checkedAt": "2026-12-19T14:50:02.478Z",
     "base": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
     "existingDocumentationPR": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5",
     "runtimeDiffEmpty": true,
@@ -92,9 +140,20 @@
     "D01CurrentStatusFiles": 6,
     "D01StaleCurrentStatuses": [],
     "historicalFiguresAndResultsPreserved": true,
-    "testsRun": "Only the three official demo login attempts; no unit/full E2E or previously accepted live flows repeated",
-    "demoSupplement": "Three login Fail HTTP 400; role/session/logout checks Blocked",
+    "testsRun": "Only corrected-credential UI login for 3 demo accounts plus one separate Owner API diagnostic control. No unit/full E2E or accepted live flows repeated.",
+    "demoSupplement": "Corrected credential still rejected HTTP 400; LIVE-CONFIG-01 remains Open",
     "databaseOperations": "None",
-    "deploymentOperations": "None"
+    "deploymentOperations": "None",
+    "officialCredentialValuesTracked": false
+  },
+  "currentAcceptance": {
+    "updatedAt": "2026-12-19T14:50:02.478Z",
+    "liveConfig01": "Open: corrected-credential retest UI 3 Fail 400; role/session/logout Blocked",
+    "deploymentProvenance": "Closed / Pass, unchanged; Viet confirms c7585f2 Ready",
+    "advisory": "Accepted known risk by Viet; Prisma 6/dependencies unchanged",
+    "T18": "Done",
+    "T19": "Partial: LIVE-CONFIG-01, model/report sync, final group sign-off",
+    "pr5Review": "APPROVED by Vitchann on f128b3d; no claim of approval for newer commits",
+    "historicalInvocationsPreserved": true
   }
 }

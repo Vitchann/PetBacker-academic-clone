@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-19T14:48:21.785Z",
+  "account": "owner@petcare.test",
+  "purpose": "One API control to distinguish UI/hydration from server-side credential rejection; same authorized credential, no guessing",
+  "http": 400,
+  "error": {
+    "code": "VALIDATION",
+    "message": "The email or password is not correct."
+  }
+}

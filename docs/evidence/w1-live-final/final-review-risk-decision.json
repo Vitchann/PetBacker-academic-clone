@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-12-19T14:50:02.413Z",
+  "operatorStatements": {
+    "source": "Viet confirmation relayed by Chau in current request",
+    "pr5Agreement": "Approve PR #5",
+    "production": "c7585f2 / Ready; retain accepted provenance",
+    "prisma": "Keep Prisma 6; accept advisory risk"
+  },
+  "riskDecision": {
+    "status": "Accepted risk / known risk retained",
+    "owner": "Viet; Phong for dependency follow-up",
+    "baselineAudit": "../w1-final/dependency-audit.json",
+    "finding": "4 High package entries from 2 advisories via Prisma/config/deepmerge-ts/effect; historical severity unchanged",
+    "reason": "Retain the Prisma 6 major version used by the accepted implementation and regression baseline. The recorded npm remediation proposes a Prisma major upgrade, which would change the frozen runtime/dependency baseline and require separate compatibility/regression work outside this documentation acceptance session.",
+    "reasonAttribution": "Viet explicitly confirms version retention and risk acceptance. The compatibility/scope rationale is documented handoff context, not a new exploit-path or security assessment supplied by Viet.",
+    "limits": "No new audit or exploit assessment; acceptance does not mean the advisories are fixed, inapplicable or a security guarantee. No dependency/lockfile upgrade.",
+    "gate": "Advisory decision handled by explicit risk acceptance; no longer an open W1 acceptance action. Known risk remains for Viet/Phong tracking."
+  },
+  "actualGithubReview": {
+    "checkedAt": "2026-12-19T14:47:19.362Z",
+    "pr": {
+      "http": 200,
+      "url": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5",
+      "state": "open",
+      "merged": false,
+      "head": "807abdd0994fda44311d7fb0a960ab5a40c9c516",
+      "base": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
+      "reviewers": []
+    },
+    "reviews": {
+      "http": 200,
+      "items": [
+        {
+          "id": 6424267871,
+          "user": "Vitchann",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-19T14:44:47Z",
+          "commit": "f128b3dd80fd57becf8debaf3dde20b13dd7161e",
+          "url": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5#pullrequestreview-6424267871",
+          "body": ""
+        }
+      ]
+    },
+    "interpretation": "A real APPROVED review by Vitchann exists on f128b3d. PR was open/unmerged with head 807abdd at lookup. That review is not represented as approval of later documentation commits."
+  },
+  "agentActions": "Read public review state only; no review, comment, merge, new PR or deployment action"
+}
