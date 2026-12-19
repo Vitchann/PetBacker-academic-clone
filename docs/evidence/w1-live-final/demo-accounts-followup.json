@@ -1,0 +1,38 @@
+{
+  "id": "LIVE-CONFIG-01",
+  "status": "Blocked",
+  "recordedAt": "2026-12-19T14:37:46.032Z",
+  "url": "https://petbacker-academic-clone.vercel.app/login",
+  "executed": false,
+  "scope": "Only official demo login, read-only role screens and logout/session checks; no business mutations authorized",
+  "blocker": "Operator supplied a private credential file path, but it is not present in the execution environment (ENOENT, confirmed by existence checks). Correct accessible path requested. No login attempts were made and no credential content was copied or logged.",
+  "accounts": [
+    {
+      "account": "owner@petcare.test",
+      "status": "Blocked",
+      "executed": false,
+      "expected": "Official credential authenticates own identity and intended role screens; independent session and logout work",
+      "actual": "Not executed; operator-designated credential file is unavailable (ENOENT)"
+    },
+    {
+      "account": "backer@petcare.test",
+      "status": "Blocked",
+      "executed": false,
+      "expected": "Official credential authenticates own identity and intended role screens; independent session and logout work",
+      "actual": "Not executed; operator-designated credential file is unavailable (ENOENT)"
+    },
+    {
+      "account": "both@petcare.test",
+      "status": "Blocked",
+      "executed": false,
+      "expected": "Official credential authenticates own identity and intended role screens; independent session and logout work",
+      "actual": "Not executed; operator-designated credential file is unavailable (ENOENT)"
+    }
+  ],
+  "applicationDefectEstablished": false,
+  "owner": "Viet supplies official credential privately; Chau performs only this pending read-only follow-up",
+  "historicalResult": "Original live 9 Pass / 1 Blocked is preserved, as is L11 1/1 Pass. Operator reports previous blocked seed login used a password that did not match Vercel. This explanation is not a new successful login invocation.",
+  "screenshots": [],
+  "screenshotReason": "No browser account check executed; no new application failure screenshot to capture",
+  "sensitiveData": "No password, token, cookie or session in this artifact"
+}

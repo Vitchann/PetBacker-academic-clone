@@ -32,5 +32,36 @@
     }
   ],
   "reviewedVisually": true,
-  "originalEvidencePreserved": true
+  "originalEvidencePreserved": true,
+  "followupEvidence": [
+    {
+      "file": "deployment-provenance-followup.json",
+      "status": "Closed / Pass",
+      "source": "Public GitHub Vercel commit status, source diff, public OpenAPI and Viet operator confirmation; no Deployment screenshot supplied",
+      "sha256": "3a954ae36ad5c3bd98fe422cf170711ac85fec5942e5905df81f8f2877da1a64"
+    },
+    {
+      "file": "demo-accounts-followup.json",
+      "status": "Blocked",
+      "invocation": "Separate from original live and L11; no sum of invocations",
+      "scope": "Read-only demo login/session/role pages",
+      "sha256": "f9694a349feba8dc1ebd7c4a7119714b5b123c32f412727f6d4192c6bae6a60b"
+    }
+  ],
+  "finalPublicationCheck": {
+    "checkedAt": "2026-12-19T14:41:26.212Z",
+    "base": "c7585f2e1a6345b034e4453e38ffafc28a7476d6",
+    "existingDocumentationPR": "https://github.com/Vitchann/PetBacker-academic-clone/pull/5",
+    "runtimeDiffEmpty": true,
+    "missingLocalDocLinks": [],
+    "privateSecretFindings": [],
+    "forbiddenArtifacts": [],
+    "D01CurrentStatusFiles": 6,
+    "D01StaleCurrentStatuses": [],
+    "historicalFiguresAndResultsPreserved": true,
+    "testsRun": "None; no unit/full E2E or previously accepted live flows repeated",
+    "demoSupplement": "Not executed; official credential file unavailable",
+    "databaseOperations": "None",
+    "deploymentOperations": "None"
+  }
 }
