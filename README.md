@@ -307,7 +307,7 @@ docs/                 báo cáo Object-Oriented Analysis and Design (Phân tích
 | [src/backend/payment-gateway.ts](src/backend/payment-gateway.ts) | Cổng thanh toán giả, chỗ thay khi tích hợp cổng thật |
 | [prisma/schema.prisma](prisma/schema.prisma) | 27 bảng dữ liệu |
 
-Chi tiết từng endpoint: [docs/API.md](docs/API.md).
+Chi tiết từng endpoint: [docs/API.md](docs/API.md). Có thể gọi thử trên trang Swagger tại `/api-docs` (cần internet để tải giao diện Swagger). File mô tả là `public/openapi.json`, sinh từ `docs/API.md` bằng `npm run docs:openapi`; sửa `docs/API.md` xong thì chạy lại lệnh này.
 
 ---
 
