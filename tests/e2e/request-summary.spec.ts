@@ -34,7 +34,7 @@ for (const width of [390, 768, 1440]) {
     expect(saved).toMatchObject({ status: "Draft", location: "Hanoi", startsAt: iso(401), endsAt: iso(405), notes: "Latest summary notes", pickupRequired: true });
     expect(saved.pets.map((p: { id: string }) => p.id).sort()).toEqual(pets.map((p) => p.id).sort());
     await page.reload(); await summary();
-    for (const text of ["Hanoi", "Latest summary notes", "4 nights", "All matching Backers"]) await expect(page.locator("dl")).toContainText(text);
+    for (const text of ["Hanoi", "Latest summary notes", "4 nights", "Preferred listing"]) await expect(page.locator("dl")).toContainText(text);
     await requestEvidence(page, `summary-edited-${width}`);
     await page.getByRole("button", { name: "Submit", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Request submitted" })).toBeVisible();

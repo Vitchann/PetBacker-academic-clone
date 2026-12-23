@@ -181,6 +181,6 @@ test("T10/BR-03: targeted summary compares species, weight and listing capacity"
   await expect(page.getByText(/Policy Bird is outside the pets this listing accepts/)).toBeVisible();
   await expect(page.getByText(/This listing takes up to 3 at a time/)).toBeVisible();
   await expect(page.getByText(/Policy Cat 1 is outside/)).toHaveCount(0);
-  await expect(page.getByText(`This request goes to ${f.backer.display_name} only. You pay nothing until you book.`, { exact: true })).toBeVisible();
+  await expect(page.getByText("All Backers can see this request. Backers with a listing matching your service, city and pets can quote. You pay nothing until you book.", { exact: true })).toBeVisible();
   await evidence(page, "target-policy-1440");
 });

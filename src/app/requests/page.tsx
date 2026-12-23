@@ -54,7 +54,7 @@ function RequestCard({ r }: { r: RequestDto }) {
         </h3>
         <StatusBadge status={s.label} />
       </div>
-      <p className="mt-2 text-sm text-muted">Sent to: {r.target ? r.target.backerName : "All matching Backers"}</p>
+      <p className="mt-2 text-sm text-muted">Preferred listing: {r.target ? r.target.backerName : "None"}</p>
       {s.bookingLabel && <p className="mt-1 text-sm text-muted">Booking: <span>{s.bookingLabel}</span></p>}
       {r.quotationCount > 0 && r.status !== "Submitted" && <p className="mt-1 text-sm text-muted">{r.quotationCount} {r.quotationCount === 1 ? "quote received" : "quotes received"}</p>}
       <p className="mt-2 font-semibold">

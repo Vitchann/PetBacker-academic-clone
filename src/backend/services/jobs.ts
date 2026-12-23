@@ -51,10 +51,10 @@ function listingMatches(l: ListingRow, r: JobRow, busy: Occupancy[]): boolean {
 const hasQuoted = (r: JobRow, backerId: string) => r.quotations.some((q) => q.listing.backer_id === backerId);
 const hasDeclined = (r: JobRow, backerId: string) => r.declines.some((d) => d.backer_id === backerId);
 
-/** A general request is visible to matched Backers; a directed one only to the selected Backer. */
+/** All Backers can browse submitted work; only a fitting listing can quote it. */
 function usableListings(r: JobRow, backerId: string, listings: ListingRow[], busy: Occupancy[]): ListingRow[] {
   if (r.owner_id === backerId || r.status !== "Submitted" || hasDeclined(r, backerId)) return [];
-  return listings.filter((l) => (!r.target_listing_id || r.target_listing_id === l.listing_id) && listingMatches(l, r, busy));
+  return listings.filter((l) => listingMatches(l, r, busy));
 }
 
 export async function matchingBackerCount(requestId: string) {
@@ -112,17 +112,18 @@ function jobDto(r: JobRow, backerId: string) {
     conversationId: r.conversations.find((c) => c.backer_id === backerId)?.conversation_id ?? null,
   };
 }
-export type JobDto = ReturnType<typeof jobDto>;
+export type JobDto = ReturnType<typeof jobDto> & { canQuote: boolean };
 
 // ── UC-29 ──
 
 export async function listJobs(user: SessionUser): Promise<JobDto[]> {
+  if (!user.isBacker) return [];
   const listings = await activeListings(db, { backer_id: user.id });
   const rows = await db.serviceRequest.findMany({
     where: {
       owner_id: { not: user.id },
       OR: [
-        { status: "Submitted", category_id: { in: listings.map((l) => l.category_id) } },
+        { status: "Submitted" },
         { quotations: { some: { listing: { backer_id: user.id } } } },
       ],
     },
@@ -130,16 +131,20 @@ export async function listJobs(user: SessionUser): Promise<JobDto[]> {
     orderBy: { submitted_at: "desc" },
   });
   const busy = await occupancy(db, listings.map((l) => l.listing_id));
-  return rows.filter((r) => hasQuoted(r, user.id) || usableListings(r, user.id, listings, busy).length > 0).map((r) => jobDto(r, user.id));
+  return rows.filter((r) => !hasDeclined(r, user.id) && (r.status === "Submitted" || hasQuoted(r, user.id))).map((r) => ({
+    ...jobDto(r, user.id),
+    canQuote: usableListings(r, user.id, listings, busy).length > 0,
+  }));
 }
 
 async function loadJob(t: Tx, backerId: string, requestId: string) {
   const r = await t.serviceRequest.findUnique({ where: { request_id: requestId }, include: jobInclude });
   const missing = new DomainError("NOT_FOUND", "This job was not found or is no longer available to you.");
   if (!r || r.status === "Draft" || r.owner_id === backerId) throw missing;
+  if (!(await t.backerProfile.findUnique({ where: { user_id: backerId }, select: { user_id: true } }))) throw missing;
   const listings = await activeListings(t, { backer_id: backerId });
   const usable = usableListings(r, backerId, listings, await occupancy(t, listings.map((l) => l.listing_id)));
-  if (!usable.length && !hasQuoted(r, backerId) && r.target_listing?.backer_id !== backerId) throw missing;
+  if (r.status !== "Submitted" && !hasQuoted(r, backerId) && r.target_listing?.backer_id !== backerId) throw missing;
   return { r, usable };
 }
 

@@ -416,7 +416,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
           <Card className="px-5">
             <dl>
               <SummaryRow label="Service">{draft.category}</SummaryRow>
-              <SummaryRow label="Sent to">{draft.target ? `${draft.target.title} · ${draft.target.backerName}` : "All matching Backers"}</SummaryRow>
+              <SummaryRow label="Preferred listing">{draft.target ? `${draft.target.title} · ${draft.target.backerName}` : "None"}</SummaryRow>
               <SummaryRow label="Your pets" action={<EditLink disabled={pending || submissionUnknown} onClick={() => edit("pets")} what="pets" />}>
                 {draft.pets.map((p) => p.name).join(", ")}
               </SummaryRow>
@@ -438,7 +438,7 @@ function RequestForm({ initialDraft, category: presetCategory, target, pets: ini
             </dl>
           </Card>
           <p className="text-sm text-muted">
-            {target ? `This request goes to ${target.backerName} only.` : "This request goes to Backers who match your service, location and pets."} You pay nothing until you book.
+            All Backers can see this request. Backers with a listing matching your service, city and pets can quote. You pay nothing until you book.
           </p>
           <Button
             size="lg"
@@ -527,7 +527,7 @@ function CategoryStep({ onChoose }: { onChoose: (c: string) => void }) {
 }
 
 function Confirmation({ result, headingRef }: { result: Submitted; headingRef: React.Ref<HTMLHeadingElement> }) {
-  const none = !result.target && result.matchedBackers === 0;
+  const none = result.matchedBackers === 0;
   return (
     <Card className="mx-auto max-w-xl p-8 text-center">
       <CircleCheckBig className="mx-auto size-14 text-success" aria-hidden />
@@ -535,11 +535,9 @@ function Confirmation({ result, headingRef }: { result: Submitted; headingRef: R
         Request submitted
       </h1>
       <p className="mt-2 text-muted">
-        {result.target
-          ? `${result.target} can now review your request and reply with a quotation.`
-          : none
-            ? "No Backer matches this request yet. It stays open, and any Backer who fits later can respond."
-            : `${result.matchedBackers} matching ${result.matchedBackers === 1 ? "Backer" : "Backers"} can now see your request and reply with a quotation.`}
+        {none
+          ? "All Backers can see your request. None has a matching listing yet; a Backer who fits later can quote."
+          : `All Backers can see your request. ${result.matchedBackers} matching ${result.matchedBackers === 1 ? "Backer" : "Backers"} can reply with a quotation.`}
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <LinkButton href={`/requests/${result.id}`}>

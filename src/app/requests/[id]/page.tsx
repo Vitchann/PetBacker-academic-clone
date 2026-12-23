@@ -41,7 +41,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
           {r.status === "Cancelled" && <Notice className="mb-5">You cancelled this request. Backers can no longer respond to it.</Notice>}
           {open && r.target?.declined && (
             <Notice tone="warn" title={`${r.target.backerName} cannot take this job`} className="mb-5">
-              Cancel this request and contact another Backer, or make an open request.
+              Other Backers with matching listings can still send quotes.
             </Notice>
           )}
           {open && r.booking && (
@@ -69,7 +69,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             </ul>
           ) : (
             <EmptyState icon={Hourglass} title={open ? "Waiting for quotes" : "No quotes were received"}>
-              {open && (r.target ? `${r.target.backerName} can now review your request and send a quote.` : "Matching Backers can see your request. Their quotes appear here.")}
+              {open && "All Backers can see your request. Those with matching listings can send quotes here."}
             </EmptyState>
           )}
         </section>
@@ -96,7 +96,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               </SummaryRow>
               <SummaryRow label="Pet pickup service required">{r.pickupRequired ? "Yes" : "No"}</SummaryRow>
               {r.notes && <SummaryRow label="Notes">{r.notes}</SummaryRow>}
-              <SummaryRow label="Sent to">{r.target ? r.target.backerName : "All matching Backers"}</SummaryRow>
+              <SummaryRow label="Preferred listing">{r.target ? r.target.backerName : "None"}</SummaryRow>
             </dl>
           </Card>
           {open && <CancelRequestButton requestId={id} requestLabel={`${r.category} request`} disabled={Boolean(pendingPayment)} className="w-full" />}

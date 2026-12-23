@@ -199,7 +199,7 @@ export async function submitRequest(user: SessionUser, id: string, expectedRevie
     await t.serviceRequest.update({ where: { request_id: id }, data: { status, submitted_at: new Date() } });
   });
   const request = await getRequest(user, id);
-  return { id, target: request.target?.backerName ?? null, matchedBackers: request.target ? 1 : await matchingBackerCount(id) };
+  return { id, target: request.target?.backerName ?? null, matchedBackers: await matchingBackerCount(id) };
 }
 
 // ── UC-16 Cancel (SEQ-05) ──

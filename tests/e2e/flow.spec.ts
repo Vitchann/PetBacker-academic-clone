@@ -78,7 +78,7 @@ test("owner and Backer complete a booking from discovery to review", async ({ pa
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText("is shy.")).toBeVisible();
   await page.getByRole("button", { name: /submit/i }).click();
-  await expect(page.getByText(/Linh Pham can now review your request/)).toBeVisible();
+  await expect(page.getByText(/All Backers can see your request/)).toBeVisible();
   await page.getByRole("link", { name: "View request" }).click();
   await expect(page.getByRole("heading", { name: "Waiting for quotes" })).toBeVisible();
   const requestId = page.url().split("/").pop()!;

@@ -25,7 +25,7 @@ function inTab(j: JobDto, tab: Tab) {
 }
 
 const EMPTY: Record<Tab, string> = {
-  All: "No requests match your listings right now. New ones appear here as owners submit them.",
+  All: "Submitted requests appear here for every Backer. A matching listing is needed to send a quote.",
   Negotiating: "Jobs you have shown interest in or quoted for appear here.",
   Hired: "Jobs appear here once the owner has paid.",
   Upcoming: "Paid jobs that have not started yet appear here.",
@@ -75,7 +75,7 @@ export function JobsBoard({ jobs, hasListing }: { jobs: JobDto[]; hasListing: bo
           title={q ? "No jobs match your search" : hasListing ? "Nothing here yet" : "Create a listing to receive jobs"}
           action={!hasListing && <LinkButton href="/listings/new">Create a listing</LinkButton>}
         >
-          {q ? "Try another name, service or place." : hasListing ? EMPTY[tab] : "Requests are matched to your listing's service, location and accepted pets."}
+          {q ? "Try another name, service or place." : hasListing ? EMPTY[tab] : "Create a listing to send quotes for jobs that match its service, city and accepted pets."}
         </EmptyState>
       )}
     </>
@@ -111,7 +111,7 @@ function JobCard({ job: j }: { job: JobDto }) {
           ))}
           <span className="text-sm">{j.pets.map((p) => p.name).join(", ")}</span>
         </div>
-        {j.directed && <span className="text-sm font-semibold text-brand">Sent to you</span>}
+        {j.directed ? <span className="text-sm font-semibold text-brand">Preferred listing</span> : !j.canQuote && <span className="text-sm text-muted">Listing does not match</span>}
       </div>
     </Card>
   );
@@ -330,7 +330,7 @@ export function JobResponse({ job }: { job: JobDetail }) {
     );
   }
 
-  if (!job.canRespond) return <Notice>{job.requestStatus === "Cancelled" ? "The owner cancelled this request." : "This job is not accepting responses from you."}</Notice>;
+  if (!job.canRespond) return <Notice>{job.requestStatus === "Cancelled" ? "The owner cancelled this request." : job.requestStatus === "Submitted" ? "Your active listings do not match this job's service, city, accepted pets or available capacity. Update a listing to send a quote." : "This job is not accepting responses from you."}</Notice>;
 
   return (
     <>

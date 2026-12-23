@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test, ownerDb, listedService } from "./owner-fixtures";
-import { BACKER, ok, quoteFor } from "./helpers";
+import { BACKER, ok, quoteFor, uploadPetPhoto } from "./helpers";
 import { ownerDraft, requestEvidence } from "./request-evidence";
 
 test.afterAll(() => ownerDb.$disconnect());
@@ -122,7 +122,7 @@ test("T12: a write between review GET and locked Submit is rejected without send
   await expect(page.getByRole("heading", { name: "Request submitted" })).toBeVisible();
 });
 
-test("T12/W3: two matching Backers receive general Jobs and send real quotes; targeted access stays exclusive", async ({ ownerSession }) => {
+test("T12/W3: every Backer sees submitted Jobs; matching listings can quote preferred requests", async ({ ownerSession }) => {
   const owner = await ownerSession({ register: "W3 Recipient Owner" });
   const b1 = await ownerSession({ email: BACKER });
   const b2 = await ownerSession({ email: "bao@petcare.test" });
@@ -136,7 +136,8 @@ test("T12/W3: two matching Backers receive general Jobs and send real quotes; ta
     await expect(backer.page.getByRole("heading", { name: "Job Summary" })).toBeVisible();
     expect((await ok(backer.api("GET", `/jobs/${general.id}`))).directed).toBe(false);
   }
-  expect((await unmatched.api("GET", `/jobs/${general.id}`)).status).toBe(404);
+  expect((await ok(unmatched.api("GET", `/jobs/${general.id}`))).canRespond).toBe(false);
+  expect((await ok(unmatched.api("GET", "/jobs"))).some((j: { requestId: string }) => j.requestId === general.id)).toBe(true);
   await quoteFor(b1.api, general.id, "150000");
   await quoteFor(b2.api, general.id, "180000");
   expect(await ok(owner.api("GET", `/requests/${general.id}`))).toMatchObject({ status: "Submitted", quotationCount: 2, milestone: "Receiving quotes" });
@@ -144,11 +145,34 @@ test("T12/W3: two matching Backers receive general Jobs and send real quotes; ta
   const targeted = await ownerDraft(owner.api, listing.listing_id);
   await ok(owner.api("POST", `/requests/${targeted.id}/submit`));
   expect((await ok(b1.api("GET", `/jobs/${targeted.id}`))).directed).toBe(true);
-  expect((await b2.api("GET", `/jobs/${targeted.id}`)).status).toBe(404);
-  expect((await b2.api("POST", `/jobs/${targeted.id}/interest`)).status).toBe(404);
-  expect((await b2.api("POST", `/jobs/${targeted.id}/quotation`, { listingId: (await ok(b2.api("GET", `/jobs/${general.id}`))).listings[0].id, items: [{ itemType: "Pet Boarding", quantity: "2", unit: "night", unitAmount: "180000" }] })).status).toBe(404);
-  expect((await ok(b2.api("GET", "/jobs"))).some((j: { requestId: string }) => j.requestId === targeted.id)).toBe(false);
+  expect((await ok(b2.api("GET", `/jobs/${targeted.id}`))).canRespond).toBe(true);
+  expect((await ok(b2.api("GET", "/jobs"))).some((j: { requestId: string }) => j.requestId === targeted.id)).toBe(true);
+  await quoteFor(b2.api, targeted.id, "180000");
+  expect((await ok(owner.api("GET", `/requests/${targeted.id}`))).quotationCount).toBe(1);
   await owner.page.goto(`/requests/${general.id}`);
   await expect(owner.page.getByTestId("quote-card")).toHaveCount(2);
   await requestEvidence(owner.page, "general-two-backer-quotes-1440");
+});
+
+test("New Backer with a matching listing sees existing and future requests", async ({ ownerSession }) => {
+  const owner = await ownerSession({ register: "Marketplace Owner" });
+  const backer = await ownerSession({ register: "Marketplace Backer" });
+  const existing = await ownerDraft(owner.api);
+  await ok(owner.api("POST", `/requests/${existing.id}/submit`));
+  const photos = await Promise.all(Array.from({ length: 4 }, () => uploadPetPhoto(backer.api)));
+  await ok(backer.api("POST", "/listings", {
+    category: "Pet Boarding", title: "New Backer Cat Boarding", description: "Cat boarding for demo requests.",
+    location: "District 1, Ho Chi Minh City", capacity: 4, currency: "VND",
+    petPolicies: [{ species: "Cat", weightBand: "1-5kg" }],
+    care: { emergencyTransport: false },
+    rates: [{ label: "Pet Boarding", amount: 150000, unit: "night" }],
+    petPhotos: photos.slice(0, 3), placePhotos: photos.slice(3),
+  }));
+  const visible = await ok(backer.api("GET", "/jobs"));
+  expect(visible.find((j: { requestId: string }) => j.requestId === existing.id)).toMatchObject({ canQuote: true, label: "Available" });
+  await quoteFor(backer.api, existing.id);
+  expect((await ok(backer.api("GET", `/jobs/${existing.id}`))).label).toBe("Quote sent");
+  const future = await ownerDraft(owner.api);
+  await ok(owner.api("POST", `/requests/${future.id}/submit`));
+  expect((await ok(backer.api("GET", "/jobs"))).some((j: { requestId: string }) => j.requestId === future.id)).toBe(true);
 });
