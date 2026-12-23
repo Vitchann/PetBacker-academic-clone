@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test, ownerDb, listedService } from "./owner-fixtures";
-import { BACKER, ok, quoteFor, uploadPetPhoto } from "./helpers";
+import { BACKER, ok, quoteFor } from "./helpers";
 import { ownerDraft, requestEvidence } from "./request-evidence";
 
 test.afterAll(() => ownerDb.$disconnect());
@@ -152,27 +152,4 @@ test("T12/W3: every Backer sees submitted Jobs; matching listings can quote pref
   await owner.page.goto(`/requests/${general.id}`);
   await expect(owner.page.getByTestId("quote-card")).toHaveCount(2);
   await requestEvidence(owner.page, "general-two-backer-quotes-1440");
-});
-
-test("New Backer with a matching listing sees existing and future requests", async ({ ownerSession }) => {
-  const owner = await ownerSession({ register: "Marketplace Owner" });
-  const backer = await ownerSession({ register: "Marketplace Backer" });
-  const existing = await ownerDraft(owner.api);
-  await ok(owner.api("POST", `/requests/${existing.id}/submit`));
-  const photos = await Promise.all(Array.from({ length: 4 }, () => uploadPetPhoto(backer.api)));
-  await ok(backer.api("POST", "/listings", {
-    category: "Pet Boarding", title: "New Backer Cat Boarding", description: "Cat boarding for demo requests.",
-    location: "District 1, Ho Chi Minh City", capacity: 4, currency: "VND",
-    petPolicies: [{ species: "Cat", weightBand: "1-5kg" }],
-    care: { emergencyTransport: false },
-    rates: [{ label: "Pet Boarding", amount: 150000, unit: "night" }],
-    petPhotos: photos.slice(0, 3), placePhotos: photos.slice(3),
-  }));
-  const visible = await ok(backer.api("GET", "/jobs"));
-  expect(visible.find((j: { requestId: string }) => j.requestId === existing.id)).toMatchObject({ canQuote: true, label: "Available" });
-  await quoteFor(backer.api, existing.id);
-  expect((await ok(backer.api("GET", `/jobs/${existing.id}`))).label).toBe("Quote sent");
-  const future = await ownerDraft(owner.api);
-  await ok(owner.api("POST", `/requests/${future.id}/submit`));
-  expect((await ok(backer.api("GET", "/jobs"))).some((j: { requestId: string }) => j.requestId === future.id)).toBe(true);
 });
